@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createBoard, createDailyBoard, reveal, toggleFlag, flagCount, type Board } from '@/lib/games/minesweeper-engine'
 import { getBest, setBestIfLower, BEST_KEYS, readJson, writeJson } from '@/lib/games/storage'
+import { NAME_KEY, scorePoster } from '@/lib/games/score-post'
+import { useScorePoster, useScoreRun } from './useScoreRun'
 import { mulberry32 } from '@/lib/games/cards'
 import { dailyDate, dailySeed, msUntilNextDaily, parseDailyResult, type DailyResult } from '@/lib/games/daily'
 import { useStageScale } from '@/lib/room/useStageScale'
@@ -57,8 +59,6 @@ export interface MinesDailyLabels {
 
 /** Today's attempt, kept so each visitor gets one try a day. */
 const DAILY_KEY = 'minesweeper-daily'
-/** Shared with the Scores app. */
-const NAME_KEY = 'hiscore-name'
 
 const newDailyBoard = (date: string) => createDailyBoard(ROWS, COLS, MINES, mulberry32(dailySeed('minesweeper', date)))
 
@@ -165,6 +165,8 @@ export function DeskMinesweeper({ time, backLabel, desktopLabel, labels, onBack,
   const pressFlagged = useRef(false)
   const gridRef = useRef<HTMLDivElement>(null)
   const tutorial = useTutorial('minesweeper-tutorial-seen')
+  const endRun = useScoreRun('minesweeper')
+  const { auto } = useScorePoster()
   // Daily challenge: the day's date while in daily mode, else null.
   const [dailyOn, setDailyOn] = useState<string | null>(null)
   const [dailyResult, setDailyResult] = useState<DailyResult | null>(null)
@@ -211,8 +213,9 @@ export function DeskMinesweeper({ time, backLabel, desktopLabel, labels, onBack,
     if (dailyOn) return
     if (board.status === 'won' && setBestIfLower(BEST_KEYS.minesweeper, elapsed)) {
       setBest(elapsed)
+      endRun()
     }
-  }, [board.status, elapsed, dailyOn])
+  }, [board.status, elapsed, dailyOn, endRun])
 
   // A finished daily is remembered for the day: one try each.
   useEffect(() => {
@@ -220,6 +223,8 @@ export function DeskMinesweeper({ time, backLabel, desktopLabel, labels, onBack,
     const result = { date: dailyOn, won: board.status === 'won', time: elapsed }
     writeJson(DAILY_KEY, result)
     setDailyResult(result)
+    // One try a day, so a win is that board's new best.
+    if (result.won) void scorePoster.offer({ game: 'minesweeper', score: result.time, date: result.date })
   }, [board.status, dailyOn, dailyResult, elapsed])
 
   const reset = useCallback(() => {
@@ -233,7 +238,6 @@ export function DeskMinesweeper({ time, backLabel, desktopLabel, labels, onBack,
     e.preventDefault()
     if (posting || !dailyResult?.won || !name.trim()) return
     setPosting(true); setPostMsg('')
-    writeJson(NAME_KEY, name.trim())
     try {
       const r = await fetch('/api/highscores/daily', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -241,6 +245,7 @@ export function DeskMinesweeper({ time, backLabel, desktopLabel, labels, onBack,
       })
       const d = await r.json()
       if (!r.ok || !d.success) { setPostMsg(d.error || labels.daily.error); return }
+      scorePoster.saveName(name)
       setPostMsg(typeof d.rank === 'number' ? labels.daily.posted.replace('{n}', String(d.rank)) : labels.daily.posted.replace('#{n}', ''))
     } catch { setPostMsg(labels.daily.error) } finally { setPosting(false) }
   }
@@ -354,7 +359,7 @@ export function DeskMinesweeper({ time, backLabel, desktopLabel, labels, onBack,
           {dailyResult.won ? labels.daily.won.replace('{s}', String(dailyResult.time)) : labels.daily.lost}
         </p>
         <p style={{ fontSize: small, margin: 0, opacity: 0.8 }}>{untilNext(labels.daily)}</p>
-        {dailyResult.won && (
+        {dailyResult.won && auto !== 'on' && (
           <form onSubmit={postDaily} className="flex items-center gap-1.5">
             <input aria-label={labels.daily.namePh} placeholder={labels.daily.namePh} maxLength={16} value={name}
               onChange={(e) => setName(e.target.value)}

@@ -34,7 +34,13 @@ box (`w-full h-full`), which the 2x sprites need; room sprites are unchanged sin
 tests over the shuffled `phrases.ts`; the clock starts on the first character; a transparent input over the text takes
 the keys (phone keyboards and IME work); WPM counts correct characters, accuracy every keystroke; best WPM in
 `BEST_KEYS.typing`. `highscores` (`DeskHighscores.tsx`): your best per game from games storage beside
-`GET /api/highscores`' boards; posting sends your stored best under a name kept in `hiscore-name`. `request`
+`GET /api/highscores`' boards; posting sends your stored best under a name kept in `hiscore-name`.
+**Score prompt** (`score-post.ts` store, `ScorePoster.tsx`, `useScoreRun.ts`): when a run beats the best it
+started with, `hiscore-auto` decides: absent or `ask` shows the username prompt (Post score / Not now / Don't ask
+again), `on` posts at once with a short notice, `off` does nothing. Runs end at game over or a win (Blackjack: out
+of chips), and leaving the app checks too; closing the tab does not. Blackjack bests at or below the 1000 stake are
+ignored. The prompt takes every keydown in the capture phase (games listen on `window`) and portals into the
+full-screen element. While `on`, the daily Minesweeper and Gurtle post forms are hidden. `request`
 (`DeskRequest.tsx`): name and contact optional, message 5..1000, `POST /api/feature-request` (3/hr per IP).
 `terminal` (`DeskTerminal.tsx` + `TermEditor.tsx`, engine in `src/lib/terminal/`): a client-only Linux
 shell. `shell/` is an async bash interpreter (quoting, expansions, arrays, arithmetic, control flow,

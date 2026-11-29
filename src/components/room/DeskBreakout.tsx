@@ -21,6 +21,7 @@ import { StripButton, useDeskScreen } from './ScreenStrip'
 import { useSfx } from './RoomSfxProvider'
 import { GameTutorial, KeyRows, TutorialButton, useTutorial, type Tutorial } from './GameTutorial'
 import { BEST_KEYS, getBest, setBestIfHigher } from '@/lib/games/storage'
+import { useScoreRun } from './useScoreRun'
 import type { BreakoutEvent, Brick, PowerUpKind } from '@/lib/games/types'
 import {
   LANDSCAPE_COURT,
@@ -301,6 +302,7 @@ export function DeskBreakout({ time, backLabel, desktopLabel, labels, arcade, on
   reduceRef.current = reduce
 
   const [view, setView] = useState<ViewMode>('ready')
+  const endRun = useScoreRun('breakout')
   const tutorialState = useTutorial('breakout-tutorial-seen')
   const [best, setBest] = useState(0)
   const [clearBanner, setClearBanner] = useState<{ level: number; bonus: number } | null>(null)
@@ -322,6 +324,10 @@ export function DeskBreakout({ time, backLabel, desktopLabel, labels, arcade, on
   useEffect(() => {
     setBest(getBest(BEST_KEYS.breakoutDesk))
   }, [])
+
+  useEffect(() => {
+    if (view === 'over') endRun()
+  }, [view, endRun])
 
   const doLaunch = useCallback(() => {
     const s = stateRef.current

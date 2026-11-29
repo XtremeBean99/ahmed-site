@@ -37,6 +37,7 @@ import {
 } from '@/lib/games/pong-engine'
 import { fromView, viewSize } from '@/lib/games/pong-view'
 import { BEST_KEYS, getBest, readJson, setBestIfHigher, writeJson } from '@/lib/games/storage'
+import { useScoreRun } from './useScoreRun'
 import { useSfx } from './RoomSfxProvider'
 import { GameTutorial, KeyRows, TutorialButton, useTutorial, type Tutorial } from './GameTutorial'
 
@@ -232,6 +233,7 @@ export function DeskPong({ time, backLabel, desktopLabel, labels, arcade, onBack
   const k = useCanvasScale(canvasRef, courtSize.w)
 
   const [view, setView] = useState<'menu' | 'play' | 'over'>('menu')
+  const endRun = useScoreRun('pong')
   const [paused, setPaused] = useState(false)
   const tutorialState = useTutorial('pong-tutorial-seen')
   const [mode, setMode] = useState<PongMode>('1p')
@@ -273,6 +275,10 @@ export function DeskPong({ time, backLabel, desktopLabel, labels, arcade, onBack
     }
     setBestRally(getBest(BEST_KEYS.pong))
   }, [])
+
+  useEffect(() => {
+    if (view === 'over') endRun()
+  }, [view, endRun])
 
   const toolsShown = portrait && view === 'play'
   const stripH = portrait ? (toolsShown ? PORTRAIT_STRIP_H * 2 : PORTRAIT_STRIP_H) : 28

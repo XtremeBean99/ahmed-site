@@ -45,6 +45,7 @@ import {
   type Hand,
 } from '@/lib/games/blackjack-engine'
 import { BEST_KEYS, getBest, readJson, setBestIfHigher, writeJson } from '@/lib/games/storage'
+import { useScoreRun } from './useScoreRun'
 import { useSfx } from './RoomSfxProvider'
 import { GameTutorial, KeyCap, KeyRows, TutorialButton, useTutorial, type TutorialPage } from './GameTutorial'
 
@@ -535,6 +536,7 @@ export function DeskBlackjack({ time, backLabel, desktopLabel, labels, arcade, o
   const layout = useMemo(() => blackjackLayout(w, h, portrait, CARD_W, CARD_H), [w, h, portrait])
   const fs = useFullscreen()
   const { tone } = useSfx()
+  const endRun = useScoreRun('blackjack')
   const reduce = useReducedMotion()
   const [table, setTable] = useState<BlackjackState>(() => {
     const save = loadSave()
@@ -889,6 +891,10 @@ export function DeskBlackjack({ time, backLabel, desktopLabel, labels, arcade, o
   const canHit = table.phase === 'player' && Boolean(activeHand && !activeHand.done && !activeHand.splitAces)
   const canStand = table.phase === 'player' && Boolean(activeHand && !activeHand.done)
   const outOfChips = table.phase === 'betting' && table.bankroll < MIN_BET && table.bet === 0
+  // A table has no game over: going broke ends the run, and so does leaving (useScoreRun).
+  useEffect(() => {
+    if (outOfChips) endRun()
+  }, [outOfChips, endRun])
 
   const dealerBadge = (() => {
     if (table.dealer.length === 0) return ''

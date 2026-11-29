@@ -4,7 +4,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { ScreenStrip, StripButton, useDeskScreen } from './ScreenStrip'
 import { ARCADE, ArcadeButton, ArcadeFrame, PIXEL_FONT, useFullscreen, type ArcadeLabels } from './DeskArcade'
 import { useStageScale } from '@/lib/room/useStageScale'
-import { getBest, readJson, writeJson } from '@/lib/games/storage'
+import { getBest, readJson } from '@/lib/games/storage'
+import { NAME_KEY, scorePoster } from '@/lib/games/score-post'
+import { useT } from '@/lib/i18n/client'
+import { useScorePoster } from './useScoreRun'
 import { HISCORE_GAMES, type HiscoreEntry, type HiscoreGameId } from '@/lib/games/highscores'
 import { dailyDate, parseDailyResult, type DailyResult } from '@/lib/games/daily'
 
@@ -40,7 +43,6 @@ interface DeskHighscoresProps {
   onOpenApp?: (app: string) => void
 }
 
-const NAME_KEY = 'hiscore-name'
 /** Minesweeper's record of today's daily attempt (DeskMinesweeper writes it). */
 const DAILY_KEY = 'minesweeper-daily'
 type Boards = Record<HiscoreGameId, HiscoreEntry[]>
@@ -49,8 +51,9 @@ type Tab = HiscoreGameId | 'daily'
 
 /**
  * Every desk game's best on this browser beside its public top 10
- * (/api/highscores). The visitor posts their own best under a name kept in
- * games storage; the server keeps each name's best only.
+ * (/api/highscores). New bests post themselves once a name is confirmed
+ * (score-post.ts); this app shows that choice, and posts older bests by hand.
+ * The server keeps each name's best only.
  */
 export function DeskHighscores({ time, backLabel, desktopLabel, labels, onBack, onDesktop, onOpenApp }: DeskHighscoresProps) {
   const fs = useFullscreen()
@@ -67,6 +70,8 @@ export function DeskHighscores({ time, backLabel, desktopLabel, labels, onBack, 
   const [today] = useState(() => dailyDate())
   const [dailyBoard, setDailyBoard] = useState<HiscoreEntry[] | null | undefined>(undefined)
   const [dailyTry, setDailyTry] = useState<DailyResult | null>(null)
+  const autoLabels = useT().desk.scorePrompt
+  const { auto, name: autoName } = useScorePoster()
 
   const load = useCallback(() => {
     setBoards(undefined)
@@ -105,7 +110,6 @@ export function DeskHighscores({ time, backLabel, desktopLabel, labels, onBack, 
     e.preventDefault()
     if (busy || !mine || !name.trim()) return
     setBusy(true); setMsg('')
-    writeJson(NAME_KEY, name.trim())
     try {
       const r = await fetch(isDaily ? '/api/highscores/daily' : '/api/highscores', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -115,6 +119,7 @@ export function DeskHighscores({ time, backLabel, desktopLabel, labels, onBack, 
       })
       const d = await r.json()
       if (!r.ok || !d.success) { setMsg(d.error || labels.error); return }
+      scorePoster.saveName(name)
       setMsg(typeof d.rank === 'number' ? labels.ranked.replace('{n}', String(d.rank)) : '')
       load()
     } catch { setMsg(labels.error) } finally { setBusy(false) }
@@ -189,6 +194,16 @@ export function DeskHighscores({ time, backLabel, desktopLabel, labels, onBack, 
         <div><ArcadeButton size={portrait ? 'xl' : 'sm'} onClick={() => onOpenApp(game)}>{labels.play.replace('{game}', labels.games[game])}</ArcadeButton></div>
       ) : null}
       {msg && <span aria-live="polite" style={{ ...font(small), color: msg === labels.error ? ARCADE.rust : ARCADE.ink }}>{msg}</span>}
+      {(auto === 'off' || (auto === 'on' && autoName)) && (
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate" style={font(small)}>
+            {auto === 'on' ? autoLabels.autoOn.replace('{name}', () => autoName) : autoLabels.autoOff}
+          </span>
+          <ArcadeButton size={portrait ? 'xl' : 'sm'} onClick={() => scorePoster.setAuto(auto === 'on' ? 'off' : 'ask')}>
+            {auto === 'on' ? autoLabels.turnOff : autoLabels.turnOn}
+          </ArcadeButton>
+        </div>
+      )}
     </form>
   )
 

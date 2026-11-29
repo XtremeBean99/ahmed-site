@@ -22,6 +22,7 @@ import { GameTutorial, KeyRows, TermRows, TutorialButton, useTutorial } from './
 import { PORTRAIT_STRIP_H, useDeskScreen } from './ScreenStrip'
 import { cardId, cardName, createDeck, type Card, type CardNameLabels, type Rank, type Suit } from '@/lib/games/cards'
 import { BEST_KEYS, getBest, readJson, setBestIfHigher, writeJson } from '@/lib/games/storage'
+import { useScoreRun } from './useScoreRun'
 import { useSfx } from './RoomSfxProvider'
 import {
   autoFinishStep,
@@ -460,6 +461,7 @@ function CardSprite({
 export function DeskSolitaire({ time, backLabel, desktopLabel, labels, arcade, onBack, onDesktop }: DeskGameProps<SolitaireLabels>) {
   const fs = useFullscreen()
   const { tone } = useSfx()
+  const endRun = useScoreRun('solitaire')
   const reduceMotion = useReducedMotion()
   const screen = useDeskScreen()
   const L = useMemo(() => solitaireLayout(screen.w, screen.h, screen.portrait), [screen.w, screen.h, screen.portrait])
@@ -671,6 +673,11 @@ export function DeskSolitaire({ time, backLabel, desktopLabel, labels, arcade, o
   useEffect(() => {
     if (winPhase === 'panel') tone('win')
   }, [winPhase, tone])
+
+  // The new best is offered once the cascade is over, not on top of it.
+  useEffect(() => {
+    if (winPhase === 'panel') endRun()
+  }, [winPhase, endRun])
 
   useEffect(() => {
     if (!game) return

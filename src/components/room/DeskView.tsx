@@ -30,6 +30,7 @@ import type { MovieLabels } from './DeskMovie'
 import { MusicNotes } from './MusicNotes'
 import { DeskKeyboard } from './DeskKeyboard'
 import { NowPlaying } from './NowPlaying'
+import { ScorePoster } from './ScorePoster'
 import { PortraitBezel } from './PortraitBezel'
 import { AppBoundary, AppLoading } from './AppBoundary'
 import { DeskShelf, type DeskShelfLabels } from './DeskShelf'
@@ -932,6 +933,7 @@ export function DeskView(props: DeskViewProps) {
               </motion.div>
             )}
           </AnimatePresence>
+          <ScorePoster />
           </DeskClockContext.Provider>
           </DeskScreenContext.Provider>
         </div>

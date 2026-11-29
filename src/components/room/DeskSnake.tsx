@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createGame, step, turn, tickMs, type Dir } from '@/lib/games/snake-engine'
 import { getBest, setBestIfHigher, BEST_KEYS } from '@/lib/games/storage'
+import { useScoreRun } from './useScoreRun'
 import { swipeDirection } from '@/lib/room/gestures'
 import { useStageScale } from '@/lib/room/useStageScale'
 import { ScreenStrip, StripButton, useDeskScreen } from './ScreenStrip'
@@ -113,6 +114,7 @@ export function DeskSnake({ time, backLabel, desktopLabel, labels, onBack, onDes
   const [waiting, setWaiting] = useState(false)
   const swipeStart = useRef<{ x: number; y: number; steered: boolean } | null>(null)
   const tutorial = useTutorial('snake-tutorial-seen')
+  const endRun = useScoreRun('snake')
 
   // Portrait phones steer with swipes or the D-pad; touch landscape gets the
   // D-pad beside the board. A desktop with a mouse is untouched.
@@ -151,8 +153,10 @@ export function DeskSnake({ time, backLabel, desktopLabel, labels, onBack, onDes
   }, [game.status, game.score, paused, waiting, tutorial.open])
 
   useEffect(() => {
-    if (game.status !== 'playing' && setBestIfHigher(BEST_KEYS.snake, game.score)) setBest(game.score)
-  }, [game.status, game.score])
+    if (game.status === 'playing') return
+    if (setBestIfHigher(BEST_KEYS.snake, game.score)) setBest(game.score)
+    endRun()
+  }, [game.status, game.score, endRun])
 
   // The game owns the screen while it is open, so keys are read from the window
   // rather than a focused element: clicking the desk must not break the controls.

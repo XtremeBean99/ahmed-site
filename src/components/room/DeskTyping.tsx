@@ -7,6 +7,7 @@ import { useStageScale } from '@/lib/room/useStageScale'
 import { phrases } from '@/lib/games/phrases'
 import { diffChars } from '@/lib/games/wpm'
 import { BEST_KEYS, getBest, setBestIfHigher } from '@/lib/games/storage'
+import { useScoreRun } from './useScoreRun'
 import {
   TYPING_DURATIONS, currentPhrase, newTest, nextPhrase, secondsLeft, stats, tick, typeInput,
   type TypingDuration, type TypingState,
@@ -62,6 +63,7 @@ export function DeskTyping({ time, backLabel, desktopLabel, labels, onBack, onDe
   const [best, setBest] = useState(0)
   const [newBest, setNewBest] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const endRun = useScoreRun('typing')
 
   useEffect(() => { setBest(getBest(BEST_KEYS.typing)) }, [])
 
@@ -101,8 +103,9 @@ export function DeskTyping({ time, backLabel, desktopLabel, labels, onBack, onDe
       setBest(result.wpm)
       setNewBest(true)
     }
+    endRun()
     inputRef.current?.blur()
-  }, [done, game, result.wpm])
+  }, [done, game, result.wpm, endRun])
 
   // Enter starts again after a finished test.
   useEffect(() => {

@@ -12,7 +12,7 @@ Read this before touching code. It holds the rules and the map; the detail lives
 | `docs/archive/todo-2026.md` | Design logs and build plans (Catan CAT*, mobile MOB*, terminal TRM, snake SNK) |
 | `SECURITY-REVIEW.md` | Security status: what is open, fixed and accepted |
 
-Last consolidated: 28 November 2026 (removed the retired site's leftovers; see v34 in `docs/history.md`).
+Last consolidated: 29 November 2026 (the score prompt; see v35 in `docs/history.md`).
 
 ## What this project is
 
@@ -26,7 +26,7 @@ and the Inter/Playfair fonts were deleted in `4a6f3cb` (recover from `4a6f3cb^`)
 
 ## Current state
 
-v34 (28 November 2026). What each version added: `docs/history.md`.
+v35 (29 November 2026). What each version added: `docs/history.md`.
 
 ## Critical constraints
 
@@ -161,6 +161,11 @@ Desk games live in `src/components/room/Desk*.tsx` with pure engines and `node:t
 `src/lib/games/`. Bests are per-browser (`BEST_KEYS`). **Scores** (`DeskHighscores`) shows your best beside the
 public top 10 per game (`HISCORE_GAMES` in `highscores.ts` sets each game's plausible range; scores are
 browser-reported, so ranges keep out junk, not a determined cheat).
+
+**Score prompt** (`src/lib/games/score-post.ts`, tested; `ScorePoster.tsx`): a first new best asks for a username,
+and once confirmed later bests post by themselves until turned off in Scores. A game with a public board calls
+`useScoreRun(id)` and its `endRun()` when a run is over and the best is saved; nothing is ever sent before the
+name is confirmed. Details: `docs/room.md`.
 
 **Daily challenge** (`src/lib/games/daily.ts`): one UTC-dated board for the whole world; details in `docs/room.md`.
 

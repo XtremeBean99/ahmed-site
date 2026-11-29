@@ -8,6 +8,8 @@ import { dailyDate, msUntilNextDaily } from '@/lib/games/daily'
 import { BEST_KEYS, GURTLE_KEYS, readJson, setBestIfHigher, writeJson } from '@/lib/games/storage'
 import { toggleLook, useGurtleLook, type GurtleLook } from '@/lib/games/gurtle-look'
 import type { HiscoreEntry } from '@/lib/games/highscores'
+import { NAME_KEY, scorePoster } from '@/lib/games/score-post'
+import { useScorePoster, useScoreRun } from './useScoreRun'
 import {
   DIFFICULTIES, TARGET, WORD_LEN, currentWord, diffPositions, giveUp, ladderOf, lexicon, moveTrend, newDaily,
   newPractice, nextStep, parseGame, parseStats, playMove, puzzleNumber, rateRun, recordDaily, liveStreak, shareGrid,
@@ -141,9 +143,6 @@ const fill = (s: string, vars: Record<string, string | number>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(String(v)), s)
 
 const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)] ?? ''
-
-/** The name a visitor posts scores under, shared with the Scores app and Minesweeper. */
-const NAME_KEY = 'hiscore-name'
 
 function loadDaily(lex: Lexicon, date: string): GurtleGame {
   const saved = parseGame(lex, readJson(GURTLE_KEYS.daily))
@@ -385,6 +384,10 @@ export function DeskGurtle({ time, backLabel, desktopLabel, labels, arcade, onBa
 
   // The longest streak is also a "best", so the Scores app can show and post it like any game's.
   useEffect(() => { if (stats.maxStreak > 0) setBestIfHigher(BEST_KEYS.gurtleStreak, stats.maxStreak) }, [stats.maxStreak])
+  // Declared after that effect, so a streak already on record when the app opens is not "new".
+  const endRun = useScoreRun('gurtle')
+  useEffect(() => { endRun() }, [stats.maxStreak, endRun])
+  const { auto } = useScorePoster()
 
   /** Gurtle's reaction: a mood, a line, and back to idle after `ms` (if given). */
   const react = useCallback((m: GurtleMood, text: string, ms?: number) => {
@@ -617,7 +620,6 @@ export function DeskGurtle({ time, backLabel, desktopLabel, labels, arcade, onBa
     if (posting || !bestStreak || !nm) return
     setPosting(true)
     setBoardMsg('')
-    writeJson(NAME_KEY, nm)
     try {
       const r = await fetch('/api/highscores', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -625,6 +627,7 @@ export function DeskGurtle({ time, backLabel, desktopLabel, labels, arcade, onBa
       })
       const d = await r.json()
       if (!r.ok || !d.success) { setBoardMsg(d.error || labels.board.error); return }
+      scorePoster.saveName(nm)
       setBoardMsg(typeof d.rank === 'number' ? fill(labels.board.ranked, { n: d.rank }) : '')
       tone('score')
       loadBoard()
@@ -917,7 +920,7 @@ export function DeskGurtle({ time, backLabel, desktopLabel, labels, arcade, onBa
             <span style={{ fontSize: portrait ? 11 : 9 }}>
               {bestStreak ? fill(labels.board.yours, { n: dayCount(bestStreak) }) : labels.board.none}
             </span>
-            {bestStreak > 0 && (
+            {bestStreak > 0 && auto !== 'on' && (
               <div className="flex items-center" style={{ gap: 6 }}>
                 <input aria-label={labels.board.namePh} placeholder={labels.board.namePh} maxLength={16} value={playerName}
                   onChange={(e) => setPlayerName(e.target.value)} className="flex-1" style={inputStyle} />

@@ -4,6 +4,9 @@ Moved out of CLAUDE.md on 13 October 2026, verbatim. The session log, the full r
 
 ## v32 onwards
 
+- **v35** `29 November 2026`: **Score prompt.** A first new best asks for a username; later bests post by
+  themselves until turned off in Scores. Covers all eight public boards and daily Minesweeper. Privacy Policy
+  updated.
 - **v34** `28 November 2026`: **Clean-out.** Removed the retired site's modules, public files and dictionary
   sections, unused packages (three.js, react-hook-form, clsx and friends), dead code and three obsolete scripts.
   Next.js 15.5.29 and Zod 4 (`npm audit` clean), the image optimiser turned off, lint moved to the ESLint CLI with no

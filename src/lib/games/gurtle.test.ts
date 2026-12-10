@@ -5,7 +5,7 @@ import {
   buildLexicon, checkMove, currentWord, dailyStart, diffPositions, giveUp, ladderOf, lexicon, liveStreak,
   moveTrend, newDaily, newGame, newPractice, nextStep, parseGame, parseStats, parseWordList, playMove,
   practiceStart, puzzleNumber, rateRun, recordDaily, shareGrid, solve, startPool, takeHint, tileHits, undoMove,
-  type GurtleGame,
+  VALENTINE_START, type GurtleGame,
 } from './gurtle'
 import { COMMON_WORDS, EXTRA_WORDS } from './gurtle-words'
 import { mulberry32 } from './cards'
@@ -178,6 +178,21 @@ test('the daily start is stable, in range and does not repeat for months', () =>
   assert.equal(d.mode, 'daily')
   assert.equal(d.date, '2026-12-03')
   assert.equal(d.par, lex.parDist.get(d.start))
+})
+
+test("Valentine's Day is always LOVE, and LOVE comes on no other day", () => {
+  for (const y of [2027, 2028, 2029, 2030, 2040]) assert.equal(dailyStart(lex, `${y}-02-14`), VALENTINE_START)
+  assert.ok(lex.common.has(VALENTINE_START))
+  const par = lex.parDist.get(VALENTINE_START)!
+  assert.ok(par >= DAILY_PAR[0] && par <= DAILY_PAR[1])
+  assert.equal(newDaily(lex, '2027-02-14').par, par)
+  const day0 = Date.parse(`${LAUNCH_DATE}T00:00:00Z`)
+  for (let i = 0; i < 2000; i++) {
+    const date = new Date(day0 + i * 86_400_000).toISOString().slice(0, 10)
+    if (!date.endsWith('-02-14')) assert.notEqual(dailyStart(lex, date), VALENTINE_START, date)
+  }
+  // Taking LOVE out of the rotation leaves the puzzles before it where they were.
+  assert.equal(dailyStart(lex, LAUNCH_DATE), 'fish')
 })
 
 test('practice starts match their length and skip the last word', () => {

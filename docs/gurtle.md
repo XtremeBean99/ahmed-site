@@ -13,7 +13,7 @@ Added 28 November 2026 on `feat/gurtle`. Puzzle #1 is that day (FISH).
 |---|---|
 | `src/lib/games/gurtle.ts` | Pure engine: lexicon, distances, moves, hints, daily/practice starts, ratings, share grid, stats |
 | `src/lib/games/gurtle-words.ts` | `COMMON_WORDS` (1624 everyday words) and `EXTRA_WORDS` (400 rarer but valid) |
-| `src/lib/games/gurtle.test.ts` | 21 `node:test` cases (in `npm run test:games`) |
+| `src/lib/games/gurtle.test.ts` | 22 `node:test` cases (in `npm run test:games`) |
 | `src/lib/games/gurtle-look.ts` | Gurtle or Jurtle: the stored look, `toggleLook`, the `useGurtleLook` hook |
 | `src/components/room/DeskGurtle.tsx` | The app: ladder, keyboard, mascot stage, result, stats and streak-board panels, tutorial |
 | `src/components/room/GurtleMascot.tsx` | The animated mascot (moods, blink, walk, hops), a button when given `onTap` |
@@ -51,10 +51,15 @@ board in `HISCORE_GAMES`, `TURTLE_RECT` in `objects.ts`, the `sparkle` tone in `
   ends in `ss`, `us` or `is`) whose par falls in a range. Daily: par 4 to 6 (873 words). Practice: Short 2-3
   (67), Medium 4-5 (552), Long 6-8 (576).
 - **Daily** (`dailyStart`): one UTC date for the whole world. The daily pool is shuffled once with a fixed seed
-  (`mulberry32(0x67757274)`, "gurt") and puzzle `n` takes word `n - 1`, so no start comes back for 873 days.
+  (`mulberry32(0x67757274)`, "gurt") and puzzle `n` takes word `n - 1`, so no start comes back for 872 days
+  (the pool less LOVE, below).
   `puzzleNumber` is days since `LAUNCH_DATE` (2026-11-28) plus one (both live in `daily.ts` as
   `gurtleNumber` / `GURTLE_LAUNCH_DATE`, so the score API can use them without the word lists). Changing either word list or `DAILY_PAR`
   reshuffles every future daily, so do that only with care.
+- **Valentine's Day** (14 February, UTC) is always LOVE (`VALENTINE_START`, par 5: LOVE, LORE, LURE, CURE, CURT,
+  GURT). LOVE is taken out of the rotation after the shuffle, so it comes on no other day. That kept puzzles #1 to
+  #78 as they were (the first change is 14 February 2027). The rotation word due on a 14 February is skipped
+  that cycle. Added 10 December 2026.
 - `moveTrend` compares `anyDist` before and after a move: closer, same or further. The mascot and bubble react.
 - `rateRun`: under par, par, bogey (+1), double (+2), slow (+3 or more).
 - `shareGrid`: one row per word, 🟩 where a letter matches GURT's letter in that position, ⬜ otherwise; a

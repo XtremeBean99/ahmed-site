@@ -184,12 +184,19 @@ export function startPool(lex: Lexicon, range: readonly [number, number]): strin
 /** Gurtle #n for a UTC date (#1 on LAUNCH_DATE). */
 export const puzzleNumber = gurtleNumber
 
+/** Valentine's Day (14 February, the UTC date like every daily) always starts on LOVE (par 5). */
+export const VALENTINE_START = 'love'
+
 /**
  * The day's start word: the daily pool in a fixed shuffled order, one word per
  * day, so no word comes round again until the whole pool has been played.
+ * LOVE is kept for Valentine's Day. It leaves the rotation after the shuffle,
+ * so every puzzle before its old slot (#149) keeps its word.
  */
 export function dailyStart(lex: Lexicon, date: string): string {
+  if (date.slice(5) === '02-14') return VALENTINE_START
   const pool = shuffle(startPool(lex, DAILY_PAR), mulberry32(0x6775_7274)) // "gurt"
+    .filter((w) => w !== VALENTINE_START)
   const n = puzzleNumber(date) - 1
   return pool[((n % pool.length) + pool.length) % pool.length]
 }

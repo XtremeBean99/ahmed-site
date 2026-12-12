@@ -20,6 +20,8 @@
     "lighting": "node scripts/generate-lighting.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "covers": "node scripts/generate-covers.mjs",
+    "recipe-photos": "node scripts/recipe-photos.mjs",
+    "test:recipes": "tsx --test \"src/lib/recipes/*.test.ts\"",
     "test:room": "tsx --test \"src/lib/room/*.test.ts\""
   },
   "dependencies": {

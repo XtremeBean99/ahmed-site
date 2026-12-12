@@ -40,3 +40,7 @@ prisma/migrations/dev.db
 .claude/
 
 .env*
+
+# Recipe originals (photos with GPS data, videos, saved pages). The site ships
+# the stripped copies in public/recipes/, made by scripts/recipe-photos.mjs.
+/recipies/

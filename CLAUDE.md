@@ -7,12 +7,12 @@ Read this before touching code. It holds the rules and the map; the detail lives
 | `docs/room.md` | Every desk app in depth, room features (splash, cat, bonsai, window, posters, calendar, tour, daily), room-object coordinates, the sprite pipeline and style guide, audio internals, audio licences |
 | `docs/catan.md` | Pixel Catan (`/catan`): engine, bots, UI, saves, tests |
 | `docs/gurtle.md` | Gurtle, the daily word ladder: engine, saves, streak board, mascot |
-| `docs/recipes.md` | The cookbook / recipe blog: design draft (not built yet) |
+| `docs/recipes.md` | The cookbook (`/recipes`): what is built, the photo pipeline, and the larger original design |
 | `docs/history.md` | Session log v1-v34, the old roadmap, notes on the retired conventional site |
 | `docs/archive/todo-2026.md` | Design logs and build plans (Catan CAT*, mobile MOB*, terminal TRM, snake SNK) |
 | `SECURITY-REVIEW.md` | Security status: what is open, fixed and accepted |
 
-Last consolidated: 29 November 2026 (the score prompt; see v35 in `docs/history.md`).
+Last consolidated: 12 December 2026 (the cookbook; see v36 in `docs/history.md`).
 
 ## What this project is
 
@@ -20,13 +20,13 @@ Personal site of **Ahmed Hussain**, BComp/LLB(Hons) candidate at ANU, Canberra. 
 repo `github.com/XtremeBean99/ahmed-site`, Vercel project `ahmed-site` (`prj_lF32Zp1qlFEKH7XzEW3yUdddQm61`).
 
 The whole site is `/`, an interactive pixel-art bedroom: clickable room objects, a zoom into a desk close-up whose
-monitor runs a small pixel OS (README, games, guestbook, terminal...), plus `/catan`. The conventional pages
+monitor runs a small pixel OS (README, games, guestbook, terminal...), plus `/catan` and `/recipes`. The conventional pages
 (`/home`, `/games`, `/projects`, `/tutoring`, `/legal`, `/room`) redirect permanently (308) to `/`. Their code, the monochrome theme
 and the Inter/Playfair fonts were deleted in `4a6f3cb` (recover from `4a6f3cb^`).
 
 ## Current state
 
-v35 (29 November 2026). What each version added: `docs/history.md`.
+v36 (12 December 2026). What each version added: `docs/history.md`.
 
 ## Critical constraints
 
@@ -70,6 +70,7 @@ src/
     layout.tsx           fonts, metadata, I18nProvider, MotionProvider, Vercel metrics; connection() = dynamic
     page.tsx             the room: <XtremeSplash><RoomSfxProvider><Room/>
     catan/page.tsx       Pixel Catan
+    recipes/             the cookbook: contents page and [slug] pages
     api/                 guestbook, highscores (+ daily), feature-request, weather (Open-Meteo, cached 1 h)
   components/
     room/                Room.tsx (room view, state machine), DeskView.tsx (desk + screen modes), Desk*.tsx apps,
@@ -204,7 +205,7 @@ Gurtle (daily word ladder, public streak board, turtle mascot): `docs/gurtle.md`
 - Keep `vercel.json`: the Vercel project has no framework preset, so that file is what tells it this is Next.js.
 - `package.json` overrides Next's pinned PostCSS with the root one (audit fix); drop it when Next ships a
   patched version.
-- Tests: `npm run test:room`, `test:games`, `test:terminal`, `test:catan` (`test:catan:long` for fuzzing).
+- Tests: `npm run test:room`, `test:games`, `test:terminal`, `test:recipes`, `test:catan` (`test:catan:long` for fuzzing).
 - Art: `npm run lighting`, `node scripts/draw-side-table-side.mjs` (then `extract-side-table.mjs`), `node scripts/draw-cat.mjs`, `node scripts/draw-bonsai.mjs`, `draw-window.mjs`,
   `draw-poster.mjs`, `node scripts/extract-xtreme.mjs`, others in `docs/room.md`. Music: `bash scripts/encode-audio.sh`.
 - Browser checks: the scratch Playwright approach (system Chromium via `playwright-core`) works well for the

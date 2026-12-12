@@ -4,6 +4,8 @@ Moved out of CLAUDE.md on 13 October 2026, verbatim. The session log, the full r
 
 ## v32 onwards
 
+- **v36** `12 December 2026`: **Recipes.** A cookbook at `/recipes` with a page per dish (30 recipes,
+  46 photos), opened from a new desktop icon; the desk grid is now 8 wide. See `docs/recipes.md`.
 - **v35** `29 November 2026`: **Score prompt.** A first new best asks for a username; later bests post by
   themselves until turned off in Scores. Covers all eight public boards and daily Minesweeper. Privacy Policy
   updated.

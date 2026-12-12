@@ -104,6 +104,20 @@ export const ICON_LEGAL = (
   </>
 )
 
+// An open cookbook with a ribbon.
+export const ICON_RECIPES = (
+  <>
+    <rect x="0" y="3" width="16" height="11" fill="#7a3328" />
+    <rect x="1" y="2" width="6" height="11" fill="#fffaf0" /><rect x="9" y="2" width="6" height="11" fill="#fffaf0" />
+    <rect x="7" y="3" width="2" height="11" fill="#d8c098" />
+    <rect x="2" y="4" width="4" height="4" fill="#e8a83a" /><rect x="3" y="5" width="2" height="2" fill="#b3372c" />
+    <rect x="2" y="10" width="4" height="1" fill="#8a7a68" />
+    <rect x="10" y="4" width="4" height="1" fill="#8a7a68" /><rect x="10" y="6" width="3" height="1" fill="#8a7a68" />
+    <rect x="10" y="8" width="4" height="1" fill="#8a7a68" /><rect x="10" y="10" width="2" height="1" fill="#8a7a68" />
+    <rect x="13" y="1" width="1" height="3" fill="#b3372c" />
+  </>
+)
+
 export const ICON_PAINT = (
   <>
     {/* Brush handle + ferrule */}

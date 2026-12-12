@@ -1,0 +1,987 @@
+/**
+ * The cookbook's contents. Pure data: the /recipes pages render
+ * it, and recipes.test.ts checks it against the photos on disk.
+ *
+ * Photos are made by scripts/recipe-photos.mjs; the first one is the cover. A
+ * dish with no sections is a photo page ("not written down yet").
+ */
+import sizes from './photo-sizes.json'
+
+export type ChapterId = 'bakes' | 'mains' | 'sweets'
+
+export interface Photo { name: string; alt: string }
+export interface IngredientGroup { title?: string; items: string[] }
+export interface Section {
+  title?: string
+  groups: IngredientGroup[]
+  /** Empty when the saved recipe only lists ingredients. */
+  steps: string[]
+  notes?: string[]
+}
+export interface Recipe {
+  slug: string
+  title: string
+  chapter: ChapterId
+  summary: string
+  makes?: string
+  /** Total minutes, only where the source states it. */
+  minutes?: number
+  credit?: { text: string; href?: string }
+  photos: Photo[]
+  sections: Section[]
+  notes?: string[]
+}
+
+const ALL: Recipe[] = [
+  {
+    slug: 'chai-cinnamon-rolls',
+    title: 'Chai cinnamon rolls',
+    chapter: 'bakes',
+    summary: 'Soft rolls with tea-infused milk, brown butter and a spiced cream cheese icing. Start the night before.',
+    makes: '10 to 12 rolls',
+    credit: { text: 'Translated and adapted from a Romanian recipe.' },
+    photos: [
+      { name: 'iced', alt: 'Cinnamon rolls in a glass dish under a thick layer of spiced icing' },
+      { name: 'baked-no-icing', alt: 'A tray of fifteen baked cinnamon rolls before icing' },
+      { name: 'cinnamon-filling', alt: 'Rolled-out dough covered edge to edge in cinnamon filling' },
+    ],
+    sections: [
+      {
+        groups: [
+          { title: 'Dough', items: ['500 g plain flour', '7 g instant dry yeast', '250 ml lukewarm milk', '60 g sugar', '100 g butter, to brown', '1 egg and 1 egg yolk', '1 tsp vanilla', '1/2 tsp salt', '2 black tea bags', '1 star anise'] },
+          { title: 'Dough spices', items: ['1/2 tsp ground cinnamon', '1/4 tsp ground cardamom', '1/8 tsp ground ginger', '1/8 tsp ground cloves'] },
+          { title: 'Filling', items: ['150 g softened butter', '130 g brown sugar', '1 tbsp ground cinnamon', '1 tsp vanilla', 'A pinch of salt', '150 g sour cream, to pour over before baking'] },
+          { title: 'Icing', items: ['300 g cream cheese', '80 g softened butter', '70 g icing sugar', 'A small pinch of salt'] },
+          { title: 'Icing spices', items: ['1 tsp ground cinnamon', '1/2 tsp ground cardamom', '1/4 tsp ground ginger', '1/8 tsp ground cloves'] },
+        ],
+        steps: [
+          'The night before, put the dough spices and the star anise in the milk. Cover and keep in the fridge overnight. Strain through a fine sieve if you do not want spice sediment in the dough.',
+          'The next day, remove the star anise. Heat the milk, add the tea bags and steep for 5 minutes. Remove the tea bags and cool the milk until it is only lukewarm.',
+          'Melt the 100 g butter in a pan on low heat. Cook for a few minutes until golden brown, then cool to room temperature.',
+          'In a large bowl, mix the flour, yeast, sugar and salt.',
+          'Add the infused milk, egg, egg yolk, vanilla and brown butter.',
+          'Knead for about 10 minutes, until the dough is soft and elastic.',
+          'Cover and leave to prove for 60 to 90 minutes, until the dough doubles in size.',
+          'Roll the dough into a rectangle.',
+          'Mix the filling ingredients, except the sour cream, and spread over the dough.',
+          'Roll the dough up tightly and cut into 10 to 12 rolls.',
+          'Place the rolls in a baking tin and leave to prove for another 30 to 40 minutes.',
+          'Just before baking, pour the sour cream over the rolls.',
+          'Bake at 180°C for 25 minutes. Do not overbake.',
+          'For the icing, beat the butter with the icing sugar. Add the cream cheese, icing spices and salt, and mix until smooth. Taste and adjust the spices.',
+          'Spread the icing over the hot rolls and dust a little cinnamon on top.',
+        ],
+      },
+    ],
+    notes: [
+      'The original gives no spice ratio, so the amounts here are a suggestion. The cloves stay low in the icing because they are strong and the icing is not baked.',
+      'Thickened cream works in place of the sour cream.',
+    ],
+  },
+  {
+    slug: 'mango-lemon-tarts',
+    title: 'Mango and lemon mini tarts',
+    chapter: 'sweets',
+    summary: 'Crisp almond shells with mango curd, gel and compote, caramel crunch and a torched lemon meringue. Uses 2 fresh mangoes and 1 can of purée.',
+    makes: '12 mini tarts, about 7 cm',
+    credit: {
+      text: "Based on the components of Louise Lindberg's Mango Mini Tarts. The pastry amounts are hers; the rest is my own adaptation.",
+      href: 'https://louiselindbergpastry.com',
+    },
+    photos: [
+      { name: 'finished', alt: 'A finished mango tart with fanned mango slices and a piped border, on a blue plate' },
+      { name: 'mango-on-the-stove', alt: 'Mango mixture in a saucepan with a whisk and a thermometer' },
+      { name: 'assembly-1', alt: 'Tart shells filled with mango compote, with the curd, gel and meringue ready beside them' },
+      { name: 'assembly-2', alt: 'Tart shells filled to the rim with smooth mango curd' },
+      { name: 'assembly-3', alt: 'Tarts topped with fanned slices of fresh mango' },
+    ],
+    sections: [
+      {
+        title: 'Sablée shells',
+        groups: [{ items: ['240 g plain flour', '50 g almond meal', '90 g icing sugar', '145 g cold unsalted butter, grated', '47 g whisked egg (about 1 egg)', '1 g sea salt (a large pinch)'] }],
+        steps: [
+          'Mix the icing sugar, flour, almond meal and salt.',
+          'Rub in the butter until it looks like fine sand.',
+          'Add the egg. Mix only until a dough forms.',
+          'Roll to 3 mm between 2 sheets of baking paper. Chill flat for at least 1 hour; overnight is better.',
+          'Cut rounds and line 12 tart rings or a mini tart tin. Trim the edges, prick the bases and freeze for 20 minutes.',
+          'Bake at 160°C fan (175°C conventional) for 15 to 18 minutes, until evenly golden. Cool fully.',
+        ],
+        notes: ['No almond meal? Use 40 g extra plain flour and 10 g cornflour.', 'Unfilled shells keep 2 days in an airtight container. Leftover dough freezes for 3 months.'],
+      },
+      {
+        title: 'Mango curd',
+        groups: [{ items: ['200 g canned mango purée', '60 g caster sugar (40 g if your purée is sweetened)', '2 whole eggs', '2 egg yolks', '20 g lemon juice', '70 g cold butter, cubed'] }],
+        steps: [
+          'Whisk the purée, sugar, eggs, yolks and lemon juice in a saucepan.',
+          'Cook on low heat, whisking all the time, until it thickens and reaches 82°C, about 6 to 8 minutes. Do not boil.',
+          'Strain, then cool to 40°C.',
+          'Blend in the butter with a stick blender until glossy.',
+          'Cover with cling film touching the surface and chill for 2 hours.',
+        ],
+      },
+      {
+        title: 'Broken mango gel',
+        groups: [{ items: ['150 g canned mango purée', '20 g caster sugar', '1.5 g agar-agar powder'] }],
+        steps: [
+          'Mix the sugar with the agar.',
+          'Whisk into the purée in a small saucepan and boil for 1 minute.',
+          'Pour into a shallow dish and chill for 30 minutes, until firm.',
+          'Cut into pieces. Pulse a few times only with a stick blender, so it stays slightly broken and shiny. Put into a piping bag.',
+        ],
+        notes: [
+          'With gelatine: sprinkle 3 g powdered gelatine (1 level tsp) over 15 g cold water and leave 5 minutes. Warm the purée and sugar until steaming, not boiling. Stir in the gelatine off the heat, chill 2 to 3 hours, and pulse very briefly.',
+          'With neither: whisk 8 g cornflour into the cold purée and sugar, boil 1 minute while stirring, then chill. It makes a glossy sauce, so skip the blending.',
+        ],
+      },
+      {
+        title: 'Mango compote',
+        groups: [{ items: ['1 fresh mango, finely diced', '15 g caster sugar', '10 g lemon juice'] }],
+        steps: ['Cook everything on medium heat for 5 to 8 minutes, until soft and jammy but with some texture.', 'Cool fully.'],
+      },
+      {
+        title: 'Lemon caramel crunch',
+        groups: [{ items: ['60 g caster sugar', '1 tsp lemon zest', '1 pinch flaky sea salt'] }],
+        steps: ['Melt the sugar in a dry pan to an amber caramel.', 'Pour onto baking paper and sprinkle with the zest and salt.', 'When cold and hard, crush into small pieces. Store airtight.'],
+      },
+      {
+        title: 'Lemon meringue',
+        groups: [{ items: ['60 g egg whites', '100 g caster sugar', '1 tsp lemon zest'] }],
+        steps: [
+          'Whisk the whites and sugar in a heatproof bowl over simmering water until the sugar dissolves and it reaches 70°C.',
+          'Whip on high until thick, glossy and cool, about 6 minutes.',
+          'Fold in the lemon zest.',
+        ],
+      },
+      {
+        title: 'Assembly',
+        groups: [{ items: ['1 fresh mango, in small cubes or ribbons'] }],
+        steps: [
+          'Put 1 teaspoon of compote in each shell.',
+          'Pipe curd to the rim and smooth the top.',
+          'Pipe small dots of mango gel.',
+          'Add the fresh mango.',
+          'Pipe or spoon meringue on one side and torch it lightly.',
+          'Add the caramel crunch just before serving.',
+        ],
+      },
+    ],
+    notes: [
+      'Day 1: dough, curd, gel and caramel crunch. Day 2: bake the shells, then make the compote and meringue and assemble.',
+      'Eat them the day you assemble. The shells soften after a few hours.',
+    ],
+  },
+  {
+    slug: 'chilli-con-carne',
+    title: 'Chilli con carne',
+    chapter: 'mains',
+    summary: 'A saucy beef chilli with a homemade spice mix. Quick enough for a weeknight, better after a slow simmer.',
+    makes: '5 to 6 serves',
+    minutes: 40,
+    credit: { text: "Nagi Maehashi's recipe at RecipeTin Eats, with the method in my words.", href: 'https://www.recipetineats.com/chilli-con-carne/' },
+    photos: [{ name: 'ingredients', alt: 'Chilli ingredients laid out in bowls: spices, onion, garlic, bay leaves, coriander and tins' }],
+    sections: [
+      {
+        groups: [
+          { title: 'Chilli', items: ['1 tbsp olive oil', '3 garlic cloves, minced', '1 onion, diced', '1 red capsicum, diced', '500 g beef mince', '3 tbsp tomato paste', '800 g tinned crushed tomato', '420 g tinned kidney beans, drained', '2 beef stock cubes, crumbled', '1 1/2 tsp sugar', '1/2 to 1 1/2 cups water'] },
+          { title: 'Spice mix', items: ['1 to 2 tsp cayenne pepper, to taste', '4 tsp paprika', '5 tsp ground cumin', '2 tsp garlic powder', '2 tsp onion powder', '2 tsp oregano', '1 1/2 tsp cooking salt'] },
+          { title: 'To serve', items: ['Rice, corn chips or tortillas', 'Sour cream, cheese and coriander'] },
+        ],
+        steps: [
+          'Heat the oil in a large pan over medium high. Soften the garlic and onion for a minute, then add the capsicum for 2 more.',
+          'Turn the heat up, add the mince and break it up until it is mostly browned.',
+          'Stir in the spice mix and keep going until no pink is left.',
+          'Add everything else, with 1/2 cup of water for a quick cook or 1 1/2 cups for a slow one. Bring to a simmer.',
+          'Quick: bubble gently with the lid off for 20 to 40 minutes. Slow: cover and cook on low for 1 1/2 to 2 hours.',
+          'Taste for salt and serve.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'afghan-chicken-curry',
+    title: 'Creamy Afghan chicken',
+    chapter: 'mains',
+    summary: 'Yoghurt-marinated chicken thighs finished in a mild, creamy gravy with a little mozzarella.',
+    credit: { text: 'From a recipe I saved on Instagram, with the method in my words.' },
+    photos: [{ name: 'in-the-pan', alt: 'Creamy Afghan chicken curry simmering in a cast iron pan' }],
+    sections: [
+      {
+        groups: [
+          { title: 'Marinade', items: ['300 g boneless chicken thighs', '1/2 cup yoghurt', '1 tbsp crushed ginger and garlic', '1/2 tsp salt', '1/4 tsp black pepper', '1/2 tsp chilli flakes', '1/4 tsp ground cumin', '1/4 tsp ground coriander', '1 tbsp lemon juice', 'Chopped coriander'] },
+          { title: 'Gravy', items: ['1/2 tbsp butter, for the chicken', '1 tbsp oil', '1 small onion, finely chopped', '1 tbsp chopped garlic', '1 tsp flour', '1/2 cup milk', '1/4 tsp black pepper', '1/4 tsp chilli flakes', 'Salt to taste', '3 to 4 tbsp mozzarella'] },
+        ],
+        steps: [
+          'Mix the marinade through the chicken and leave for 20 to 30 minutes.',
+          'Melt the butter over medium heat and cook the chicken for 7 to 8 minutes, until the marinade dries out a little. Set the chicken aside.',
+          'In the same pan, fry the onion and garlic in the oil until golden.',
+          'Stir in the flour for a minute, then pour in the milk and let it thicken slightly.',
+          'Add the gravy spices and the cheese, and return the chicken to the pan.',
+          'Cook until the chicken is done and the sauce is creamy. Finish with chopped coriander.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'chicken-chukani',
+    title: 'Chicken chukani',
+    chapter: 'mains',
+    summary: 'Spiced chicken and yoghurt over rice, inspired by the Nepali potato dish aloo chukani.',
+    credit: { text: 'The ingredients are from @chefjjskitchen on Instagram, who credits @aathirasethumadhavan. The method is my own.' },
+    photos: [],
+    sections: [
+      {
+        groups: [{ items: ['1 kg chicken breast', '500 g yoghurt', '5 tbsp ghee', 'Onion', 'A handful of coriander', '5 chillies', '2 cups rice', 'Salt and pepper', '1 tsp ground turmeric', '1 tsp ground coriander', '1 tsp chilli powder', '1 tsp ground cumin', '1 tsp ginger garlic paste'] }],
+        steps: [
+          'Cut the chicken into bite-sized pieces. Mix with the ginger garlic paste, ground coriander, cumin, salt, pepper and half the turmeric and chilli powder. Leave for 15 minutes.',
+          'Cook the rice and keep it warm.',
+          'Fry the chicken in 2 tbsp of the ghee over medium high heat for 8 to 10 minutes, until browned and cooked through. Let it cool for 5 minutes.',
+          'Whisk the yoghurt with a pinch of salt until completely smooth, so it does not split. Stir in the finely sliced onion and most of the coriander and chopped chillies.',
+          'Heat the rest of the ghee until it shimmers. Take it off the heat, stir in the remaining turmeric and chilli powder, and pour it straight over the yoghurt.',
+          'Fold in the chicken and serve over the rice with the rest of the coriander and chilli.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'pizza',
+    title: 'Pizza',
+    chapter: 'bakes',
+    summary: 'A wet, stretchy dough that works in a round pan or a tray.',
+    photos: [
+      { name: 'finished', alt: 'A slice of pizza lifted from the pan with long strings of cheese' },
+      { name: 'rising-dough', alt: 'Pizza dough risen to a smooth dome in a steel bowl' },
+      { name: 'tray-pizza', alt: 'A long tray pizza topped with onion rings, capsicum, bocconcini and basil' },
+    ],
+    makes: '2 round pizzas or 1 large tray',
+    credit: { text: "My own dough amounts, with the method adapted from Sally's Baking Addiction.", href: 'https://sallysbakingaddiction.com/homemade-pizza-crust-recipe/' },
+    sections: [
+      {
+        title: 'Dough',
+        groups: [{ items: ['450 g flour', '350 g water, warm', '10 g yeast', '10 g salt'] }],
+        steps: [
+          'Stir the yeast into the water and leave for 5 minutes.',
+          'Mix in the flour, then the salt, to make a wet, sticky dough.',
+          'Knead for 5 to 8 minutes with wet or oiled hands, until smooth and stretchy. Do not add much more flour.',
+          'Cover in an oiled bowl and leave for 60 to 90 minutes, until doubled.',
+        ],
+      },
+      {
+        title: 'Topping and baking',
+        groups: [{ items: ['200 g pizza sauce or passata', '250 g mozzarella, plus bocconcini if you like', 'Salami, sliced', '1/2 green capsicum, sliced', '1/2 onion, in rings', 'Basil leaves', 'Olive oil'] }],
+        steps: [
+          'Heat the oven as hot as it goes, about 240 to 250°C, for at least 20 minutes.',
+          'Oil two round pans or one large tray. Stretch the dough to fit with oiled fingers, leaving the edge thicker. If it springs back, rest it for 10 minutes.',
+          'Spread on the sauce, leaving a border, then add the cheese and toppings.',
+          'Bake for 13 to 15 minutes, until the crust is golden and the cheese is bubbling.',
+          'Finish with fresh basil and a little oil.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'protein-pancakes',
+    title: 'Cottage cheese pancakes',
+    chapter: 'sweets',
+    summary: 'High-protein pancakes from a blended batter. Even better reheated in a pan the next day.',
+    credit: { text: 'From a recipe I saved on Instagram, with the method in my words.' },
+    photos: [{ name: 'with-peach-slices', alt: 'Thick golden pancakes topped with slices of cooked peach' }],
+    sections: [
+      {
+        groups: [{ items: ['450 g (16 oz) cottage cheese', '4 eggs', '1 tsp vanilla', '2 tsp honey', '1 1/4 cups flour', '1 tbsp baking powder', 'Butter, for the pan'] }],
+        steps: ['Blend the cottage cheese until smooth.', 'Add the eggs, vanilla and honey.', 'Mix the flour and baking powder, then combine with the wet mixture.', 'Fry in a buttered pan.'],
+      },
+    ],
+  },
+  {
+    slug: 'frozen-mango-yoghurt',
+    title: 'Frozen mango yoghurt',
+    chapter: 'sweets',
+    summary: 'A protein frozen yoghurt made in a Ninja Creami.',
+    makes: '1 Creami tub',
+    photos: [],
+    sections: [
+      {
+        groups: [{ items: ['Frozen mango, warmed and mashed, to half fill the tub', 'Protein Greek yoghurt, to fill the other half', '1 tbsp sweetener', '1 tbsp lemon juice'] }],
+        steps: ['Combine everything in the Creami tub.', 'Freeze.', 'Spin in the Creami.'],
+      },
+    ],
+  },
+  {
+    slug: 'coffee-dessert',
+    title: 'Easy coffee dessert',
+    chapter: 'sweets',
+    summary: 'A simple set dessert of milk, coffee and cornflour, with cocoa on top if you like.',
+    credit: { text: 'The ingredients are from @elchefkent on Instagram. The method is my own.' },
+    photos: [],
+    sections: [{ groups: [{ items: ['800 ml milk', '100 g sugar', '100 g cornflour', '200 ml coffee', 'Cocoa powder (optional)'] }], steps: [
+          'Whisk the cornflour and sugar into about 200 ml of the cold milk until there are no lumps.',
+          'Pour into a saucepan with the rest of the milk and the coffee.',
+          'Cook over medium heat, whisking all the time, until it thickens and bubbles. Keep going for 1 to 2 minutes to cook out the cornflour.',
+          'Pour into a lined or lightly oiled dish, or into glasses. Cover the surface so it does not form a skin.',
+          'Cool, then chill for at least 3 hours, until set.',
+          'Turn out or cut into squares and dust with cocoa.',
+        ], notes: ['Mix the cornflour into cold milk first, so it dissolves without lumps.'] }],
+  },
+  {
+    slug: 'protein-cheesecake',
+    title: 'Protein cheesecake',
+    chapter: 'sweets',
+    summary: 'A lighter cheesecake with vanilla protein powder and Greek yoghurt.',
+    photos: [],
+    sections: [
+      {
+        groups: [{ items: ['250 g cream cheese', '83 g vanilla protein powder', '7 ml vanilla extract', '17 g light brown sugar', '2 g sea salt', '3.5 ml lemon juice', '208 g plain fat-free Greek yoghurt', '2 eggs', '1 tbsp cornflour'] }],
+        steps: [
+          'Bring everything to room temperature. Heat the oven to 160°C and line an 18 cm springform tin.',
+          'Beat the cream cheese and sugar until smooth, then beat in the yoghurt, vanilla, lemon juice and salt.',
+          'Sift in the protein powder and cornflour and mix on low until there are no lumps.',
+          'Beat in the eggs one at a time, stopping as soon as they are combined.',
+          'Pour into the tin and bake for 35 to 45 minutes, until the edges are set and the middle still wobbles.',
+          'Turn the oven off and leave the cake inside with the door ajar for 30 minutes.',
+          'Cool, then chill for at least 4 hours before slicing.',
+        ],
+        notes: ['The eggs and cornflour are my additions. The list I saved was cut off, so the original may differ.'],
+      },
+    ],
+  },
+
+  {
+    slug: 'banana-bread',
+    title: 'Banana bread',
+    chapter: 'bakes',
+    summary: 'A dark, moist loaf with brown sugar, maple syrup and cinnamon.',
+    makes: '1 loaf, 8 serves',
+    minutes: 75,
+    credit: { text: "From The Australian Women's Weekly, with the method in my words.", href: 'https://www.womensweeklyfood.com.au/recipe/baking/banana-bread-recipe-10338/' },
+    photos: [
+      { name: 'sliced', alt: 'A dark banana bread, sliced on a wooden board by the window' },
+      { name: 'ingredients', alt: 'Banana bread ingredients: two bananas, eggs, butter, brown sugar, flour and vanilla' },
+    ],
+    sections: [
+      {
+        groups: [{ items: ['125 g butter, softened', '220 g (1 cup, packed) brown sugar', '1 tsp vanilla extract', '2 eggs', '400 g (1 1/2 cups) mashed ripe banana', '60 ml maple syrup', '250 g (1 2/3 cups) plain flour', '1 tsp baking powder', '1 tsp bicarbonate of soda', '1 tsp ground cinnamon', '1/4 tsp sea salt flakes', '1/2 cup roasted walnuts, coarsely chopped (optional)'] }],
+        steps: [
+          'Heat the oven to 160°C. Grease a 13 x 26 cm (2 litre) loaf tin and line it with baking paper.',
+          'Beat the butter, sugar and vanilla until pale and fluffy.',
+          'Beat in the eggs one at a time, then the banana and maple syrup.',
+          'Sift in the flour, baking powder, bicarb, cinnamon and salt. Add the walnuts and stir until just combined.',
+          'Scrape into the tin and smooth the top.',
+          'Bake for about 1 hour, until a skewer comes out clean.',
+          'Rest in the tin for 10 minutes, then cool on a rack.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'sandwich-bread',
+    title: 'Sandwich loaf',
+    chapter: 'bakes',
+    summary: 'A soft part-wholemeal loaf, shaped as two pieces so it bakes with a double dome.',
+    makes: '1 loaf',
+    credit: { text: "Adapted from Sally's Baking Addiction, with the method in my words.", href: 'https://sallysbakingaddiction.com/sandwich-bread/' },
+    photos: [
+      { name: 'sliced', alt: 'A golden sandwich loaf cut into thick slices' },
+      { name: 'in-tin', alt: 'Two domes of bread just baked in a loaf tin' },
+    ],
+    sections: [
+      {
+        groups: [{ items: ['240 ml warm water, plus a splash if the dough is dry', '60 ml warm milk', '7 g instant yeast', '25 g sugar', '56 g butter, softened', '1 1/2 tsp salt', '220 g bread flour', '200 g wholemeal flour'] }],
+        steps: [
+          'Whisk the water, milk, yeast and sugar, and leave for 5 minutes.',
+          'Add the butter, salt and flours and mix until a dough forms.',
+          'Knead for 8 to 10 minutes, until smooth and slightly tacky.',
+          'Cover in an oiled bowl and leave until doubled, 1 to 2 hours.',
+          'Knock back, divide in two and shape each half into a tight ball. Sit them side by side in a greased 23 x 13 cm loaf tin.',
+          'Cover and rise for about 1 hour, until the dough sits 2 to 3 cm above the rim.',
+          'Bake low in the oven at 175°C for 32 to 36 minutes. It should sound hollow when tapped, or read 90 to 93°C in the middle. Cover with foil if it browns early.',
+          'Cool before slicing.',
+        ],
+      },
+    ],
+    notes: [
+      'For a white loaf, use 420 g bread flour and leave out the wholemeal.',
+    ],
+  },
+  {
+    slug: 'focaccia',
+    title: 'Focaccia',
+    chapter: 'bakes',
+    summary: 'A thick tray focaccia with cherry tomatoes, rosemary and basil.',
+    makes: '1 large tray',
+    credit: { text: 'Adapted from The View from Great Island, with the method in my words.', href: 'https://theviewfromgreatisland.com/summer-tomato-focaccia/' },
+    photos: [{ name: 'before-baking', alt: 'Focaccia dough in a tray, dotted with cherry tomatoes and herbs, before baking' }],
+    sections: [
+      {
+        groups: [
+          { title: 'Dough', items: ['500 g bread flour', '7 g instant yeast', '2 tsp salt', '480 ml warm water', '2 tbsp olive oil, plus plenty for the tray and top'] },
+          { title: 'Topping', items: ['250 g cherry tomatoes, halved', '2 to 3 tbsp rosemary leaves', 'A small handful of basil', 'Flaky salt and black pepper'] },
+        ],
+        steps: [
+          'Mix the flour, yeast and salt. Stir in the water and 2 tbsp of oil to make a wet, sticky dough.',
+          'Cover and leave somewhere warm for about 1 hour, until puffy.',
+          'Oil a deep baking tray well. Tip in the dough and stretch it to the edges with oiled fingers. If it springs back, rest it for 10 minutes and try again.',
+          'Cover and rest for 20 to 30 minutes while the oven heats to 220°C.',
+          'Drizzle with oil and press dimples all over with your fingertips.',
+          'Push in the tomatoes, cut side up. Coat the herbs in a little oil so they do not burn, scatter them over, and season.',
+          'Bake for 35 to 40 minutes, until golden and crisp at the edges. Cool on a rack.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'hot-cross-buns',
+    title: 'Hot cross buns',
+    chapter: 'bakes',
+    summary: 'Spiced fruit buns with flour-paste crosses and a sticky apricot glaze.',
+    makes: '14 to 16 buns',
+    credit: { text: "Adapted from Sally's Baking Addiction, with a jam glaze in place of the icing, with the method in my words.", href: 'https://sallysbakingaddiction.com/hot-cross-buns/' },
+    photos: [{ name: 'finished', alt: 'Six glossy hot cross buns on baking paper' }],
+    sections: [
+      {
+        groups: [
+          { title: 'Buns', items: ['180 ml warm milk', '7 g instant yeast', '1 tsp caster sugar', '100 g brown sugar', '70 g butter, softened', '1/2 tsp vanilla extract', '2 eggs', '1 tsp salt', '1 1/4 tsp ground cinnamon', '1/2 tsp ground nutmeg', '1/2 tsp ground allspice', '440 g bread or plain flour', '140 g raisins or currants'] },
+          { title: 'Crosses', items: ['60 g plain flour', '90 to 120 ml water'] },
+          { title: 'Glaze', items: ['3 tbsp apricot jam', '1 tbsp water'] },
+        ],
+        steps: [
+          'Whisk the milk, yeast and caster sugar, and leave for 5 minutes until foamy.',
+          'Mix in everything else for the buns to make a soft dough.',
+          'Knead for 5 to 8 minutes, until smooth and a little tacky.',
+          'Cover and leave until doubled, 1 to 2 hours.',
+          'Divide into 14 to 16 pieces, roll into balls and set them close together in a lined tin.',
+          'Cover and leave until puffy, about 1 hour. Heat the oven to 175°C.',
+          'Mix the cross flour with enough water for a thick, pipeable paste. Pipe lines down the rows, then across.',
+          'Bake for 20 to 25 minutes, until golden.',
+          'Warm the jam with the water, sieve out any lumps and brush over the hot buns.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'berry-muffins',
+    title: 'Raspberry and blueberry muffins',
+    chapter: 'bakes',
+    summary: 'One batter split in two: half raspberry, half blueberry.',
+    makes: '12 muffins',
+    minutes: 45,
+    credit: { text: "Adapted from Sally's Baking Addiction, with the method in my words.", href: 'https://sallysbakingaddiction.com/master-muffin-recipe/' },
+    photos: [
+      { name: 'batter', alt: 'Two bowls of muffin batter, one topped with raspberries and one with blueberries' },
+      { name: 'in-the-oven', alt: 'Two trays of berry muffins in the oven' },
+    ],
+    sections: [
+      {
+        groups: [{ items: ['220 g plain flour', '1 tsp baking powder', '1 tsp bicarbonate of soda', '1/2 tsp salt', '115 g butter, softened', '100 g caster sugar', '50 g brown sugar', '120 g sour cream or plain yoghurt', '2 eggs', '1 1/2 tsp vanilla extract', '60 ml milk', '3/4 cup raspberries, fresh or frozen', '3/4 cup blueberries, fresh or frozen'] }],
+        steps: [
+          'Heat the oven to 220°C and line a 12-hole muffin tin.',
+          'Whisk the flour, baking powder, bicarb and salt.',
+          'In a second bowl, beat the butter and both sugars until creamy. Beat in the sour cream, eggs and vanilla.',
+          'Mix in the dry ingredients on low, then the milk, stopping as soon as it comes together.',
+          'Split the batter between two bowls. Fold the raspberries into one and the blueberries into the other, saving a few for the tops.',
+          'Fill the holes to the top and press on the saved berries.',
+          'Bake for 5 minutes, then turn the oven down to 175°C without opening the door. Bake for another 15 to 18 minutes, until a skewer comes out clean.',
+          'Cool in the tin for 10 minutes.',
+        ],
+      },
+    ],
+    notes: [
+      'Use frozen berries straight from the freezer, so they bleed less.',
+    ],
+  },
+  {
+    slug: 'choc-chip-cookies',
+    title: 'Chocolate chunk cookies',
+    chapter: 'bakes',
+    summary: 'Thick, chewy cookies with big melted pockets of chocolate. The dough needs 2 hours in the fridge.',
+    makes: '16 large cookies',
+    credit: { text: "Adapted from Sally's Baking Addiction, with the method in my words.", href: 'https://sallysbakingaddiction.com/chewy-chocolate-chip-cookies/' },
+    photos: [
+      { name: 'pile', alt: 'A pile of chocolate chunk cookies on a cooling rack' },
+      { name: 'broken-open', alt: 'A cookie broken in half to show melted chocolate' },
+    ],
+    sections: [
+      {
+        groups: [{ items: ['280 g plain flour', '1 tsp bicarbonate of soda', '1 1/2 tsp cornflour', '1/2 tsp salt', '170 g butter, melted and cooled for 5 minutes', '150 g brown sugar', '100 g caster sugar', '1 egg and 1 egg yolk', '2 tsp vanilla extract', '225 g dark chocolate, in chunks'] }],
+        steps: [
+          'Whisk the flour, bicarb, cornflour and salt.',
+          'In a second bowl, whisk the butter with both sugars until smooth, then the egg, yolk and vanilla.',
+          'Stir the wet mix into the dry to make a soft, shiny dough. Fold in the chocolate.',
+          'Cover and chill for at least 2 hours, or up to 3 days.',
+          'Heat the oven to 160°C and line two trays.',
+          'Roll into balls of about 60 g, a little taller than they are wide, and space them well apart.',
+          'Bake for 13 to 14 minutes, until the edges are just coloured and the middles still look soft.',
+          'Cool on the tray for 10 minutes to finish setting.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'brownies',
+    title: 'Brownies',
+    chapter: 'bakes',
+    summary: 'Very fudgy, with a thin crackled top.',
+    makes: '16 brownies',
+    credit: { text: "Adapted from Sally's Baking Addiction, with the method in my words.", href: 'https://sallysbakingaddiction.com/seriously-fudgy-homemade-brownies/' },
+    photos: [{ name: 'sliced', alt: 'Thick brownies with crackled tops' }],
+    sections: [
+      {
+        groups: [{ items: ['170 g butter, sliced', '115 g dark chocolate, chopped', '330 g caster sugar', '3 eggs, at room temperature', '2 tsp vanilla extract', '85 g cocoa powder', '125 g plain flour', '3/4 tsp salt', '180 g chocolate chips'] }],
+        steps: [
+          'Heat the oven to 175°C. Line a 23 cm square metal tin, leaving some paper over the sides.',
+          'Melt the butter with half the chopped chocolate. Set aside to cool slightly.',
+          'Beat the sugar and eggs for about 3 minutes, until pale and thick. This is what makes the crackled top.',
+          'Beat in the melted chocolate and the vanilla.',
+          'Sift in the cocoa and flour, add the salt and mix until just combined. Fold in the rest of the chocolate and the chips.',
+          'Spread the thick batter into the tin.',
+          'Bake for about 30 minutes, until a skewer comes out with a few moist crumbs.',
+          'Cool completely in the tin before cutting.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'lasagna',
+    title: 'Lasagna',
+    chapter: 'mains',
+    summary: 'A slow beef ragu layered with pasta and cheese sauce. Plain or spinach sheets both work.',
+    makes: '8 serves',
+    credit: { text: 'Adapted from RecipeTin Eats, with stock in place of the wine and the method in my words.', href: 'https://www.recipetineats.com/lasagna/' },
+    photos: [
+      { name: 'baked', alt: 'A baked lasagna in a glass dish with a corner served' },
+      { name: 'layering', alt: 'Three lasagnas being layered with meat sauce and white sauce' },
+      { name: 'served', alt: 'A slice of lasagna with a cucumber and feta salad' },
+    ],
+    sections: [
+      {
+        title: 'Ragu',
+        groups: [{ items: ['1 tbsp olive oil', '1 onion, finely chopped', '1 carrot, finely chopped', '1 celery stick, finely chopped', '2 garlic cloves, minced', '1 kg beef mince', '800 g tinned crushed tomato', '60 g (1/4 cup) tomato paste', '250 ml beef stock', '2 beef stock cubes', '2 bay leaves', '1/2 tsp dried thyme', '1/2 tsp dried oregano', '2 tsp Worcestershire sauce', '1 to 2 tsp sugar, if it needs it'] }],
+        steps: [
+          'Cook the onion, carrot, celery and garlic gently in the oil for about 10 minutes, until soft.',
+          'Turn up the heat, add the mince and brown it, breaking it up as you go.',
+          'Add everything else and bring to a simmer.',
+          'Cover and cook on low for 1 1/2 to 2 hours, stirring now and then, until thick. Remove the bay leaves and season.',
+        ],
+      },
+      {
+        title: 'Cheese sauce',
+        groups: [{ items: ['60 g butter', '75 g (1/2 cup) plain flour', '1 litre milk', '200 g (2 cups) grated gruyere or cheddar', 'A pinch of nutmeg', 'Salt and pepper'] }],
+        steps: [
+          'Melt the butter, stir in the flour and cook for 1 minute.',
+          'Whisk in the milk a little at a time, so it stays smooth.',
+          'Stir over medium heat until it coats the back of a spoon.',
+          'Take off the heat, then stir in the cheese, nutmeg, salt and pepper.',
+        ],
+      },
+      {
+        title: 'Layering',
+        groups: [{ items: ['350 g lasagna sheets, fresh or dried', '150 g (1 1/2 cups) grated mozzarella'] }],
+        steps: [
+          'Heat the oven to 180°C. Spread a little ragu over the base of a 33 x 22 cm dish.',
+          'Layer pasta, ragu and cheese sauce three times.',
+          'Finish with a last layer of pasta, the rest of the cheese sauce and the mozzarella.',
+          'Bake for 25 minutes with fresh sheets, or 35 to 40 with dried, until golden, bubbling and tender to a knife.',
+          'Rest for 10 to 15 minutes so it holds its shape.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'marry-me-gnocchi',
+    title: 'Marry me gnocchi',
+    chapter: 'mains',
+    summary: 'Soft pumpkin gnocchi in a garlicky sun-dried tomato sauce.',
+    makes: '4 serves',
+    credit: { text: 'The sauce is adapted from Modern Honey and the gnocchi from RecipeTin Eats, with the method in my words.', href: 'https://www.modernhoney.com/marry-me-gnocchi/' },
+    photos: [
+      { name: 'finished', alt: 'Gnocchi in tomato sauce topped with chopped herbs, in a cast iron pan' },
+      { name: 'making-gnocchi', alt: 'Freshly cut gnocchi on a floured board' },
+    ],
+    sections: [
+      {
+        title: 'Pumpkin gnocchi',
+        groups: [{ items: ['300 g pumpkin, peeled and cubed', '1 egg', '1/2 tsp salt', '190 g (1 1/4 cups) plain flour, plus more for dusting'] }],
+        steps: [
+          'Steam or roast the pumpkin until soft. Mash it smooth and let it cool and dry out.',
+          'Mix in the egg and salt, then the flour, until you have a soft dough. Add a little more flour only if it is too sticky to roll.',
+          'On a floured board, roll into ropes about 2 cm thick and cut into pieces.',
+          'Cook in batches in salted boiling water. Once they float, give them another minute, then lift out.',
+        ],
+      },
+      {
+        title: 'Sauce',
+        groups: [{ items: ['2 tbsp butter', '1/2 onion, finely diced', '4 garlic cloves, minced', '2 tbsp tomato paste', '250 ml chicken stock', '200 ml cream', '110 g sun-dried tomatoes in oil, chopped', '1/2 tsp salt', '1/2 tsp black pepper', '1/4 to 1/2 tsp chilli flakes', '60 g grated parmesan', 'A handful of chopped parsley or basil'] }],
+        steps: [
+          'Cook the onion in the butter for 6 to 7 minutes, until soft. Add the garlic and tomato paste for 1 more.',
+          'Add the stock, cream, sun-dried tomatoes, salt, pepper and chilli. Simmer for about 5 minutes, until it thickens.',
+          'Stir in the parmesan, then fold through the cooked gnocchi for a minute or two.',
+          'Top with the herbs.',
+        ],
+      },
+    ],
+    notes: [
+      'Short on time? Use 500 g of shop-bought gnocchi and simmer it in the sauce for 5 minutes.',
+    ],
+  },
+  {
+    slug: 'fresh-pasta',
+    title: 'Fresh egg pasta',
+    chapter: 'mains',
+    summary: 'Four eggs, a pile of flour and a couple of dining chairs to dry it on.',
+    makes: '4 serves',
+    credit: { text: 'The classic ratio: 1 egg to 100 g of flour.' },
+    photos: [
+      { name: 'drying', alt: 'Long strands of fresh pasta drying over the backs of dining chairs' },
+      { name: 'eggs-in-flour', alt: 'Four eggs in a well of flour on the bench' },
+    ],
+    sections: [
+      {
+        groups: [{ items: ['400 g 00 or plain flour, plus more for dusting', '4 eggs', 'A pinch of salt'] }],
+        steps: [
+          'Pile the flour on the bench and make a well in the middle. Crack in the eggs and add the salt.',
+          'Beat the eggs with a fork, slowly pulling in flour from the sides, until it turns into a rough dough.',
+          'Knead for about 10 minutes, until smooth and springy. Wet your hands if it is dry, or dust with flour if it sticks.',
+          'Wrap and rest at room temperature for 30 minutes.',
+          'Cut into 4 pieces and keep the rest covered as you work. Roll out each one to 1 to 2 mm, by hand or with a machine.',
+          'Dust with flour, fold loosely and cut into strips.',
+          'Hang over a clean rack or chair back for 15 to 30 minutes, so the strands do not stick.',
+          'Boil in plenty of salted water for 2 to 4 minutes, tasting as you go.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'shakshuka',
+    title: 'Shakshuka',
+    chapter: 'mains',
+    summary: 'Eggs baked in a spiced tomato and capsicum sauce, with plenty of feta.',
+    makes: '2 to 3 serves',
+    minutes: 30,
+    credit: { text: 'Adapted from RecipeTin Eats, with feta added, with the method in my words.', href: 'https://www.recipetineats.com/shakshuka-baked-eggs/' },
+    photos: [
+      { name: 'cooking', alt: 'Shakshuka with three egg yolks and cubes of feta in a cast iron pan' },
+      { name: 'with-feta', alt: 'Shakshuka covered in crumbled feta' },
+    ],
+    sections: [
+      {
+        groups: [{ items: ['2 tbsp olive oil', '1 small red onion, sliced', '1 garlic clove, minced', '1 small red capsicum, sliced', '1 tomato, diced', '400 g tinned crushed tomato', '1 tbsp tomato paste', '125 ml stock or water', '1 tsp paprika', '1 tsp ground cumin', 'A pinch of cayenne pepper', '1/2 tsp salt', 'Black pepper', '4 eggs', '100 g feta', 'Parsley or coriander, and bread to serve'] }],
+        steps: [
+          'Heat the oven to 180°C. Soften the onion and garlic in the oil in an ovenproof pan for 2 minutes.',
+          'Add the capsicum for 1 minute, then the fresh tomato for 2, until it breaks down.',
+          'Stir in the tinned tomato, paste, stock, spices, salt and pepper. Simmer for about 5 minutes, until thick but still saucy.',
+          'Make 4 dents in the sauce and crack in the eggs. Crumble the feta around them.',
+          'Leave on the heat for 1 minute, so the whites start to set.',
+          'Bake for 7 to 12 minutes, until the whites are set and the yolks are how you like them.',
+          'Scatter with herbs and serve with bread.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'chicken-pot-pie',
+    title: 'Chicken pot pie',
+    chapter: 'mains',
+    summary: 'Creamy chicken, peas and carrots under browned mashed potato instead of pastry.',
+    makes: '6 serves',
+    credit: { text: "Adapted from Sally's Baking Addiction, with mash in place of the pastry, with the method in my words.", href: 'https://sallysbakingaddiction.com/double-crust-chicken-pot-pie/' },
+    photos: [{ name: 'slice', alt: 'A slice of chicken pot pie on a blue and white plate' }],
+    sections: [
+      {
+        title: 'Filling',
+        groups: [{ items: ['500 g chicken breast or thigh', '130 g carrots, diced', '1 celery stick, sliced', '70 g butter', '1/2 onion, chopped', '1 garlic clove, minced', '45 g (1/3 cup) plain flour', '3/4 tsp salt', '1/2 tsp black pepper', '1 tsp dried thyme', '420 ml chicken stock', '160 ml cream or full cream milk', '125 g frozen peas'] }],
+        steps: [
+          'Cover the chicken, carrots and celery with water and simmer for 12 to 15 minutes, until the chicken is cooked through. Drain, then shred the chicken.',
+          'Cook the onion and garlic in the butter until soft. Stir in the flour, salt, pepper and thyme for 1 minute.',
+          'Whisk in the stock and cream until smooth, then simmer for about 10 minutes, until very thick.',
+          'Stir in the chicken, vegetables and peas, and spoon into a baking dish.',
+        ],
+      },
+      {
+        title: 'Mash top',
+        groups: [{ items: ['1 kg floury potatoes, peeled and chopped', '60 g butter', '80 ml milk', 'Salt'] }],
+        steps: [
+          'Boil the potatoes in salted water until soft. Drain and let them steam dry for a minute.',
+          'Mash with the butter and milk, and season.',
+          'Heat the oven to 200°C. Spread the mash over the filling and rough up the top with a fork.',
+          'Bake for 25 to 30 minutes, until bubbling and well browned. Rest for 10 minutes.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'french-onion-chuck-roast',
+    title: 'French onion chuck roast',
+    chapter: 'mains',
+    summary: 'Beef braised for hours in a pan of deeply browned onions, until it falls apart.',
+    makes: '6 serves',
+    minutes: 300,
+    credit: { text: 'Adapted from The Recipe Critic, with stock in place of the wine and the method in my words.', href: 'https://therecipecritic.com/french-onion-pot-roast/' },
+    photos: [{ name: 'in-the-pan', alt: 'Chuck roast in a cast iron pan surrounded by caramelised onions' }],
+    sections: [
+      {
+        groups: [{ items: ['1.4 kg beef chuck roast', 'Salt and pepper', '4 tbsp olive oil', '3 large onions, thickly sliced', '3 garlic cloves, minced', '1 tsp dried oregano', '1 tsp dried thyme', '2 tbsp plain flour', '1 litre beef stock', '3 tbsp Worcestershire sauce'] }],
+        steps: [
+          'Season the beef well. Heat half the oil in a heavy ovenproof pan and brown the beef for about 3 minutes on each side. Set aside.',
+          'Turn the heat to medium. Add the rest of the oil and the onions, cover, and cook for 10 to 15 minutes, until soft.',
+          'Uncover and cook for another 10 to 15 minutes, stirring now and then, until deep brown. Heat the oven to 160°C.',
+          'Stir in the garlic and herbs for a minute or two, then the flour.',
+          'Slowly whisk in the stock and Worcestershire sauce.',
+          'Return the beef, spoon the onions over it and cover tightly.',
+          'Braise in the oven for about 4 hours, until it pulls apart with a fork.',
+          'Taste for salt and serve with the onions.',
+        ],
+      },
+    ],
+    notes: [
+      'A bone-in piece works too. The marrow makes the onions richer.',
+    ],
+  },
+  {
+    slug: 'tiramisu',
+    title: 'Tiramisu',
+    chapter: 'sweets',
+    summary: 'Two layers of coffee-soaked biscuits and mascarpone cream, with no alcohol. Make it the day before.',
+    makes: '12 serves',
+    credit: { text: "Adapted from Sally's Baking Addiction, without the alcohol, with the method in my words.", href: 'https://sallysbakingaddiction.com/tiramisu/' },
+    photos: [
+      { name: 'slice', alt: 'A layered slice of tiramisu with a fork' },
+      { name: 'whole', alt: 'A glass dish of tiramisu dusted with cocoa' },
+      { name: 'ingredients', alt: 'Packets of sponge finger biscuits, two jars of cream and a lemon' },
+    ],
+    sections: [
+      {
+        groups: [{ items: ['240 ml very strong coffee, cooled', '40 to 45 sponge finger biscuits', '450 g mascarpone', '4 very fresh eggs, separated', '100 g caster sugar', '480 ml thickened cream', '1/2 tsp vanilla extract', 'A pinch of salt', 'Cocoa powder, to dust'] }],
+        steps: [
+          'Whisk the yolks with half the sugar in a bowl over simmering water for about 5 minutes, until pale and foamy. Whisk into the mascarpone until smooth.',
+          'Whip the cream and vanilla to medium peaks and fold into the mascarpone.',
+          'With clean beaters, whip the egg whites and salt until foamy. Add the rest of the sugar slowly and whip to stiff peaks, then fold in gently.',
+          'Dip half the biscuits in the coffee, a quick dip on each side, and line a 23 x 33 cm dish.',
+          'Spread over half the cream. Repeat with the rest of the biscuits and cream.',
+          'Chill for 2 to 3 hours, then dust thickly with cocoa.',
+          'Cover and chill for another 8 hours before slicing.',
+        ],
+      },
+    ],
+    notes: [
+      'The egg whites stay raw. Use pasteurised eggs, or leave the whites out, if you are serving anyone pregnant, very young, elderly or unwell.',
+    ],
+  },
+  {
+    slug: 'pecan-pie',
+    title: 'Pecan pie',
+    chapter: 'sweets',
+    summary: 'A brown sugar and golden syrup filling under rings of whole pecans.',
+    makes: '8 to 10 serves',
+    credit: { text: "Adapted from Sally's Baking Addiction, with golden syrup in place of corn syrup, with the method in my words.", href: 'https://sallysbakingaddiction.com/my-favorite-pecan-pie-recipe/' },
+    photos: [{ name: 'finished', alt: 'Pecan pie with rings of whole pecans and one slice missing' }],
+    sections: [
+      {
+        title: 'Pastry',
+        groups: [{ items: ['160 g plain flour', '1 tsp caster sugar', '1/2 tsp salt', '115 g cold butter, cubed', 'About 60 ml ice water'] }],
+        steps: [
+          'Mix the flour, sugar and salt. Cut in the butter until the biggest bits are the size of peas.',
+          'Add the water a tablespoon at a time, stopping as soon as the dough clumps together.',
+          'Press into a disc, wrap and chill for at least 2 hours.',
+        ],
+      },
+      {
+        title: 'Filling',
+        groups: [{ items: ['250 g pecan halves', '3 eggs', '240 ml golden syrup', '100 g brown sugar', '55 g butter, melted and cooled', '1 1/2 tsp vanilla extract', '1/2 tsp salt', '1/2 tsp ground cinnamon'] }],
+        steps: [
+          'Roll the pastry to a 30 cm circle, line a 23 cm pie dish and crimp the edge. Chill for 20 minutes and heat the oven to 175°C.',
+          'Line the pastry with baking paper and weights. Bake for 15 minutes, then remove the weights and bake for 5 more.',
+          'Chop about a third of the pecans and scatter them in the case.',
+          'Whisk the eggs, syrup, sugar, butter, vanilla, salt and cinnamon until smooth. Pour over the pecans.',
+          'Arrange the whole pecans on top in rings, starting from the outside.',
+          'Bake for 50 to 55 minutes, until puffed at the edges with a slight wobble in the middle. Cover the crust with foil after 20 minutes.',
+          'Cool completely, so the filling sets.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'berry-lattice-pie',
+    title: 'Berry lattice pie',
+    chapter: 'sweets',
+    summary: 'Three kinds of berry in a butter pastry with a wide woven top.',
+    makes: '8 serves',
+    credit: { text: "Adapted from Sally's Baking Addiction, with the method in my words.", href: 'https://sallysbakingaddiction.com/triple-berry-pie-recipe/' },
+    photos: [{ name: 'finished', alt: 'A golden lattice pie with dark red filling showing through' }],
+    sections: [
+      {
+        title: 'Pastry',
+        groups: [{ items: ['315 g plain flour', '2 tsp caster sugar', '1 tsp salt', '225 g cold butter, cubed', 'About 120 ml ice water'] }],
+        steps: [
+          'Mix the flour, sugar and salt. Cut in the butter until the biggest bits are the size of peas.',
+          'Add the water a tablespoon at a time, stopping as soon as the dough clumps together.',
+          'Divide into 2 discs, wrap and chill for at least 2 hours.',
+        ],
+      },
+      {
+        title: 'Filling and lattice',
+        groups: [{ items: ['435 g blueberries', '190 g raspberries', '240 g blackberries', '200 g caster sugar', '1/4 tsp ground cinnamon', '40 g cornflour', '1 tbsp lemon juice', '1 tsp lemon zest', '1 tsp vanilla extract', '1 egg beaten with 1 tbsp milk'] }],
+        steps: [
+          'Set aside 1/2 cup of each berry. Cook the rest with the sugar and cinnamon over medium heat until the juices run.',
+          'Mix the cornflour and lemon juice with a few spoonfuls of the warm juice until smooth. Stir it into the pan and cook until thick.',
+          'Off the heat, stir in the zest, vanilla and saved berries. Leave to cool.',
+          'Heat the oven to 220°C. Roll one disc of pastry to 30 cm, line a 23 cm pie dish and add the filling. Put it in the fridge.',
+          'Roll out the second disc, cut it into wide strips and weave them over the top. Trim, crimp and brush with the egg.',
+          'Bake for 20 minutes, then turn down to 190°C. Bake for another 45 to 50 minutes, until the juices bubble in the middle. Cover the edges with foil if they brown early.',
+          'Cool for at least 5 hours, or the filling will run.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'sticky-date-pudding',
+    title: 'Sticky date pudding',
+    chapter: 'sweets',
+    summary: 'Small, dark date puddings soaked in butterscotch sauce while they are still hot.',
+    makes: '7 to 9 serves',
+    credit: { text: 'Adapted from RecipeTin Eats, with the method in my words.', href: 'https://www.recipetineats.com/sticky-toffee-pudding/' },
+    photos: [{ name: 'finished', alt: 'A small sticky date pudding in caramel sauce on a blue and white plate' }],
+    sections: [
+      {
+        title: 'Puddings',
+        groups: [{ items: ['280 g pitted dates, chopped', '1 tsp bicarbonate of soda', '250 ml boiling water', '80 g butter, softened', '55 g (1/4 cup) brown sugar', '2 eggs', '190 g (1 1/4 cups) plain flour', '1 1/2 tsp baking powder'] }],
+        steps: [
+          'Stir the dates, bicarb and boiling water together. Leave for 10 minutes, then mash well.',
+          'Heat the oven to 180°C and grease individual moulds or a large muffin tin.',
+          'Beat the butter and sugar until creamy, then beat in the eggs one at a time.',
+          'Fold in the flour and baking powder, then the date mixture with all its liquid.',
+          'Fill the moulds two thirds full and bake for about 25 minutes, until a skewer comes out clean.',
+        ],
+      },
+      {
+        title: 'Butterscotch sauce',
+        groups: [{ items: ['220 g (1 cup) brown sugar', '375 ml thickened cream', '70 g butter', '1/2 tsp vanilla extract'] }],
+        steps: [
+          'Put everything in a saucepan and stir over medium heat until the butter melts. Simmer for 2 minutes.',
+          'Poke holes in the hot puddings, spoon a little sauce over each and leave for 10 minutes to soak in.',
+          'Turn out and serve with the rest of the sauce.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'date-peanut-bars',
+    title: 'Date and peanut bars',
+    chapter: 'sweets',
+    summary: 'A peanut and oat base, a dark layer of baked dates and a thick coat of chocolate.',
+    makes: 'About 16 bars',
+    credit: { text: 'My own mix, not from one source.' },
+    photos: [
+      { name: 'in-the-tin', alt: 'Melted chocolate being spread over a tin of date and peanut bars' },
+      { name: 'close-up', alt: 'A date and peanut bar with a bite-sized cross section showing' },
+    ],
+    sections: [
+      {
+        title: 'Peanut base',
+        groups: [{ items: ['150 g rolled oats', '130 g peanut butter', '80 g honey', '1 egg', '1/2 tsp salt', '80 g roasted peanuts, roughly chopped'] }],
+        steps: [
+          'Heat the oven to 175°C and line a 20 cm square tin, leaving paper over the sides.',
+          'Blitz the oats to a coarse flour. Mix in the peanut butter, honey, egg and salt, then the peanuts.',
+          'Press firmly into the tin and bake for 12 minutes.',
+        ],
+      },
+      {
+        title: 'Dates and chocolate',
+        groups: [{ items: ['300 g pitted dates', '125 ml boiling water', '2 tbsp cocoa powder', 'A pinch of salt', '150 g dark or milk chocolate'] }],
+        steps: [
+          'Soak the dates in the boiling water for 10 minutes. Blend with their water, the cocoa and the salt to a thick paste.',
+          'Spread over the base and bake for another 15 minutes, until the top looks dry. Cool completely.',
+          'Melt the chocolate and spread it over the top.',
+          'Chill for about 1 hour, until set, then cut into bars. Keep them in the fridge.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'caramelised-banana-toast',
+    title: 'Caramelised banana toast',
+    chapter: 'sweets',
+    summary: 'Banana fried in butter and brown sugar, with chocolate melting into it.',
+    makes: '1 serve',
+    minutes: 10,
+    credit: { text: 'My own mix, not from one source.' },
+    photos: [{ name: 'finished', alt: 'Toast topped with caramelised banana halves and chocolate buttons' }],
+    sections: [
+      {
+        groups: [{ items: ['1 thick slice of sourdough', '1 banana, ripe but firm', '10 g butter', '2 tsp brown sugar', 'A pinch of ground cinnamon', 'A small handful of chocolate buttons', 'A pinch of flaky salt'] }],
+        steps: [
+          'Toast the bread. Cut the banana in half across, then lengthways.',
+          'Melt the butter in a frying pan over medium heat and sprinkle in the sugar and cinnamon.',
+          'Fry the banana cut side down for 2 minutes, until deep golden. Turn gently and cook for 1 more.',
+          'Lay it on the toast and spoon over any caramel from the pan.',
+          'Top with the chocolate while it is hot, then the salt.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'mango-lassi',
+    title: 'Mango lassi',
+    chapter: 'sweets',
+    summary: 'Thick, cold and ready in five minutes.',
+    makes: '2 to 3 glasses',
+    minutes: 5,
+    credit: { text: 'A standard lassi, not from one source.' },
+    photos: [{ name: 'in-the-blender', alt: 'Thick mango lassi in a blender jug' }],
+    sections: [
+      {
+        groups: [{ items: ['300 g ripe mango flesh, fresh or tinned pulp', '250 g plain full-fat yoghurt', '125 ml cold milk', '1 to 2 tbsp sugar or honey, to taste', 'A pinch of ground cardamom', 'A small pinch of salt', 'A handful of ice'] }],
+        steps: [
+          'Blend everything until completely smooth.',
+          'Taste and adjust the sugar. Add more milk if it is too thick.',
+          'Serve straight away, or chill for up to a day and stir before pouring.',
+        ],
+      },
+    ],
+  },
+]
+
+
+/** Written down at all, even if only the ingredients. */
+export const isWritten = (r: Recipe) => r.sections.length > 0
+
+export const CHAPTERS: ChapterId[] = ['bakes', 'mains', 'sweets']
+
+/** Page order: chapter by chapter, written recipes before photo pages. */
+export const RECIPES: Recipe[] = CHAPTERS.flatMap((c) => {
+  const chapter = ALL.filter((r) => r.chapter === c)
+  return [...chapter.filter(isWritten), ...chapter.filter((r) => !isWritten(r))]
+})
+
+export function recipeBySlug(slug: string): Recipe | undefined {
+  return RECIPES.find((r) => r.slug === slug)
+}
+
+/** Has a method for every part, so it can be cooked from and described to search engines. */
+export const isComplete = (r: Recipe) => isWritten(r) && r.sections.every((s) => s.steps.length > 0)
+
+export function photoSrc(r: Recipe, p: Photo, thumb = false): string {
+  return `/recipes/${r.slug}/${p.name}${thumb ? '-thumb' : ''}.webp`
+}
+
+export function photoSize(r: Recipe, p: Photo): { width: number; height: number } {
+  const [width, height] = (sizes as unknown as Record<string, [number, number]>)[`${r.slug}/${p.name}`]
+  return { width, height }
+}
+
+/** schema.org Recipe, for search engines. Only for complete recipes. */
+export function recipeJsonLd(r: Recipe, base: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Recipe',
+    name: r.title,
+    description: r.summary,
+    url: `${base}/recipes/${r.slug}`,
+    image: r.photos.map((p) => base + photoSrc(r, p)),
+    author: { '@type': 'Person', name: 'Ahmed Hussain' },
+    ...(r.credit?.href ? { isBasedOn: r.credit.href } : {}),
+    ...(r.makes ? { recipeYield: r.makes } : {}),
+    ...(r.minutes ? { totalTime: `PT${r.minutes}M` } : {}),
+    recipeIngredient: r.sections.flatMap((s) => s.groups.flatMap((g) => g.items)),
+    recipeInstructions: r.sections.flatMap((s) => s.steps.map((text) => ({ '@type': 'HowToStep', text }))),
+  }
+}

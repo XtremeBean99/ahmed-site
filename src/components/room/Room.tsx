@@ -62,6 +62,7 @@ import {
   ICON_JURTLE,
   ICON_HIGHSCORES,
   ICON_REQUEST,
+  ICON_RECIPES,
   ICON_BLACKJACK,
   ICON_SOLITAIRE,
   ICON_PONG,
@@ -690,12 +691,14 @@ export function Room({ dict, readmeContent }: RoomProps) {
 
   const glowX = (screenCenterX / STAGE_W) * 100
   const glowY = (screenCenterY / STAGE_H) * 100
-  // A 7x3 grid on the desk (4 across on a portrait phone): about the site, then tools and media, then the games.
+  // An 8-wide grid on the desk (4 across on a portrait phone): about the site, then tools and media, then the games.
   const deskShortcuts: DesktopShortcut[] = [
     { id: 'readme', kind: 'app', target: 'readme', label: t.desk.readme, tooltip: t.desk.readmeTip, icon: ICON_README },
     { id: 'linkedin', kind: 'external', target: 'https://www.linkedin.com/in/ahmed-hussain-0880ba25a/', label: t.desk.linkedin, tooltip: t.desk.linkedinTip, icon: ICON_LINKEDIN, iconSize: 24 },
     { id: 'github', kind: 'external', target: 'https://github.com/XtremeBean99', label: t.desk.github, tooltip: t.desk.githubTip, icon: ICON_GITHUB, iconSize: 48 },
     { id: 'guestbook', kind: 'app', target: 'guestbook', label: t.desk.guestbook, tooltip: t.desk.guestbookTip, icon: ICON_README },
+    // Its own page, opened in a new tab like Catan.
+    { id: 'recipes', kind: 'external', target: '/recipes', label: t.desk.recipes, tooltip: t.desk.recipesTip, icon: ICON_RECIPES },
     { id: 'request', kind: 'app', target: 'request', label: t.desk.request, tooltip: t.desk.requestTip, icon: ICON_REQUEST },
     { id: 'legal', kind: 'app', target: 'legal', label: t.desk.legal, tooltip: t.desk.legalTip, icon: ICON_LEGAL },
     { id: 'settings', kind: 'app', target: 'settings', label: t.desk.settings, tooltip: t.desk.settingsTip, icon: ICON_SETTINGS },

@@ -1,6 +1,35 @@
-# The cookbook: design (draft, 26 November 2026)
+# The cookbook
 
-Status: **design only, nothing built.** This replaces roadmap item 21 in `docs/history.md` ("Blog in the room:
+## What is built (v36, 12 December 2026)
+
+A simpler version than the draft below: real pages only, no room overlay, no MDX and no client JavaScript.
+
+| Piece | Where |
+|---|---|
+| Contents and photo album | `src/app/recipes/page.tsx` |
+| One dish | `src/app/recipes/[slug]/page.tsx` |
+| The book (tabletop, spread, taped prints, tickable ingredients) | `src/components/recipes/Book.tsx`, server components |
+| Recipes and JSON-LD | `src/lib/recipes/recipes.ts`, tested by `npm run test:recipes` |
+| Chrome copy | `recipes` in `en.ts` |
+| Way in | the Recipes icon in Room's `deskShortcuts` (new tab, like Catan) |
+
+- **Photos.** Originals live in `recipies/<slug>/` (git-ignored: 350 MB, and they carry GPS coordinates). Saved pages
+  and screenshots are in `<slug>/source/`, the zips in `_zips/`. `npm run recipe-photos` writes stripped webp copies
+  to `public/recipes/` and their sizes to `photo-sizes.json`. A test fails if a shipped photo has EXIF or XMP, or
+  if a photo is unused or missing.
+- **Adding a dish:** make `recipies/<slug>/`, add photos, run `npm run recipe-photos`, add an entry to `recipes.ts`.
+- A dish without `sections` is a photo page (noindex, not in the sitemap). An ingredients-only section has
+  `steps: []` and the page says the method is to come; only complete recipes get JSON-LD.
+- Other people's recipes: credit them, write the method in our own words, never ship their photos. Most of the 30
+  were written up in December 2026 from a published source and adjusted to match the owner's photo, so they are not
+  a record of exactly what was cooked.
+- Ticks are plain checkboxes and are not stored, so the Privacy Policy is unaffected.
+- `Book.tsx` has its own `PIXEL_FONT`: the one in `room/pixel-ui` is in a client module, so server components only
+  get a reference to it.
+
+## The original design (draft, 26 November 2026)
+
+Kept for the ideas not built yet (cook mode, scaling, timers, the shelf object). This replaces roadmap item 21 in `docs/history.md` ("Blog in the room:
 notebook object opens an MDX-backed `/blog`") with a recipe book that is also the blog: each recipe carries the
 story behind it.
 

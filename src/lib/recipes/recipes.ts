@@ -6,16 +6,20 @@
  * dish with no sections is a photo page ("not written down yet").
  */
 import sizes from './photo-sizes.json'
+import { convertText, type UnitSystem } from './units'
 
 export type ChapterId = 'bakes' | 'mains' | 'sweets'
 
-export interface Photo { name: string; alt: string }
+/** `alt` describes the picture; `about` is what the back of the print says. */
+export interface Photo { name: string; alt: string; about: string }
+/** A method step, with the photo that shows it when there is one. */
+export type Step = string | { text: string; photo: string }
 export interface IngredientGroup { title?: string; items: string[] }
 export interface Section {
   title?: string
   groups: IngredientGroup[]
   /** Empty when the saved recipe only lists ingredients. */
-  steps: string[]
+  steps: Step[]
   notes?: string[]
 }
 export interface Recipe {
@@ -30,7 +34,18 @@ export interface Recipe {
   photos: Photo[]
   sections: Section[]
   notes?: string[]
+  swap?: Swap
 }
+/** A second way to make a dish: whole ingredient or step lines, replaced. */
+export interface Swap {
+  id: string
+  original: string
+  label: string
+  note: string
+  replace: Record<string, string>
+}
+
+const FLOUR_NOTE = "Tipo 00 or any baker's flour is preferred for this dough."
 
 const ALL: Recipe[] = [
   {
@@ -41,9 +56,9 @@ const ALL: Recipe[] = [
     makes: '10 to 12 rolls',
     credit: { text: 'Translated and adapted from a Romanian recipe.' },
     photos: [
-      { name: 'iced', alt: 'Cinnamon rolls in a glass dish under a thick layer of spiced icing' },
-      { name: 'baked-no-icing', alt: 'A tray of fifteen baked cinnamon rolls before icing' },
-      { name: 'cinnamon-filling', alt: 'Rolled-out dough covered edge to edge in cinnamon filling' },
+      { name: 'baked-no-icing', alt: 'A tray of fifteen baked cinnamon rolls before icing', about: 'Straight out of the oven, before any icing.' },
+      { name: 'iced', alt: 'Cinnamon rolls in a glass dish under a thick layer of spiced icing', about: 'Iced while still warm, so the icing settles into the swirls.' },
+      { name: 'cinnamon-filling', alt: 'Rolled-out dough covered edge to edge in cinnamon filling', about: 'The filling spread right to the edges, ready to roll up.' },
     ],
     sections: [
       {
@@ -63,18 +78,18 @@ const ALL: Recipe[] = [
           'Knead for about 10 minutes, until the dough is soft and elastic.',
           'Cover and leave to prove for 60 to 90 minutes, until the dough doubles in size.',
           'Roll the dough into a rectangle.',
-          'Mix the filling ingredients, except the sour cream, and spread over the dough.',
+          { text: 'Mix the filling ingredients, except the sour cream, and spread over the dough.', photo: 'cinnamon-filling' },
           'Roll the dough up tightly and cut into 10 to 12 rolls.',
           'Place the rolls in a baking tin and leave to prove for another 30 to 40 minutes.',
           'Just before baking, pour the sour cream over the rolls.',
-          'Bake at 180°C for 25 minutes. Do not overbake.',
+          { text: 'Bake at 180°C for 25 minutes. Do not overbake.', photo: 'baked-no-icing' },
           'For the icing, beat the butter with the icing sugar. Add the cream cheese, icing spices and salt, and mix until smooth. Taste and adjust the spices.',
-          'Spread the icing over the hot rolls and dust a little cinnamon on top.',
+          { text: 'Spread the icing over the hot rolls and dust a little cinnamon on top.', photo: 'iced' },
         ],
       },
     ],
     notes: [
-      'The original gives no spice ratio, so the amounts here are a suggestion. The cloves stay low in the icing because they are strong and the icing is not baked.',
+      FLOUR_NOTE,
       'Thickened cream works in place of the sour cream.',
     ],
   },
@@ -89,11 +104,11 @@ const ALL: Recipe[] = [
       href: 'https://louiselindbergpastry.com',
     },
     photos: [
-      { name: 'finished', alt: 'A finished mango tart with fanned mango slices and a piped border, on a blue plate' },
-      { name: 'mango-on-the-stove', alt: 'Mango mixture in a saucepan with a whisk and a thermometer' },
-      { name: 'assembly-1', alt: 'Tart shells filled with mango compote, with the curd, gel and meringue ready beside them' },
-      { name: 'assembly-2', alt: 'Tart shells filled to the rim with smooth mango curd' },
-      { name: 'assembly-3', alt: 'Tarts topped with fanned slices of fresh mango' },
+      { name: 'finished', alt: 'A finished mango tart with fanned mango slices and a piped border, on a blue plate', about: 'A finished tart: fanned mango and a piped meringue border.' },
+      { name: 'mango-on-the-stove', alt: 'Mango mixture in a saucepan with a whisk and a thermometer', about: 'Cooking the mango on low, with a thermometer in and the whisk going.' },
+      { name: 'assembly-1', alt: 'Tart shells filled with mango compote, with the curd, gel and meringue ready beside them', about: 'Compote in the shells first, everything else lined up beside them.' },
+      { name: 'assembly-2', alt: 'Tart shells filled to the rim with smooth mango curd', about: 'Curd filled to the rim and smoothed flat.' },
+      { name: 'assembly-3', alt: 'Tarts topped with fanned slices of fresh mango', about: 'Gel swirled through the top, then slices of fresh mango.' },
     ],
     sections: [
       {
@@ -114,7 +129,7 @@ const ALL: Recipe[] = [
         groups: [{ items: ['200 g canned mango purée', '60 g caster sugar (40 g if your purée is sweetened)', '2 whole eggs', '2 egg yolks', '20 g lemon juice', '70 g cold butter, cubed'] }],
         steps: [
           'Whisk the purée, sugar, eggs, yolks and lemon juice in a saucepan.',
-          'Cook on low heat, whisking all the time, until it thickens and reaches 82°C, about 6 to 8 minutes. Do not boil.',
+          { text: 'Cook on low heat, whisking all the time, until it thickens and reaches 82°C, about 6 to 8 minutes. Do not boil.', photo: 'mango-on-the-stove' },
           'Strain, then cool to 40°C.',
           'Blend in the butter with a stick blender until glossy.',
           'Cover with cling film touching the surface and chill for 2 hours.',
@@ -130,7 +145,7 @@ const ALL: Recipe[] = [
           'Cut into pieces. Pulse a few times only with a stick blender, so it stays slightly broken and shiny. Put into a piping bag.',
         ],
         notes: [
-          'With gelatine: sprinkle 3 g powdered gelatine (1 level tsp) over 15 g cold water and leave 5 minutes. Warm the purée and sugar until steaming, not boiling. Stir in the gelatine off the heat, chill 2 to 3 hours, and pulse very briefly.',
+          'With gelatine: sprinkle 3 g (1 tsp) powdered gelatine over 15 g cold water and leave 5 minutes. Warm the purée and sugar until steaming, not boiling. Stir in the gelatine off the heat, chill 2 to 3 hours, and pulse very briefly.',
           'With neither: whisk 8 g cornflour into the cold purée and sugar, boil 1 minute while stirring, then chill. It makes a glossy sauce, so skip the blending.',
         ],
       },
@@ -157,10 +172,10 @@ const ALL: Recipe[] = [
         title: 'Assembly',
         groups: [{ items: ['1 fresh mango, in small cubes or ribbons'] }],
         steps: [
-          'Put 1 teaspoon of compote in each shell.',
-          'Pipe curd to the rim and smooth the top.',
+          { text: 'Put 1 teaspoon of compote in each shell.', photo: 'assembly-1' },
+          { text: 'Pipe curd to the rim and smooth the top.', photo: 'assembly-2' },
           'Pipe small dots of mango gel.',
-          'Add the fresh mango.',
+          { text: 'Add the fresh mango.', photo: 'assembly-3' },
           'Pipe or spoon meringue on one side and torch it lightly.',
           'Add the caramel crunch just before serving.',
         ],
@@ -178,20 +193,30 @@ const ALL: Recipe[] = [
     summary: 'A saucy beef chilli with a homemade spice mix. Quick enough for a weeknight, better after a slow simmer.',
     makes: '5 to 6 serves',
     minutes: 40,
-    credit: { text: "Nagi Maehashi's recipe at RecipeTin Eats, with the method in my words.", href: 'https://www.recipetineats.com/chilli-con-carne/' },
-    photos: [{ name: 'ingredients', alt: 'Chilli ingredients laid out in bowls: spices, onion, garlic, bay leaves, coriander and tins' }],
+    credit: { text: "Adapted from Nagi Maehashi's recipe at RecipeTin Eats.", href: 'https://www.recipetineats.com/chilli-con-carne/' },
+    photos: [{ name: 'ingredients', alt: 'Chilli ingredients laid out in bowls: spices, onion, garlic, bay leaves, coriander and tins', about: 'Everything chopped and measured before the heat goes on.' }],
+    swap: {
+      id: 'chipotle',
+      original: 'Classic',
+      label: 'Smoky chipotle',
+      note: 'Smokier and spicier: a jar of chipotle peppers in adobo goes in where the cayenne was. Use half the jar if you want it milder.',
+      replace: {
+        '1 to 2 tsp cayenne pepper, to taste': '1 jar chipotle peppers in adobo sauce, chopped, sauce and all',
+        'Stir in the spice mix and keep going until no pink is left.': 'Stir in the spice mix and the chopped chipotles with their adobo sauce, and keep going until no pink is left.',
+      },
+    },
     sections: [
       {
         groups: [
-          { title: 'Chilli', items: ['1 tbsp olive oil', '3 garlic cloves, minced', '1 onion, diced', '1 red capsicum, diced', '500 g beef mince', '3 tbsp tomato paste', '800 g tinned crushed tomato', '420 g tinned kidney beans, drained', '2 beef stock cubes, crumbled', '1 1/2 tsp sugar', '1/2 to 1 1/2 cups water'] },
+          { title: 'Chilli', items: ['1 tbsp olive oil', '3 garlic cloves, minced', '1 onion, diced', '1 red capsicum, diced', '500 g beef mince', '3 tbsp tomato paste', '800 g tinned crushed tomato', '420 g tinned kidney beans, drained', '2 beef stock cubes, crumbled', '1 1/2 tsp sugar', '125 to 375 ml (1/2 to 1 1/2 cups) water'] },
           { title: 'Spice mix', items: ['1 to 2 tsp cayenne pepper, to taste', '4 tsp paprika', '5 tsp ground cumin', '2 tsp garlic powder', '2 tsp onion powder', '2 tsp oregano', '1 1/2 tsp cooking salt'] },
           { title: 'To serve', items: ['Rice, corn chips or tortillas', 'Sour cream, cheese and coriander'] },
         ],
         steps: [
-          'Heat the oil in a large pan over medium high. Soften the garlic and onion for a minute, then add the capsicum for 2 more.',
+          { text: 'Heat the oil in a large pan over medium high. Soften the garlic and onion for a minute, then add the capsicum for 2 more.', photo: 'ingredients' },
           'Turn the heat up, add the mince and break it up until it is mostly browned.',
           'Stir in the spice mix and keep going until no pink is left.',
-          'Add everything else, with 1/2 cup of water for a quick cook or 1 1/2 cups for a slow one. Bring to a simmer.',
+          'Add everything else, with 125 ml (1/2 cup) of water for a quick cook or 375 ml (1 1/2 cups) for a slow one. Bring to a simmer.',
           'Quick: bubble gently with the lid off for 20 to 40 minutes. Slow: cover and cook on low for 1 1/2 to 2 hours.',
           'Taste for salt and serve.',
         ],
@@ -203,20 +228,20 @@ const ALL: Recipe[] = [
     title: 'Creamy Afghan chicken',
     chapter: 'mains',
     summary: 'Yoghurt-marinated chicken thighs finished in a mild, creamy gravy with a little mozzarella.',
-    credit: { text: 'From a recipe I saved on Instagram, with the method in my words.' },
-    photos: [{ name: 'in-the-pan', alt: 'Creamy Afghan chicken curry simmering in a cast iron pan' }],
+    credit: { text: 'Adapted from a recipe I saved on Instagram.' },
+    photos: [{ name: 'in-the-pan', alt: 'Creamy Afghan chicken curry simmering in a cast iron pan', about: 'The gravy at the end, with the chicken back in the pan.' }],
     sections: [
       {
         groups: [
-          { title: 'Marinade', items: ['300 g boneless chicken thighs', '1/2 cup yoghurt', '1 tbsp crushed ginger and garlic', '1/2 tsp salt', '1/4 tsp black pepper', '1/2 tsp chilli flakes', '1/4 tsp ground cumin', '1/4 tsp ground coriander', '1 tbsp lemon juice', 'Chopped coriander'] },
-          { title: 'Gravy', items: ['1/2 tbsp butter, for the chicken', '1 tbsp oil', '1 small onion, finely chopped', '1 tbsp chopped garlic', '1 tsp flour', '1/2 cup milk', '1/4 tsp black pepper', '1/4 tsp chilli flakes', 'Salt to taste', '3 to 4 tbsp mozzarella'] },
+          { title: 'Marinade', items: ['300 g boneless chicken thighs', '125 g (1/2 cup) yoghurt', '1 tbsp crushed ginger and garlic', '1/2 tsp salt', '1/4 tsp black pepper', '1/2 tsp chilli flakes', '1/4 tsp ground cumin', '1/4 tsp ground coriander', '1 tbsp lemon juice', 'Chopped coriander'] },
+          { title: 'Gravy', items: ['1/2 tbsp butter, for the chicken', '1 tbsp oil', '1 small onion, finely chopped', '1 tbsp chopped garlic', '1 tsp flour', '125 ml (1/2 cup) milk', '1/4 tsp black pepper', '1/4 tsp chilli flakes', 'Salt to taste', '3 to 4 tbsp mozzarella'] },
         ],
         steps: [
           'Mix the marinade through the chicken and leave for 20 to 30 minutes.',
           'Melt the butter over medium heat and cook the chicken for 7 to 8 minutes, until the marinade dries out a little. Set the chicken aside.',
           'In the same pan, fry the onion and garlic in the oil until golden.',
           'Stir in the flour for a minute, then pour in the milk and let it thicken slightly.',
-          'Add the gravy spices and the cheese, and return the chicken to the pan.',
+          { text: 'Add the gravy spices and the cheese, and return the chicken to the pan.', photo: 'in-the-pan' },
           'Cook until the chicken is done and the sauce is creamy. Finish with chopped coriander.',
         ],
       },
@@ -231,7 +256,7 @@ const ALL: Recipe[] = [
     photos: [],
     sections: [
       {
-        groups: [{ items: ['1 kg chicken breast', '500 g yoghurt', '5 tbsp ghee', 'Onion', 'A handful of coriander', '5 chillies', '2 cups rice', 'Salt and pepper', '1 tsp ground turmeric', '1 tsp ground coriander', '1 tsp chilli powder', '1 tsp ground cumin', '1 tsp ginger garlic paste'] }],
+        groups: [{ items: ['1 kg chicken breast', '500 g yoghurt', '5 tbsp ghee', 'Onion', 'A handful of coriander', '5 chillies', '370 g (2 cups) rice', 'Salt and pepper', '1 tsp ground turmeric', '1 tsp ground coriander', '1 tsp chilli powder', '1 tsp ground cumin', '1 tsp ginger garlic paste'] }],
         steps: [
           'Cut the chicken into bite-sized pieces. Mix with the ginger garlic paste, ground coriander, cumin, salt, pepper and half the turmeric and chilli powder. Leave for 15 minutes.',
           'Cook the rice and keep it warm.',
@@ -249,9 +274,9 @@ const ALL: Recipe[] = [
     chapter: 'bakes',
     summary: 'A wet, stretchy dough that works in a round pan or a tray.',
     photos: [
-      { name: 'finished', alt: 'A slice of pizza lifted from the pan with long strings of cheese' },
-      { name: 'rising-dough', alt: 'Pizza dough risen to a smooth dome in a steel bowl' },
-      { name: 'tray-pizza', alt: 'A long tray pizza topped with onion rings, capsicum, bocconcini and basil' },
+      { name: 'finished', alt: 'A slice of pizza lifted from the pan with long strings of cheese', about: 'The cheese pull.' },
+      { name: 'rising-dough', alt: 'Pizza dough risen to a smooth dome in a steel bowl', about: 'Doubled and smooth, ready to stretch.' },
+      { name: 'tray-pizza', alt: 'A long tray pizza topped with onion rings, capsicum, bocconcini and basil', about: 'The tray version, topped and ready for the oven.' },
     ],
     makes: '2 round pizzas or 1 large tray',
     credit: { text: "My own dough amounts, with the method adapted from Sally's Baking Addiction.", href: 'https://sallysbakingaddiction.com/homemade-pizza-crust-recipe/' },
@@ -263,7 +288,7 @@ const ALL: Recipe[] = [
           'Stir the yeast into the water and leave for 5 minutes.',
           'Mix in the flour, then the salt, to make a wet, sticky dough.',
           'Knead for 5 to 8 minutes with wet or oiled hands, until smooth and stretchy. Do not add much more flour.',
-          'Cover in an oiled bowl and leave for 60 to 90 minutes, until doubled.',
+          { text: 'Cover in an oiled bowl and leave for 60 to 90 minutes, until doubled.', photo: 'rising-dough' },
         ],
       },
       {
@@ -272,23 +297,24 @@ const ALL: Recipe[] = [
         steps: [
           'Heat the oven as hot as it goes, about 240 to 250°C, for at least 20 minutes.',
           'Oil two round pans or one large tray. Stretch the dough to fit with oiled fingers, leaving the edge thicker. If it springs back, rest it for 10 minutes.',
-          'Spread on the sauce, leaving a border, then add the cheese and toppings.',
+          { text: 'Spread on the sauce, leaving a border, then add the cheese and toppings.', photo: 'tray-pizza' },
           'Bake for 13 to 15 minutes, until the crust is golden and the cheese is bubbling.',
           'Finish with fresh basil and a little oil.',
         ],
       },
     ],
+    notes: [FLOUR_NOTE],
   },
   {
     slug: 'protein-pancakes',
     title: 'Cottage cheese pancakes',
     chapter: 'sweets',
     summary: 'High-protein pancakes from a blended batter. Even better reheated in a pan the next day.',
-    credit: { text: 'From a recipe I saved on Instagram, with the method in my words.' },
-    photos: [{ name: 'with-peach-slices', alt: 'Thick golden pancakes topped with slices of cooked peach' }],
+    credit: { text: 'Adapted from a recipe I saved on Instagram.' },
+    photos: [{ name: 'with-peach-slices', alt: 'Thick golden pancakes topped with slices of cooked peach', about: 'Golden pancakes with cooked peach slices on top.' }],
     sections: [
       {
-        groups: [{ items: ['450 g (16 oz) cottage cheese', '4 eggs', '1 tsp vanilla', '2 tsp honey', '1 1/4 cups flour', '1 tbsp baking powder', 'Butter, for the pan'] }],
+        groups: [{ items: ['450 g (16 oz) cottage cheese', '4 eggs', '1 tsp vanilla', '2 tsp honey', '155 g (1 1/4 cups) flour', '1 tbsp baking powder', 'Butter, for the pan'] }],
         steps: ['Blend the cottage cheese until smooth.', 'Add the eggs, vanilla and honey.', 'Mix the flour and baking powder, then combine with the wet mixture.', 'Fry in a buttered pan.'],
       },
     ],
@@ -341,7 +367,6 @@ const ALL: Recipe[] = [
           'Turn the oven off and leave the cake inside with the door ajar for 30 minutes.',
           'Cool, then chill for at least 4 hours before slicing.',
         ],
-        notes: ['The eggs and cornflour are my additions. The list I saved was cut off, so the original may differ.'],
       },
     ],
   },
@@ -350,21 +375,22 @@ const ALL: Recipe[] = [
     slug: 'banana-bread',
     title: 'Banana bread',
     chapter: 'bakes',
-    summary: 'A dark, moist loaf with brown sugar, maple syrup and cinnamon.',
+    summary: 'A dark, moist loaf with brown butter, brown sugar, maple syrup and cinnamon.',
     makes: '1 loaf, 8 serves',
     minutes: 75,
-    credit: { text: "From The Australian Women's Weekly, with the method in my words.", href: 'https://www.womensweeklyfood.com.au/recipe/baking/banana-bread-recipe-10338/' },
+    credit: { text: "Adapted from The Australian Women's Weekly.", href: 'https://www.womensweeklyfood.com.au/recipe/baking/banana-bread-recipe-10338/' },
     photos: [
-      { name: 'sliced', alt: 'A dark banana bread, sliced on a wooden board by the window' },
-      { name: 'ingredients', alt: 'Banana bread ingredients: two bananas, eggs, butter, brown sugar, flour and vanilla' },
+      { name: 'sliced', alt: 'A dark banana bread, sliced on a wooden board by the window', about: 'Dark, moist slices. The brown sugar and maple syrup give the colour.' },
+      { name: 'ingredients', alt: 'Banana bread ingredients: two bananas, eggs, butter, brown sugar, flour and vanilla', about: 'Everything out before starting. The darker the banana, the better.' },
     ],
     sections: [
       {
-        groups: [{ items: ['125 g butter, softened', '220 g (1 cup, packed) brown sugar', '1 tsp vanilla extract', '2 eggs', '400 g (1 1/2 cups) mashed ripe banana', '60 ml maple syrup', '250 g (1 2/3 cups) plain flour', '1 tsp baking powder', '1 tsp bicarbonate of soda', '1 tsp ground cinnamon', '1/4 tsp sea salt flakes', '1/2 cup roasted walnuts, coarsely chopped (optional)'] }],
+        groups: [{ items: ['125 g butter, to brown', '220 g (1 cup, packed) brown sugar', '1 tsp vanilla extract', '2 eggs', '400 g (1 1/2 cups) mashed ripe banana', '60 ml maple syrup', '250 g (1 2/3 cups) plain flour', '1 tsp baking powder', '1 tsp bicarbonate of soda', '1 tsp ground cinnamon', '1/4 tsp sea salt flakes', '60 g (1/2 cup) roasted walnuts, coarsely chopped (optional)'] }],
         steps: [
-          'Heat the oven to 160°C. Grease a 13 x 26 cm (2 litre) loaf tin and line it with baking paper.',
-          'Beat the butter, sugar and vanilla until pale and fluffy.',
-          'Beat in the eggs one at a time, then the banana and maple syrup.',
+          'Melt the butter in a pan over low heat and keep cooking until it turns golden brown and smells nutty. Pour into a large bowl and leave until no longer hot.',
+          'Heat the oven to 160°C. Grease a 13 x 26 cm loaf tin and line it with baking paper.',
+          'Whisk the brown butter, sugar and vanilla until smooth and glossy.',
+          { text: 'Beat in the eggs one at a time, then the banana and maple syrup.', photo: 'ingredients' },
           'Sift in the flour, baking powder, bicarb, cinnamon and salt. Add the walnuts and stir until just combined.',
           'Scrape into the tin and smooth the top.',
           'Bake for about 1 hour, until a skewer comes out clean.',
@@ -379,10 +405,10 @@ const ALL: Recipe[] = [
     chapter: 'bakes',
     summary: 'A soft part-wholemeal loaf, shaped as two pieces so it bakes with a double dome.',
     makes: '1 loaf',
-    credit: { text: "Adapted from Sally's Baking Addiction, with the method in my words.", href: 'https://sallysbakingaddiction.com/sandwich-bread/' },
+    credit: { text: "Adapted from Sally's Baking Addiction.", href: 'https://sallysbakingaddiction.com/sandwich-bread/' },
     photos: [
-      { name: 'sliced', alt: 'A golden sandwich loaf cut into thick slices' },
-      { name: 'in-tin', alt: 'Two domes of bread just baked in a loaf tin' },
+      { name: 'sliced', alt: 'A golden sandwich loaf cut into thick slices', about: 'Cooled before slicing, so the slices stay clean.' },
+      { name: 'in-tin', alt: 'Two domes of bread just baked in a loaf tin', about: 'Two balls of dough bake into a double dome.' },
     ],
     sections: [
       {
@@ -394,12 +420,13 @@ const ALL: Recipe[] = [
           'Cover in an oiled bowl and leave until doubled, 1 to 2 hours.',
           'Knock back, divide in two and shape each half into a tight ball. Sit them side by side in a greased 23 x 13 cm loaf tin.',
           'Cover and rise for about 1 hour, until the dough sits 2 to 3 cm above the rim.',
-          'Bake low in the oven at 175°C for 32 to 36 minutes. It should sound hollow when tapped, or read 90 to 93°C in the middle. Cover with foil if it browns early.',
+          { text: 'Bake low in the oven at 175°C for 32 to 36 minutes. It should sound hollow when tapped, or read 90 to 93°C in the middle. Cover with foil if it browns early.', photo: 'in-tin' },
           'Cool before slicing.',
         ],
       },
     ],
     notes: [
+      FLOUR_NOTE,
       'For a white loaf, use 420 g bread flour and leave out the wholemeal.',
     ],
   },
@@ -409,8 +436,8 @@ const ALL: Recipe[] = [
     chapter: 'bakes',
     summary: 'A thick tray focaccia with cherry tomatoes, rosemary and basil.',
     makes: '1 large tray',
-    credit: { text: 'Adapted from The View from Great Island, with the method in my words.', href: 'https://theviewfromgreatisland.com/summer-tomato-focaccia/' },
-    photos: [{ name: 'before-baking', alt: 'Focaccia dough in a tray, dotted with cherry tomatoes and herbs, before baking' }],
+    credit: { text: 'Adapted from The View from Great Island.', href: 'https://theviewfromgreatisland.com/summer-tomato-focaccia/' },
+    photos: [{ name: 'before-baking', alt: 'Focaccia dough in a tray, dotted with cherry tomatoes and herbs, before baking', about: 'Tomatoes and herbs pushed in, ready for the oven.' }],
     sections: [
       {
         groups: [
@@ -423,11 +450,12 @@ const ALL: Recipe[] = [
           'Oil a deep baking tray well. Tip in the dough and stretch it to the edges with oiled fingers. If it springs back, rest it for 10 minutes and try again.',
           'Cover and rest for 20 to 30 minutes while the oven heats to 220°C.',
           'Drizzle with oil and press dimples all over with your fingertips.',
-          'Push in the tomatoes, cut side up. Coat the herbs in a little oil so they do not burn, scatter them over, and season.',
+          { text: 'Push in the tomatoes, cut side up. Coat the herbs in a little oil so they do not burn, scatter them over, and season.', photo: 'before-baking' },
           'Bake for 35 to 40 minutes, until golden and crisp at the edges. Cool on a rack.',
         ],
       },
     ],
+    notes: [FLOUR_NOTE],
   },
   {
     slug: 'hot-cross-buns',
@@ -435,8 +463,8 @@ const ALL: Recipe[] = [
     chapter: 'bakes',
     summary: 'Spiced fruit buns with flour-paste crosses and a sticky apricot glaze.',
     makes: '14 to 16 buns',
-    credit: { text: "Adapted from Sally's Baking Addiction, with a jam glaze in place of the icing, with the method in my words.", href: 'https://sallysbakingaddiction.com/hot-cross-buns/' },
-    photos: [{ name: 'finished', alt: 'Six glossy hot cross buns on baking paper' }],
+    credit: { text: "Adapted from Sally's Baking Addiction, with a jam glaze in place of the icing.", href: 'https://sallysbakingaddiction.com/hot-cross-buns/' },
+    photos: [{ name: 'finished', alt: 'Six glossy hot cross buns on baking paper', about: 'Brushed with the apricot glaze while still hot.' }],
     sections: [
       {
         groups: [
@@ -457,6 +485,7 @@ const ALL: Recipe[] = [
         ],
       },
     ],
+    notes: [FLOUR_NOTE],
   },
   {
     slug: 'berry-muffins',
@@ -465,22 +494,22 @@ const ALL: Recipe[] = [
     summary: 'One batter split in two: half raspberry, half blueberry.',
     makes: '12 muffins',
     minutes: 45,
-    credit: { text: "Adapted from Sally's Baking Addiction, with the method in my words.", href: 'https://sallysbakingaddiction.com/master-muffin-recipe/' },
+    credit: { text: "Adapted from Sally's Baking Addiction.", href: 'https://sallysbakingaddiction.com/master-muffin-recipe/' },
     photos: [
-      { name: 'batter', alt: 'Two bowls of muffin batter, one topped with raspberries and one with blueberries' },
-      { name: 'in-the-oven', alt: 'Two trays of berry muffins in the oven' },
+      { name: 'batter', alt: 'Two bowls of muffin batter, one topped with raspberries and one with blueberries', about: 'One batter, two bowls: raspberries in one, blueberries in the other.' },
+      { name: 'in-the-oven', alt: 'Two trays of berry muffins in the oven', about: 'Both trays in, filled to the top.' },
     ],
     sections: [
       {
-        groups: [{ items: ['220 g plain flour', '1 tsp baking powder', '1 tsp bicarbonate of soda', '1/2 tsp salt', '115 g butter, softened', '100 g caster sugar', '50 g brown sugar', '120 g sour cream or plain yoghurt', '2 eggs', '1 1/2 tsp vanilla extract', '60 ml milk', '3/4 cup raspberries, fresh or frozen', '3/4 cup blueberries, fresh or frozen'] }],
+        groups: [{ items: ['220 g plain flour', '1 tsp baking powder', '1 tsp bicarbonate of soda', '1/2 tsp salt', '115 g butter, softened', '100 g caster sugar', '50 g brown sugar', '120 g plain yoghurt', '2 eggs', '1 1/2 tsp vanilla extract', '60 ml milk', '95 g (3/4 cup) raspberries, fresh or frozen', '110 g (3/4 cup) blueberries, fresh or frozen'] }],
         steps: [
           'Heat the oven to 220°C and line a 12-hole muffin tin.',
           'Whisk the flour, baking powder, bicarb and salt.',
-          'In a second bowl, beat the butter and both sugars until creamy. Beat in the sour cream, eggs and vanilla.',
+          'In a second bowl, beat the butter and both sugars until creamy. Beat in the yoghurt, eggs and vanilla.',
           'Mix in the dry ingredients on low, then the milk, stopping as soon as it comes together.',
-          'Split the batter between two bowls. Fold the raspberries into one and the blueberries into the other, saving a few for the tops.',
+          { text: 'Split the batter between two bowls. Fold the raspberries into one and the blueberries into the other, saving a few for the tops.', photo: 'batter' },
           'Fill the holes to the top and press on the saved berries.',
-          'Bake for 5 minutes, then turn the oven down to 175°C without opening the door. Bake for another 15 to 18 minutes, until a skewer comes out clean.',
+          { text: 'Bake for 5 minutes, then turn the oven down to 175°C without opening the door. Bake for another 15 to 18 minutes, until a skewer comes out clean.', photo: 'in-the-oven' },
           'Cool in the tin for 10 minutes.',
         ],
       },
@@ -495,10 +524,10 @@ const ALL: Recipe[] = [
     chapter: 'bakes',
     summary: 'Thick, chewy cookies with big melted pockets of chocolate. The dough needs 2 hours in the fridge.',
     makes: '16 large cookies',
-    credit: { text: "Adapted from Sally's Baking Addiction, with the method in my words.", href: 'https://sallysbakingaddiction.com/chewy-chocolate-chip-cookies/' },
+    credit: { text: "Adapted from Sally's Baking Addiction.", href: 'https://sallysbakingaddiction.com/chewy-chocolate-chip-cookies/' },
     photos: [
-      { name: 'pile', alt: 'A pile of chocolate chunk cookies on a cooling rack' },
-      { name: 'broken-open', alt: 'A cookie broken in half to show melted chocolate' },
+      { name: 'pile', alt: 'A pile of chocolate chunk cookies on a cooling rack', about: 'Cooling on the rack.' },
+      { name: 'broken-open', alt: 'A cookie broken in half to show melted chocolate', about: 'Still soft in the middle, with a pocket of melted chocolate.' },
     ],
     sections: [
       {
@@ -510,7 +539,7 @@ const ALL: Recipe[] = [
           'Cover and chill for at least 2 hours, or up to 3 days.',
           'Heat the oven to 160°C and line two trays.',
           'Roll into balls of about 60 g, a little taller than they are wide, and space them well apart.',
-          'Bake for 13 to 14 minutes, until the edges are just coloured and the middles still look soft.',
+          { text: 'Bake for 13 to 14 minutes, until the edges are just coloured and the middles still look soft.', photo: 'broken-open' },
           'Cool on the tray for 10 minutes to finish setting.',
         ],
       },
@@ -522,8 +551,8 @@ const ALL: Recipe[] = [
     chapter: 'bakes',
     summary: 'Very fudgy, with a thin crackled top.',
     makes: '16 brownies',
-    credit: { text: "Adapted from Sally's Baking Addiction, with the method in my words.", href: 'https://sallysbakingaddiction.com/seriously-fudgy-homemade-brownies/' },
-    photos: [{ name: 'sliced', alt: 'Thick brownies with crackled tops' }],
+    credit: { text: "Adapted from Sally's Baking Addiction.", href: 'https://sallysbakingaddiction.com/seriously-fudgy-homemade-brownies/' },
+    photos: [{ name: 'sliced', alt: 'Thick brownies with crackled tops', about: 'The thin crackled top, and the fudgy middle underneath.' }],
     sections: [
       {
         groups: [{ items: ['170 g butter, sliced', '115 g dark chocolate, chopped', '330 g caster sugar', '3 eggs, at room temperature', '2 tsp vanilla extract', '85 g cocoa powder', '125 g plain flour', '3/4 tsp salt', '180 g chocolate chips'] }],
@@ -546,11 +575,11 @@ const ALL: Recipe[] = [
     chapter: 'mains',
     summary: 'A slow beef ragu layered with pasta and cheese sauce. Plain or spinach sheets both work.',
     makes: '8 serves',
-    credit: { text: 'Adapted from RecipeTin Eats, with stock in place of the wine and the method in my words.', href: 'https://www.recipetineats.com/lasagna/' },
+    credit: { text: 'Adapted from RecipeTin Eats, with stock in place of the wine.', href: 'https://www.recipetineats.com/lasagna/' },
     photos: [
-      { name: 'baked', alt: 'A baked lasagna in a glass dish with a corner served' },
-      { name: 'layering', alt: 'Three lasagnas being layered with meat sauce and white sauce' },
-      { name: 'served', alt: 'A slice of lasagna with a cucumber and feta salad' },
+      { name: 'baked', alt: 'A baked lasagna in a glass dish with a corner served', about: 'Golden and bubbling, with a corner already gone.' },
+      { name: 'layering', alt: 'Three lasagnas being layered with meat sauce and white sauce', about: 'Three dishes on the go: pasta, ragu, then cheese sauce.' },
+      { name: 'served', alt: 'A slice of lasagna with a cucumber and feta salad', about: 'A rested slice with cucumber and feta salad.' },
     ],
     sections: [
       {
@@ -578,10 +607,10 @@ const ALL: Recipe[] = [
         groups: [{ items: ['350 g lasagna sheets, fresh or dried', '150 g (1 1/2 cups) grated mozzarella'] }],
         steps: [
           'Heat the oven to 180°C. Spread a little ragu over the base of a 33 x 22 cm dish.',
-          'Layer pasta, ragu and cheese sauce three times.',
+          { text: 'Layer pasta, ragu and cheese sauce three times.', photo: 'layering' },
           'Finish with a last layer of pasta, the rest of the cheese sauce and the mozzarella.',
           'Bake for 25 minutes with fresh sheets, or 35 to 40 with dried, until golden, bubbling and tender to a knife.',
-          'Rest for 10 to 15 minutes so it holds its shape.',
+          { text: 'Rest for 10 to 15 minutes so it holds its shape.', photo: 'served' },
         ],
       },
     ],
@@ -592,10 +621,10 @@ const ALL: Recipe[] = [
     chapter: 'mains',
     summary: 'Soft pumpkin gnocchi in a garlicky sun-dried tomato sauce.',
     makes: '4 serves',
-    credit: { text: 'The sauce is adapted from Modern Honey, with the method in my words. The pumpkin gnocchi is my own mix.', href: 'https://www.modernhoney.com/marry-me-gnocchi/' },
+    credit: { text: 'The sauce is adapted from Modern Honey. The pumpkin gnocchi is my own mix.', href: 'https://www.modernhoney.com/marry-me-gnocchi/' },
     photos: [
-      { name: 'finished', alt: 'Gnocchi in tomato sauce topped with chopped herbs, in a cast iron pan' },
-      { name: 'making-gnocchi', alt: 'Freshly cut gnocchi on a floured board' },
+      { name: 'finished', alt: 'Gnocchi in tomato sauce topped with chopped herbs, in a cast iron pan', about: 'Gnocchi folded through the sauce, with herbs on top.' },
+      { name: 'making-gnocchi', alt: 'Freshly cut gnocchi on a floured board', about: 'Cutting the pumpkin dough on a floured board.' },
     ],
     sections: [
       {
@@ -604,7 +633,7 @@ const ALL: Recipe[] = [
         steps: [
           'Steam or roast the pumpkin until soft. Mash it smooth and let it cool and dry out.',
           'Mix in the egg and salt, then the flour, until you have a soft dough. Add a little more flour only if it is too sticky to roll.',
-          'On a floured board, roll into ropes about 2 cm thick and cut into pieces.',
+          { text: 'On a floured board, roll into ropes about 2 cm thick and cut into pieces.', photo: 'making-gnocchi' },
           'Cook in batches in salted boiling water. Once they float, give them another minute, then lift out.',
         ],
       },
@@ -620,6 +649,7 @@ const ALL: Recipe[] = [
       },
     ],
     notes: [
+      FLOUR_NOTE,
       'Short on time? Use 500 g of shop-bought gnocchi and simmer it in the sauce for 5 minutes.',
     ],
   },
@@ -631,24 +661,25 @@ const ALL: Recipe[] = [
     makes: '4 serves',
     credit: { text: 'The classic ratio: 1 egg to 100 g of flour.' },
     photos: [
-      { name: 'drying', alt: 'Long strands of fresh pasta drying over the backs of dining chairs' },
-      { name: 'eggs-in-flour', alt: 'Four eggs in a well of flour on the bench' },
+      { name: 'drying', alt: 'Long strands of fresh pasta drying over the backs of dining chairs', about: 'Drying over the backs of the dining chairs.' },
+      { name: 'eggs-in-flour', alt: 'Four eggs in a well of flour on the bench', about: 'Four eggs in a well of flour, before mixing.' },
     ],
     sections: [
       {
         groups: [{ items: ['400 g 00 or plain flour, plus more for dusting', '4 eggs', 'A pinch of salt'] }],
         steps: [
-          'Pile the flour on the bench and make a well in the middle. Crack in the eggs and add the salt.',
+          { text: 'Pile the flour on the bench and make a well in the middle. Crack in the eggs and add the salt.', photo: 'eggs-in-flour' },
           'Beat the eggs with a fork, slowly pulling in flour from the sides, until it turns into a rough dough.',
           'Knead for about 10 minutes, until smooth and springy. Wet your hands if it is dry, or dust with flour if it sticks.',
           'Wrap and rest at room temperature for 30 minutes.',
           'Cut into 4 pieces and keep the rest covered as you work. Roll out each one to 1 to 2 mm, by hand or with a machine.',
           'Dust with flour, fold loosely and cut into strips.',
-          'Hang over a clean rack or chair back for 15 to 30 minutes, so the strands do not stick.',
+          { text: 'Hang over a clean rack or chair back for 15 to 30 minutes, so the strands do not stick.', photo: 'drying' },
           'Boil in plenty of salted water for 2 to 4 minutes, tasting as you go.',
         ],
       },
     ],
+    notes: [FLOUR_NOTE],
   },
   {
     slug: 'shakshuka',
@@ -657,10 +688,10 @@ const ALL: Recipe[] = [
     summary: 'Eggs baked in a spiced tomato and capsicum sauce, with plenty of feta.',
     makes: '2 to 3 serves',
     minutes: 30,
-    credit: { text: 'Adapted from RecipeTin Eats, with feta added, with the method in my words.', href: 'https://www.recipetineats.com/shakshuka-baked-eggs/' },
+    credit: { text: 'Adapted from RecipeTin Eats, with feta added.', href: 'https://www.recipetineats.com/shakshuka-baked-eggs/' },
     photos: [
-      { name: 'cooking', alt: 'Shakshuka with three egg yolks and cubes of feta in a cast iron pan' },
-      { name: 'with-feta', alt: 'Shakshuka covered in crumbled feta' },
+      { name: 'cooking', alt: 'Shakshuka with three egg yolks and cubes of feta in a cast iron pan', about: 'Eggs in their dents with feta around them.' },
+      { name: 'with-feta', alt: 'Shakshuka covered in crumbled feta', about: 'Plenty of crumbled feta while the whites start to set.' },
     ],
     sections: [
       {
@@ -669,8 +700,8 @@ const ALL: Recipe[] = [
           'Heat the oven to 180°C. Soften the onion and garlic in the oil in an ovenproof pan for 2 minutes.',
           'Add the capsicum for 1 minute, then the fresh tomato for 2, until it breaks down.',
           'Stir in the tinned tomato, paste, stock, spices, salt and pepper. Simmer for about 5 minutes, until thick but still saucy.',
-          'Make 4 dents in the sauce and crack in the eggs. Crumble the feta around them.',
-          'Leave on the heat for 1 minute, so the whites start to set.',
+          { text: 'Make 4 dents in the sauce and crack in the eggs. Crumble the feta around them.', photo: 'cooking' },
+          { text: 'Leave on the heat for 1 minute, so the whites start to set.', photo: 'with-feta' },
           'Bake for 7 to 12 minutes, until the whites are set and the yolks are how you like them.',
           'Scatter with herbs and serve with bread.',
         ],
@@ -683,8 +714,8 @@ const ALL: Recipe[] = [
     chapter: 'mains',
     summary: 'Creamy chicken, peas and carrots under browned mashed potato instead of pastry.',
     makes: '6 serves',
-    credit: { text: "Adapted from Sally's Baking Addiction, with mash in place of the pastry, with the method in my words.", href: 'https://sallysbakingaddiction.com/double-crust-chicken-pot-pie/' },
-    photos: [{ name: 'slice', alt: 'A slice of chicken pot pie on a blue and white plate' }],
+    credit: { text: "Adapted from Sally's Baking Addiction, with mash in place of the pastry.", href: 'https://sallysbakingaddiction.com/double-crust-chicken-pot-pie/' },
+    photos: [{ name: 'slice', alt: 'A slice of chicken pot pie on a blue and white plate', about: 'Chicken, peas and carrots under the browned mash.' }],
     sections: [
       {
         title: 'Filling',
@@ -715,25 +746,26 @@ const ALL: Recipe[] = [
     summary: 'Beef braised for hours in a pan of deeply browned onions, until it falls apart.',
     makes: '6 serves',
     minutes: 300,
-    credit: { text: 'Adapted from The Recipe Critic, with stock in place of the wine and the method in my words.', href: 'https://therecipecritic.com/french-onion-pot-roast/' },
-    photos: [{ name: 'in-the-pan', alt: 'Chuck roast in a cast iron pan surrounded by caramelised onions' }],
+    credit: { text: 'Adapted from The Recipe Critic, with stock in place of the wine.', href: 'https://therecipecritic.com/french-onion-pot-roast/' },
+    photos: [{ name: 'in-the-pan', alt: 'Beef in a cast iron pan surrounded by caramelised onions', about: 'The beef sitting in a bed of dark, sweet onions.' }],
     sections: [
       {
         groups: [{ items: ['1.4 kg beef chuck roast', 'Salt and pepper', '4 tbsp olive oil', '3 large onions, thickly sliced', '3 garlic cloves, minced', '1 tsp dried oregano', '1 tsp dried thyme', '2 tbsp plain flour', '1 litre beef stock', '3 tbsp Worcestershire sauce'] }],
         steps: [
+          'Optional: microwave the sliced onions for a few minutes first. It helps break down their cell walls, so they caramelise faster in the pan later.',
           'Season the beef well. Heat half the oil in a heavy ovenproof pan and brown the beef for about 3 minutes on each side. Set aside.',
           'Turn the heat to medium. Add the rest of the oil and the onions, cover, and cook for 10 to 15 minutes, until soft.',
           'Uncover and cook for another 10 to 15 minutes, stirring now and then, until deep brown. Heat the oven to 160°C.',
           'Stir in the garlic and herbs for a minute or two, then the flour.',
           'Slowly whisk in the stock and Worcestershire sauce.',
           'Return the beef, spoon the onions over it and cover tightly.',
-          'Braise in the oven for about 4 hours, until it pulls apart with a fork.',
+          { text: 'Braise in the oven for about 4 hours, until it pulls apart with a fork.', photo: 'in-the-pan' },
           'Taste for salt and serve with the onions.',
         ],
       },
     ],
     notes: [
-      'A bone-in piece works too. The marrow makes the onions richer.',
+      'I originally made this with the osso bucco cut, but chuck works just as well. With osso bucco, the marrow makes the onions richer.',
     ],
   },
   {
@@ -742,11 +774,11 @@ const ALL: Recipe[] = [
     chapter: 'sweets',
     summary: 'Two layers of coffee-soaked biscuits and mascarpone cream, with no alcohol. Make it the day before.',
     makes: '12 serves',
-    credit: { text: "Adapted from Sally's Baking Addiction, without the alcohol, with the method in my words.", href: 'https://sallysbakingaddiction.com/tiramisu/' },
+    credit: { text: "Adapted from Sally's Baking Addiction, without the alcohol.", href: 'https://sallysbakingaddiction.com/tiramisu/' },
     photos: [
-      { name: 'slice', alt: 'A layered slice of tiramisu with a fork' },
-      { name: 'whole', alt: 'A glass dish of tiramisu dusted with cocoa' },
-      { name: 'ingredients', alt: 'Packets of sponge finger biscuits, two jars of cream and a lemon' },
+      { name: 'slice', alt: 'A layered slice of tiramisu with a fork', about: 'The layers, after a night in the fridge.' },
+      { name: 'whole', alt: 'A glass dish of tiramisu dusted with cocoa', about: 'Dusted thickly with cocoa.' },
+      { name: 'ingredients', alt: 'Packets of sponge finger biscuits, two jars of cream and a lemon', about: 'Sponge fingers and cream, ready to go.' },
     ],
     sections: [
       {
@@ -755,9 +787,9 @@ const ALL: Recipe[] = [
           'Whisk the yolks with half the sugar in a bowl over simmering water for about 5 minutes, until pale and foamy. Whisk into the mascarpone until smooth.',
           'Whip the cream and vanilla to medium peaks and fold into the mascarpone.',
           'With clean beaters, whip the egg whites and salt until foamy. Add the rest of the sugar slowly and whip to stiff peaks, then fold in gently.',
-          'Dip half the biscuits in the coffee, a quick dip on each side, and line a 23 x 33 cm dish.',
+          { text: 'Dip half the biscuits in the coffee, a quick dip on each side, and line a 23 x 33 cm dish.', photo: 'ingredients' },
           'Spread over half the cream. Repeat with the rest of the biscuits and cream.',
-          'Chill for 2 to 3 hours, then dust thickly with cocoa.',
+          { text: 'Chill for 2 to 3 hours, then dust thickly with cocoa.', photo: 'whole' },
           'Cover and chill for another 8 hours before slicing.',
         ],
       },
@@ -772,8 +804,8 @@ const ALL: Recipe[] = [
     chapter: 'sweets',
     summary: 'A brown sugar and golden syrup filling under rings of whole pecans.',
     makes: '8 to 10 serves',
-    credit: { text: "Adapted from Sally's Baking Addiction, with golden syrup in place of corn syrup, with the method in my words.", href: 'https://sallysbakingaddiction.com/my-favorite-pecan-pie-recipe/' },
-    photos: [{ name: 'finished', alt: 'Pecan pie with rings of whole pecans and one slice missing' }],
+    credit: { text: "Adapted from Sally's Baking Addiction, with golden syrup in place of corn syrup.", href: 'https://sallysbakingaddiction.com/my-favorite-pecan-pie-recipe/' },
+    photos: [{ name: 'finished', alt: 'Pecan pie with rings of whole pecans and one slice missing', about: 'Rings of whole pecans, with one slice already taken.' }],
     sections: [
       {
         title: 'Pastry',
@@ -805,8 +837,8 @@ const ALL: Recipe[] = [
     chapter: 'sweets',
     summary: 'Three kinds of berry in a butter pastry with a wide woven top.',
     makes: '8 serves',
-    credit: { text: "Adapted from Sally's Baking Addiction, with the method in my words.", href: 'https://sallysbakingaddiction.com/triple-berry-pie-recipe/' },
-    photos: [{ name: 'finished', alt: 'A golden lattice pie with dark red filling showing through' }],
+    credit: { text: "Adapted from Sally's Baking Addiction.", href: 'https://sallysbakingaddiction.com/triple-berry-pie-recipe/' },
+    photos: [{ name: 'finished', alt: 'A golden lattice pie with dark red filling showing through', about: 'The lattice after baking, with the berries showing through.' }],
     sections: [
       {
         title: 'Pastry',
@@ -821,7 +853,7 @@ const ALL: Recipe[] = [
         title: 'Filling and lattice',
         groups: [{ items: ['435 g blueberries', '190 g raspberries', '240 g blackberries', '200 g caster sugar', '1/4 tsp ground cinnamon', '40 g cornflour', '1 tbsp lemon juice', '1 tsp lemon zest', '1 tsp vanilla extract', '1 egg beaten with 1 tbsp milk'] }],
         steps: [
-          'Set aside 1/2 cup of each berry. Cook the rest with the sugar and cinnamon over medium heat until the juices run.',
+          'Set aside about 70 g (1/2 cup) of each berry. Cook the rest with the sugar and cinnamon over medium heat until the juices run.',
           'Mix the cornflour and lemon juice with a few spoonfuls of the warm juice until smooth. Stir it into the pan and cook until thick.',
           'Off the heat, stir in the zest, vanilla and saved berries. Leave to cool.',
           'Heat the oven to 220°C. Roll one disc of pastry to 30 cm, line a 23 cm pie dish and add the filling. Put it in the fridge.',
@@ -838,8 +870,8 @@ const ALL: Recipe[] = [
     chapter: 'sweets',
     summary: 'Small, dark date puddings soaked in butterscotch sauce while they are still hot.',
     makes: '7 to 9 serves',
-    credit: { text: 'Adapted from RecipeTin Eats, with the method in my words.', href: 'https://www.recipetineats.com/sticky-toffee-pudding/' },
-    photos: [{ name: 'finished', alt: 'A small sticky date pudding in caramel sauce on a blue and white plate' }],
+    credit: { text: 'Adapted from RecipeTin Eats.', href: 'https://www.recipetineats.com/sticky-toffee-pudding/' },
+    photos: [{ name: 'finished', alt: 'A small sticky date pudding in caramel sauce on a blue and white plate', about: 'Soaked in butterscotch sauce while hot.' }],
     sections: [
       {
         title: 'Puddings',
@@ -871,8 +903,8 @@ const ALL: Recipe[] = [
     makes: 'About 16 bars',
     credit: { text: 'My own mix, not from one source.' },
     photos: [
-      { name: 'in-the-tin', alt: 'Melted chocolate being spread over a tin of date and peanut bars' },
-      { name: 'close-up', alt: 'A date and peanut bar with a bite-sized cross section showing' },
+      { name: 'in-the-tin', alt: 'Melted chocolate being spread over a tin of date and peanut bars', about: 'Spreading the melted chocolate over the date layer.' },
+      { name: 'close-up', alt: 'A date and peanut bar with a bite-sized cross section showing', about: 'The layers: peanut base, dates and a coat of chocolate.' },
     ],
     sections: [
       {
@@ -890,8 +922,8 @@ const ALL: Recipe[] = [
         steps: [
           'Soak the dates in the boiling water for 10 minutes. Blend with their water, the cocoa and the salt to a thick paste.',
           'Spread over the base and bake for another 15 minutes, until the top looks dry. Cool completely.',
-          'Melt the chocolate and spread it over the top.',
-          'Chill for about 1 hour, until set, then cut into bars. Keep them in the fridge.',
+          { text: 'Melt the chocolate and spread it over the top.', photo: 'in-the-tin' },
+          { text: 'Chill for about 1 hour, until set, then cut into bars. Keep them in the fridge.', photo: 'close-up' },
         ],
       },
     ],
@@ -904,7 +936,7 @@ const ALL: Recipe[] = [
     makes: '1 serve',
     minutes: 10,
     credit: { text: 'My own mix, not from one source.' },
-    photos: [{ name: 'finished', alt: 'Toast topped with caramelised banana halves and chocolate buttons' }],
+    photos: [{ name: 'finished', alt: 'Toast topped with caramelised banana halves and chocolate buttons', about: 'Chocolate buttons going soft on the hot banana.' }],
     sections: [
       {
         groups: [{ items: ['1 thick slice of sourdough', '1 banana, ripe but firm', '10 g butter', '2 tsp brown sugar', 'A pinch of ground cinnamon', 'A small handful of chocolate buttons', 'A pinch of flaky salt'] }],
@@ -926,12 +958,12 @@ const ALL: Recipe[] = [
     makes: '2 to 3 glasses',
     minutes: 5,
     credit: { text: 'A standard lassi, not from one source.' },
-    photos: [{ name: 'in-the-blender', alt: 'Thick mango lassi in a blender jug' }],
+    photos: [{ name: 'in-the-blender', alt: 'Thick mango lassi in a blender jug', about: 'Blended until completely smooth.' }],
     sections: [
       {
         groups: [{ items: ['300 g ripe mango flesh, fresh or tinned pulp', '250 g plain full-fat yoghurt', '125 ml cold milk', '1 to 2 tbsp sugar or honey, to taste', 'A pinch of ground cardamom', 'A small pinch of salt', 'A handful of ice'] }],
         steps: [
-          'Blend everything until completely smooth.',
+          { text: 'Blend everything until completely smooth.', photo: 'in-the-blender' },
           'Taste and adjust the sugar. Add more milk if it is too thick.',
           'Serve straight away, or chill for up to a day and stir before pouring.',
         ],
@@ -940,6 +972,25 @@ const ALL: Recipe[] = [
   },
 ]
 
+
+export const stepText = (step: Step) => (typeof step === 'string' ? step : step.text)
+
+/** The recipe as one visitor asked to read it: their units, and the swap if they picked it. */
+export function viewRecipe(r: Recipe, { units, swapped }: { units: UnitSystem; swapped: boolean }): Recipe {
+  const swap = swapped ? r.swap : undefined
+  const line = (text: string) => convertText(swap?.replace[text] ?? text, units)
+  return {
+    ...r,
+    makes: r.makes && line(r.makes),
+    notes: [...(swap ? [swap.note] : []), ...(r.notes ?? [])].map(line),
+    sections: r.sections.map((s) => ({
+      ...s,
+      groups: s.groups.map((g) => ({ ...g, items: g.items.map(line) })),
+      steps: s.steps.map((step) => (typeof step === 'string' ? line(step) : { ...step, text: line(step.text) })),
+      notes: s.notes?.map(line),
+    })),
+  }
+}
 
 /** Written down at all, even if only the ingredients. */
 export const isWritten = (r: Recipe) => r.sections.length > 0
@@ -958,6 +1009,15 @@ export function recipeBySlug(slug: string): Recipe | undefined {
 
 /** Has a method for every part, so it can be cooked from and described to search engines. */
 export const isComplete = (r: Recipe) => isWritten(r) && r.sections.every((s) => s.steps.length > 0)
+
+/** The contents page with no slug, else a recipe. Metric is the default, so it stays out of the address. */
+export function recipeHref(slug = '', { units = 'metric', version }: { units?: UnitSystem; version?: string } = {}): string {
+  const query = new URLSearchParams()
+  if (units !== 'metric') query.set('units', units)
+  if (version) query.set('version', version)
+  const path = slug ? `/recipes/${slug}` : '/recipes'
+  return query.size ? `${path}?${query}` : path
+}
 
 export function photoSrc(r: Recipe, p: Photo, thumb = false): string {
   return `/recipes/${r.slug}/${p.name}${thumb ? '-thumb' : ''}.webp`
@@ -982,6 +1042,6 @@ export function recipeJsonLd(r: Recipe, base: string): Record<string, unknown> {
     ...(r.makes ? { recipeYield: r.makes } : {}),
     ...(r.minutes ? { totalTime: `PT${r.minutes}M` } : {}),
     recipeIngredient: r.sections.flatMap((s) => s.groups.flatMap((g) => g.items)),
-    recipeInstructions: r.sections.flatMap((s) => s.steps.map((text) => ({ '@type': 'HowToStep', text }))),
+    recipeInstructions: r.sections.flatMap((s) => s.steps.map((step) => ({ '@type': 'HowToStep', text: stepText(step) }))),
   }
 }

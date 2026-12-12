@@ -1,14 +1,14 @@
 /**
- * The cookbook: an open book on a wooden tabletop. Server components only; the
- * ticks beside ingredients are plain checkboxes styled in CSS, so nothing here
- * ships JavaScript and nothing is stored.
+ * The cookbook: an open book on a wooden tabletop. Server components only. The
+ * ticks beside ingredients and the turning photo prints are plain checkboxes
+ * styled in CSS, so none of it needs JavaScript and nothing is stored.
+ *
+ * Set in a serif throughout: the room's pixel font was hard to read this large.
  */
+import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { photoSize, photoSrc, type Photo, type Recipe } from '@/lib/recipes/recipes'
-
-// Not imported from room/pixel-ui: that is a client module, so a server component
-// would get a reference instead of the object, and spreading it gives nothing.
-export const PIXEL_FONT = { fontFamily: 'var(--font-pixel), "Courier New", monospace' } as const
+import { CHAPTERS, RECIPES, photoSize, photoSrc, recipeHref, type ChapterId, type Photo, type Recipe } from '@/lib/recipes/recipes'
+import type { UnitSystem } from '@/lib/recipes/units'
 
 export const BOOK = {
   ink: '#3a3028',
@@ -19,6 +19,7 @@ export const BOOK = {
 } as const
 
 const SERIF = { fontFamily: 'Georgia, "Times New Roman", serif' } as const
+const DARK = { backgroundColor: '#3d2e1e', borderColor: '#5a4430', color: '#e8d5b0' } as const
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
 export const LINK = `${FOCUS} focus-visible:outline-[#a2382b] hover:text-[#a2382b]`
 
@@ -32,22 +33,60 @@ const WOOD = {
 
 export function Tabletop({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh px-3 py-4 sm:px-8 sm:py-8" style={{ ...WOOD, ...SERIF, color: BOOK.ink, colorScheme: 'light' }}>
+    <div className="min-h-dvh px-3 py-4 sm:px-10 sm:py-8" style={{ ...WOOD, ...SERIF, color: BOOK.ink, colorScheme: 'light' }}>
       <div className="mx-auto max-w-[1120px]">{children}</div>
     </div>
   )
 }
 
 /** The links above the book, drawn like the room's dark speech bubbles. */
-export function TopLink({ href, children }: { href: string; children: ReactNode }) {
+export function TopLink({ href, rel, label, children }: { href: string; rel?: 'prev' | 'next'; label?: string; children: ReactNode }) {
   return (
     <a
       href={href}
-      className={`inline-flex min-h-[40px] items-center border-2 px-3 text-[13px] hover:brightness-125 ${FOCUS} focus-visible:outline-[#e8d5b0]`}
-      style={{ ...PIXEL_FONT, backgroundColor: '#3d2e1e', borderColor: '#5a4430', color: '#e8d5b0' }}
+      rel={rel}
+      aria-label={label}
+      title={label}
+      className={`inline-flex min-h-[40px] items-center border-2 px-3 text-[15px] font-bold hover:brightness-125 ${FOCUS} focus-visible:outline-[#e8d5b0]`}
+      style={DARK}
     >
       {children}
     </a>
+  )
+}
+
+/** Every dish, tucked behind a tab on the right edge. */
+export function SideNav({ label, contents, chapters, units, current }: { label: string; contents: string; chapters: Record<ChapterId, string>; units: UnitSystem; current?: string }) {
+  return (
+    <details className="group">
+      <summary
+        className={`fixed right-0 top-1/2 z-40 flex w-[32px] -translate-y-1/2 cursor-pointer list-none items-center justify-center border-2 border-r-0 py-4 text-[14px] font-bold [writing-mode:vertical-rl] group-open:right-[min(300px,85vw)] [&::-webkit-details-marker]:hidden ${FOCUS} focus-visible:outline-[#e8d5b0]`}
+        style={DARK}
+      >
+        {label}
+      </summary>
+      <nav aria-label={label} className="recipe-drawer fixed inset-y-0 right-0 z-30 w-[min(300px,85vw)] overflow-y-auto overscroll-contain border-l-4 px-5 py-5" style={{ ...DARK, boxShadow: '-8px 0 0 rgba(20,10,4,0.3)' }}>
+        <a href={recipeHref('', { units })} className={`flex min-h-[40px] items-center text-[18px] font-bold underline ${FOCUS} focus-visible:outline-[#e8d5b0]`}>{contents}</a>
+        {CHAPTERS.map((c) => (
+          <section key={c} className="mt-4">
+            <p className="text-[14px] font-bold uppercase tracking-wide" style={{ color: '#f6da9c' }}>{chapters[c]}</p>
+            <ul className="mt-1">
+              {RECIPES.filter((r) => r.chapter === c).map((r) => (
+                <li key={r.slug}>
+                  <a
+                    href={recipeHref(r.slug, { units })}
+                    aria-current={r.slug === current ? 'page' : undefined}
+                    className={`flex min-h-[38px] items-center py-1 text-[16px] leading-snug hover:underline aria-[current=page]:font-bold aria-[current=page]:text-[#f6da9c] ${FOCUS} focus-visible:outline-[#e8d5b0]`}
+                  >
+                    {r.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </nav>
+    </details>
   )
 }
 
@@ -81,20 +120,71 @@ export function Spread({ left, right }: { left: ReactNode; right: ReactNode }) {
   )
 }
 
-export function Heading({ as: Tag = 'h2', children, className = 'text-[18px]', id }: { as?: 'h1' | 'h2' | 'h3'; children: ReactNode; className?: string; id?: string }) {
-  return <Tag id={id} className={`leading-tight ${className}`} style={PIXEL_FONT}>{children}</Tag>
+export function Heading({ as: Tag = 'h2', children, className = 'text-[20px]', id }: { as?: 'h1' | 'h2' | 'h3'; children: ReactNode; className?: string; id?: string }) {
+  return <Tag id={id} className={`font-bold leading-tight ${className}`}>{children}</Tag>
 }
 
-/** A photo print, held down with a strip of tape. */
-export function Print({ recipe, photo, thumb, eager, caption }: { recipe: Recipe; photo: Photo; thumb?: boolean; eager?: boolean; caption?: ReactNode }) {
+const FRAME = { backgroundColor: '#fff', border: '2px solid #cdbb9b', boxShadow: '4px 4px 0 rgba(70,45,20,0.22)' } as const
+
+/**
+ * A photo print, held down with a strip of tape. Clicking it turns it over to
+ * read what it shows; with an `href`, the back also leads to that recipe.
+ */
+export function Print({ recipe, photo, labels, thumb, eager, href }: { recipe: Recipe; photo: Photo; labels: { flip: string; open: string }; thumb?: boolean; eager?: boolean; href?: string }) {
   const size = thumb ? { width: 480, height: 480 } : photoSize(recipe, photo)
   return (
-    <span className="relative block p-2 pb-3" style={{ backgroundColor: '#fff', border: '2px solid #cdbb9b', boxShadow: '4px 4px 0 rgba(70,45,20,0.22)' }}>
-      <span aria-hidden className="absolute -top-[10px] left-1/2 h-[18px] w-[64px] -translate-x-1/2" style={{ backgroundColor: 'rgba(232,200,130,0.85)', borderLeft: '3px dotted #fffaf0', borderRight: '3px dotted #fffaf0' }} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- the optimiser is off site-wide; these are already sized */}
-      <img src={photoSrc(recipe, photo, thumb)} alt={photo.alt} {...size} loading={eager ? 'eager' : 'lazy'} decoding="async" className="block h-auto w-full" />
-      {caption}
+    <span className="flip group relative block">
+      <label className="block cursor-pointer">
+        <input type="checkbox" autoComplete="off" aria-label={`${labels.flip}: ${photo.alt}`} className="flip-toggle sr-only" />
+        <span className="flip-card block">
+          <span className="flip-face relative block p-2 pb-3" style={FRAME}>
+            <span aria-hidden className="absolute -top-[10px] left-1/2 h-[18px] w-[64px] -translate-x-1/2" style={{ backgroundColor: 'rgba(232,200,130,0.85)', borderLeft: '3px dotted #fffaf0', borderRight: '3px dotted #fffaf0' }} />
+            {/* eslint-disable-next-line @next/next/no-img-element -- the optimiser is off site-wide; these are already sized */}
+            <img src={photoSrc(recipe, photo, thumb)} alt={photo.alt} {...size} loading={eager ? 'eager' : 'lazy'} decoding="async" className="block h-auto w-full" />
+          </span>
+          <span className="flip-face flip-back block" style={{ ...FRAME, backgroundColor: '#fdf6e3' }}>
+            <span className={`flex h-full flex-col overflow-auto p-2 text-center text-[13px] italic leading-snug sm:text-[16px] ${href ? 'pb-11' : ''}`}>
+              {/* my-auto centres the line and still lets it scroll from the top if it is long. */}
+              <span className="my-auto">{photo.about}</span>
+            </span>
+          </span>
+        </span>
+      </label>
+      {href && (
+        <a
+          href={href}
+          className={`invisible absolute bottom-2 left-1/2 flex min-h-[34px] -translate-x-1/2 items-center whitespace-nowrap border-2 px-3 text-[13px] font-bold group-has-[:checked]:visible ${FOCUS} focus-visible:outline-[#a2382b]`}
+          style={DARK}
+        >
+          {labels.open}
+        </a>
+      )}
     </span>
+  )
+}
+
+/** A row of links where one is current: the measurements, and a dish's versions. */
+export function Choice({ label, options }: { label: string; options: { text: string; href: string; current: boolean }[] }) {
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span className="text-[15px] font-bold">{label}</span>
+      <ul className="flex flex-wrap">
+        {options.map((o) => (
+          <li key={o.text} className="-ml-[2px] first:ml-0">
+            {/* Link keeps the scroll position and the ticked ingredients while the amounts change. */}
+            <Link
+              href={o.href}
+              scroll={false}
+              replace
+              aria-current={o.current ? 'true' : undefined}
+              className={`flex min-h-[38px] items-center border-2 border-[#5a4430] px-3 text-[15px] aria-[current=true]:bg-[#3d2e1e] aria-[current=true]:text-[#e8d5b0] ${FOCUS} focus-visible:relative focus-visible:outline-[#a2382b]`}
+            >
+              {o.text}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

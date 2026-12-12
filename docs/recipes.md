@@ -2,7 +2,7 @@
 
 ## What is built (v36, 12 December 2026)
 
-A simpler version than the draft below: real pages only, no room overlay, no MDX and no client JavaScript.
+A simpler version than the draft below: real pages only, no room overlay, no MDX and no client components of its own.
 
 | Piece | Where |
 |---|---|
@@ -10,6 +10,7 @@ A simpler version than the draft below: real pages only, no room overlay, no MDX
 | One dish | `src/app/recipes/[slug]/page.tsx` |
 | The book (tabletop, spread, taped prints, tickable ingredients) | `src/components/recipes/Book.tsx`, server components |
 | Recipes and JSON-LD | `src/lib/recipes/recipes.ts`, tested by `npm run test:recipes` |
+| US cups and imperial | `src/lib/recipes/units.ts` (tested), picked with `?units=us` or `?units=imperial` |
 | Chrome copy | `recipes` in `en.ts` |
 | Way in | the Recipes icon in Room's `deskShortcuts` (new tab, like Catan) |
 
@@ -23,9 +24,14 @@ A simpler version than the draft below: real pages only, no room overlay, no MDX
 - Other people's recipes: credit them, write the method in our own words, never ship their photos. Most of the 30
   were written up in December 2026 from a published source and adjusted to match the owner's photo, so they are not
   a record of exactly what was cooked.
-- Ticks are plain checkboxes and are not stored, so the Privacy Policy is unaffected.
-- `Book.tsx` has its own `PIXEL_FONT`: the one in `room/pixel-ui` is in a client module, so server components only
-  get a reference to it.
+- **Amounts** are written metric. A cup or ounce figure in brackets after a metric one, `220 g (1 cup, packed)`, is what the
+  US view shows (metric hides it); everything else is calculated from the densities in `units.ts`. Write any cup measure
+  as `grams (cups)` so the metric view has something to show.
+- **Photos in steps:** a step can be `{ text, photo }`. `about` is the text on the back of a print; `alt` describes the picture.
+- **Versions:** a recipe's `swap` replaces whole ingredient or step lines (chilli's chipotle), picked with `?version=`.
+- Ticks and turned prints are plain checkboxes, and the choices live in the address, so nothing is stored and the
+  Privacy Policy is unaffected.
+- The cookbook is set in Georgia, not the room's pixel font, which was hard to read at these sizes.
 
 ## The original design (draft, 26 November 2026)
 

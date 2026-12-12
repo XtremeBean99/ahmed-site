@@ -168,3 +168,24 @@ body {
   opacity: 0;
   animation: cat-z 3.3s steps(11) infinite;
 }
+
+/* ---- Cookbook (/recipes) ---- */
+/* A photo print that turns over when its hidden checkbox is ticked. */
+.flip { perspective: 1200px; }
+.flip-card { position: relative; transform-style: preserve-3d; transition: transform 0.5s; }
+.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+.flip-toggle:checked + .flip-card { transform: rotateY(180deg); }
+.flip-toggle:focus-visible + .flip-card { outline: 2px solid #a2382b; outline-offset: 2px; }
+
+/* The list of every dish, dropping down from the side. */
+details[open] > .recipe-drawer { animation: recipe-drop 0.2s ease-out; }
+@keyframes recipe-drop {
+  from { opacity: 0; transform: translateY(-16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card { transition: none; }
+  details[open] > .recipe-drawer { animation: none; }
+}

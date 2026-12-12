@@ -32,6 +32,8 @@ const FILES = [
   ...range('poster', 14),
   'poster-alt.png',
   ...[1, 2, 3, 4, 5].flatMap((stage) => range(`bonsai-${stage}`, 6)),
+  ...range('pie', 3),
+  'pie-steam.png',
   ...range('catan', 3),
   ...range('books', 3),
   ...range('vhs', 3),

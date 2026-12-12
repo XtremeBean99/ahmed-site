@@ -11,6 +11,7 @@ export const SPRITE_FRAME_MS = {
   saitama: 50,
   poster: 120,
   bonsai: 165,
+  pie: 120,
   catan: 150,
   books: 120,
   vhs: 120,
@@ -100,6 +101,18 @@ export const ROOM_OBJECTS: RoomObjectDef[] = [
     h: 131,
     labelKey: 'room.bonsaiLabel',
     frames: bonsaiFrames(4),
+    href: null,
+  },
+  {
+    id: 'pie',
+    // Hot pie cooling on the windowsill, left of the bonsai (scripts/draw-pie.mjs).
+    // Rest, then the two-step highlight (play-once-hold). Click opens the cookbook.
+    x: 1187,
+    y: 360,
+    w: 64,
+    h: 42,
+    labelKey: 'room.pieLabel',
+    frames: ['/room/pie-1.png', '/room/pie-2.png', '/room/pie-3.png'],
     href: null,
   },
   {

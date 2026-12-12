@@ -12,7 +12,7 @@ A simpler version than the draft below: real pages only, no room overlay, no MDX
 | Recipes and JSON-LD | `src/lib/recipes/recipes.ts`, tested by `npm run test:recipes` |
 | US cups and imperial | `src/lib/recipes/units.ts` (tested), picked with `?units=us` or `?units=imperial` |
 | Chrome copy | `recipes` in `en.ts` |
-| Way in | the Recipes icon in Room's `deskShortcuts` (new tab, like Catan) |
+| Way in | the Recipes icon in Room's `deskShortcuts` (new tab, like Catan), and the hot pie on the room's windowsill |
 
 - **Photos.** Originals live in `recipies/<slug>/` (git-ignored: 350 MB, and they carry GPS coordinates). Saved pages
   and screenshots are in `<slug>/source/`, the zips in `_zips/`. `npm run recipe-photos` writes stripped webp copies

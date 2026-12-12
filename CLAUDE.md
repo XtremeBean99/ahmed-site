@@ -206,7 +206,7 @@ Gurtle (daily word ladder, public streak board, turtle mascot): `docs/gurtle.md`
 - `package.json` overrides Next's pinned PostCSS with the root one (audit fix); drop it when Next ships a
   patched version.
 - Tests: `npm run test:room`, `test:games`, `test:terminal`, `test:recipes`, `test:catan` (`test:catan:long` for fuzzing).
-- Art: `npm run lighting`, `node scripts/draw-side-table-side.mjs` (then `extract-side-table.mjs`), `node scripts/draw-cat.mjs`, `node scripts/draw-bonsai.mjs`, `draw-window.mjs`,
+- Art: `npm run lighting`, `node scripts/draw-side-table-side.mjs` (then `extract-side-table.mjs`), `node scripts/draw-cat.mjs`, `node scripts/draw-bonsai.mjs`, `draw-window.mjs`, `draw-pie.mjs`,
   `draw-poster.mjs`, `node scripts/extract-xtreme.mjs`, others in `docs/room.md`. Music: `bash scripts/encode-audio.sh`.
 - Browser checks: the scratch Playwright approach (system Chromium via `playwright-core`) works well for the
   room; there is no committed E2E suite yet.

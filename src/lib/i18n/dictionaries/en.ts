@@ -33,6 +33,7 @@ export const en = {
       'Windowsill bonsai tree, fully grown',
       'Bonsai in bloom. Thanks for coming back',
     ],
+    pieLabel: 'Pie, fresh from the oven. Open the cookbook',
     catanLabel: 'Longest road ever, click to play',
     booksLabel: 'Books on the shelf',
     vhsLabel: 'VHS tape, play it on the monitor',

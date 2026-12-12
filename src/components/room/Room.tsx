@@ -97,6 +97,7 @@ interface RoomProps {
       calendar: CalendarCopy
       bonsaiLabel: string
       bonsaiStageLabels: string[]
+      pieLabel: string
       catanLabel: string
       booksLabel: string
       vhsLabel: string
@@ -639,6 +640,11 @@ export function Room({ dict, readmeContent }: RoomProps) {
     window.open('/catan', '_blank', 'noopener,noreferrer')
   }, [discover, t.room.discoveryLabels.catan])
 
+  // The pie on the windowsill: the cookbook, in a new tab like Catan.
+  const openRecipes = useCallback(() => {
+    window.open('/recipes', '_blank', 'noopener,noreferrer')
+  }, [])
+
   // The shelf as seen from the desk: the same items and labels as in the room.
   const deskShelfLabels = useMemo(() => ({
     catan: t.room.catanLabel,
@@ -666,6 +672,7 @@ export function Room({ dict, readmeContent }: RoomProps) {
   const posterObj = ROOM_OBJECTS.find((o) => o.id === 'poster')!
   const saitamaObj = ROOM_OBJECTS.find((o) => o.id === 'saitama')!
   const bonsaiObj = ROOM_OBJECTS.find((o) => o.id === 'bonsai')!
+  const pieObj = ROOM_OBJECTS.find((o) => o.id === 'pie')!
   const catanObj = ROOM_OBJECTS.find((o) => o.id === 'catan')!
   const booksObj = ROOM_OBJECTS.find((o) => o.id === 'books')!
   const coffeeObj = ROOM_OBJECTS.find((o) => o.id === 'coffee')!
@@ -1103,6 +1110,49 @@ export function Room({ dict, readmeContent }: RoomProps) {
               onClick={() => { discover('bonsai', t.room.discoveryLabels.bonsai) }}
             />
           )}
+
+          {/* Hot pie on the sill: opens the cookbook. After the bonsai, whose box it overlaps. */}
+          <AnimatedSprite
+            label={t.room.pieLabel}
+            x={pieObj.x}
+            y={pieObj.y}
+            w={pieObj.w}
+            h={pieObj.h}
+            frames={pieObj.frames}
+            frameDuration={SPRITE_FRAME_MS.pie}
+            mode="play-once-hold"
+            tooltipAlign="right"
+            onClick={openRecipes}
+          />
+
+          {/* Its steam, off the lid. Reduced motion keeps two still wisps. */}
+          <div aria-hidden className="absolute pointer-events-none" style={{ left: pieObj.x, top: pieObj.y - 24, width: pieObj.w, height: 34 }}>
+            {[
+              { left: 13, sway: '4px', dur: '3.4s', delay: '0s' },
+              { left: 32, sway: '-4px', dur: '4s', delay: '-1.4s' },
+              { left: 23, sway: '5px', dur: '3.7s', delay: '-2.6s' },
+            ].slice(0, reduce ? 2 : 3).map((wisp) => (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                key={wisp.left}
+                src={lightingSrc('/room/pie-steam.png', light)}
+                alt=""
+                draggable={false}
+                className={reduce ? 'absolute' : 'steam-wisp absolute'}
+                style={
+                  {
+                    left: wisp.left,
+                    top: 0,
+                    imageRendering: 'pixelated',
+                    opacity: reduce ? 0.6 : undefined,
+                    animationDelay: wisp.delay,
+                    '--sway': wisp.sway,
+                    '--dur': wisp.dur,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+          </div>
 
           <AnimatedSprite
             label={t.room.catanLabel}

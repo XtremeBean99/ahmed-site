@@ -44,6 +44,8 @@ interface RoomCatProps {
   onFeed: () => void
   /** The cat reached the bowl and started eating: Room purrs, toasts and counts it. */
   onEat: () => void
+  /** Rises by one each time the kitchen timer rings: the cat wakes, with no sound, toast or discovery. */
+  alarm: number
 }
 
 /**
@@ -57,7 +59,7 @@ interface RoomCatProps {
  * as it goes), then jumps back up and curls up where it was (lib/room/cat-feeding.ts).
  * Reduced motion skips the walking and jumping.
  */
-export function RoomCat({ label, bowlLabel, spot, onWake, onFeed, onEat }: RoomCatProps) {
+export function RoomCat({ label, bowlLabel, spot, onWake, onFeed, onEat, alarm }: RoomCatProps) {
   const lighting = useLighting()
   const reduce = useReducedMotion()
   const [hovered, setHovered] = useState(false)
@@ -106,13 +108,23 @@ export function RoomCat({ label, bowlLabel, spot, onWake, onFeed, onEat }: RoomC
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  const wake = useCallback(() => {
+  // A pat and the kitchen alarm both wake it; only a pat counts as one (Room's sound, toast, discovery).
+  // A cat that is off eating, or about to be, is left alone.
+  const rouse = useCallback((byAlarm: boolean) => {
     if (phase.kind !== 'sleep' && phase.kind !== 'awake') return
     setPhase({ kind: 'awake' })
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setPhase((p) => (p.kind === 'awake' ? { kind: 'sleep' } : p)), AWAKE_MS)
-    onWake()
+    if (!byAlarm) onWake()
   }, [phase.kind, onWake])
+  const wake = useCallback(() => rouse(false), [rouse])
+
+  const lastAlarm = useRef(alarm)
+  useEffect(() => {
+    if (alarm === lastAlarm.current) return
+    lastAlarm.current = alarm
+    rouse(true)
+  }, [alarm, rouse])
 
   const feed = useCallback(() => {
     if (phase.kind !== 'sleep' && phase.kind !== 'awake') return

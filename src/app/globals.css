@@ -189,3 +189,47 @@ details[open] > .recipe-drawer { animation: recipe-drop 0.2s ease-out; }
   .flip-card { transition: none; }
   details[open] > .recipe-drawer { animation: none; }
 }
+
+/* Printing: plain black on white, the ingredients beside the method, and nothing you cannot use on paper. */
+.cookbook .print-only { display: none; }
+@media print {
+  html:has(.cookbook) { color-scheme: light; }
+  html:has(.cookbook), body:has(.cookbook) { background: #fff !important; }
+  html:has(.cookbook) .no-print { display: none !important; }
+  .cookbook .print-only { display: block !important; }
+  /* A search hides the contents on screen; paper gets the list, not the results. */
+  .cookbook .contents-list[hidden] { display: block !important; }
+  .cookbook, .cookbook .book-cover, .cookbook .book-paper {
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+  .cookbook .book-cover { margin: 0 !important; }
+  .cookbook * { color: #000 !important; text-shadow: none !important; }
+  .cookbook a { text-decoration: none !important; }
+  .cookbook .timed { font-weight: inherit !important; text-decoration: none !important; padding: 0 !important; }
+  /* Two columns even on a narrow sheet; the cover page of a dish has only its title, so it is one. */
+  .cookbook .spread { display: grid !important; grid-template-columns: 1fr 1fr !important; }
+  .cookbook .spread > div { padding: 12px 8px !important; }
+  .cookbook .spread-cover { display: block !important; }
+  .cookbook .spread-cover > :first-child { display: none !important; }
+  .cookbook .spread-cover > :last-child { padding-top: 0 !important; }
+  .cookbook .shopping-grid { grid-template-columns: 1fr 1fr !important; gap: 24px !important; }
+  .cookbook .note { background: none !important; border: 1px solid #000 !important; border-left-width: 4px !important; }
+  .cookbook .step-num { background: none !important; border: 1px solid #000 !important; }
+  .cookbook li, .cookbook .note { break-inside: avoid; }
+  .cookbook h1, .cookbook h2, .cookbook h3 { break-after: avoid; }
+  .cookbook .tick-text { opacity: 1 !important; text-decoration: none !important; }
+  .cookbook .ing-text { text-decoration: none !important; }
+  /* A ticked ingredient prints as a filled box, an unticked one as an empty box. */
+  .cookbook .ing-box {
+    background: #fff !important;
+    border: 2px solid #000 !important;
+    box-shadow: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .cookbook .ing-box:checked { background: #000 !important; box-shadow: inset 0 0 0 2px #fff !important; }
+}

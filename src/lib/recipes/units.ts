@@ -55,13 +55,13 @@ const SPOON_GRAMS: [RegExp, number][] = [
   [/baking powder|bicarb/, 4.5],
 ]
 
-const NUMBER = String.raw`(?:\d+ \d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)`
+export const NUMBER = String.raw`(?:\d+ \d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)`
 const AMOUNT = new RegExp(
   `(${NUMBER})(?:( to | x )(${NUMBER}))? ?(kg|g|ml|litres?|cm|mm|°C)(?![A-Za-z])( \\([^()]*\\b(?:cups?|oz|tsp)\\b[^()]*\\))?`,
   'g',
 )
 
-function toNumber(text: string): number {
+export function toNumber(text: string): number {
   return text.split(' ').reduce((sum, part) => {
     const [top, bottom] = part.split('/')
     return sum + Number(top) / Number(bottom ?? 1)
@@ -79,7 +79,7 @@ function nearest(x: number, among: number[]): number {
 }
 
 /** 1.5 -> "1 1/2", for a value already rounded to a kitchen fraction. */
-function mixed(x: number): string {
+export function mixed(x: number): string {
   let whole = Math.floor(x + 1e-9)
   const rest = nearest(x - whole, FRACTIONS.map(([f]) => f))
   if (rest === 1) whole += 1

@@ -43,11 +43,17 @@ import { RoomCalendar } from './RoomCalendar'
 import { RoomObject } from './RoomObject'
 import { RoomIpod } from './RoomIpod'
 import { RoomWindow } from './RoomWindow'
+import { rainyPick } from '@/lib/recipes/rainy'
+import type { Weather } from '@/lib/room/weather'
 import { useSfx } from './RoomSfxProvider'
 import { addDiscovery, DISCOVERY_IDS } from '@/lib/room/discoveries'
 import { appFromSearch } from '@/lib/room/deep-link'
 import { DiscoveriesBadge } from './DiscoveriesBadge'
 import { RoomCat } from './RoomCat'
+import { RoomTimer } from './RoomTimer'
+import { useKitchenTimers } from '@/lib/room/use-kitchen-timers'
+import { dishOf } from '@/lib/room/kitchen-timer'
+import type { Timer } from '@/lib/recipes/timers'
 import { RoomGurtle } from './RoomGurtle'
 import { GURTLE_LOOK_EVENT, useGurtleLook, type GurtleLook } from '@/lib/games/gurtle-look'
 import { TourCard, TourSpotlight, type TourLabels } from './RoomTour'
@@ -117,6 +123,15 @@ interface RoomProps {
       coffeeLabel: string
       ipodLabel: string
       sideTableClockLabel: string
+      timerLabel: string
+      timerPausedLabel: string
+      timerDoneLabel: string
+      timerTip: string
+      timerPausedTip: string
+      timerDoneTip: string
+      timerRang: string
+      rainyDay: string
+      snowyDay: string
       sideTableDrawerLabel: string
       windowLabel: string
       posterClickHint: string
@@ -170,6 +185,16 @@ export function Room({ dict, readmeContent }: RoomProps) {
   const [bonsai, setBonsai] = useState<BonsaiStage | null>(null)
   // The guided tour's step, or null when it is not running.
   const [tourStep, setTourStep] = useState<number | null>(null)
+  // Counts the kitchen timer's alarms; each increase wakes the cat (RoomCat).
+  const [alarm, setAlarm] = useState(0)
+
+  // One toast timer for all of them, so an older toast's timeout never clears a newer one early.
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const showToast = useCallback((text: string, ms: number) => {
+    if (toastTimer.current) clearTimeout(toastTimer.current)
+    setToast(text)
+    toastTimer.current = setTimeout(() => setToast(null), ms)
+  }, [])
 
   const discover = useCallback((id: string, label: string) => {
     if (addDiscovery(id)) {
@@ -346,7 +371,22 @@ export function Room({ dict, readmeContent }: RoomProps) {
     setManualLight(LIGHTING_STATES[(LIGHTING_STATES.indexOf(light) + 1) % LIGHTING_STATES.length])
   }, [light])
 
-  useEffect(() => { const p = loadPrefs(); setLampOn(p.lampOn); setClock24h(p.clock24h); setSideTableOpen(p.sideTableOpen); setSfxEnabled(p.sfx); setSfxVolumeState(p.sfxVolume); setHintPulses(p.visitCount <= 1); setCatSpot(catSpotFor(p.visitCount)); setBonsai(bonsaiStage(p.visitCount, window.location.search)); savePrefs({ visitCount: p.visitCount + 1 }) }, [])
+  // Rainy-day suggestion: the first window click of this page load, once the weather is known to be wet. A
+  // click on a clear day, or before the weather loads, does not use it up. Refs, so none of this re-renders.
+  const weatherRef = useRef<Weather | null>(null)
+  const visitRef = useRef(0)
+  const suggestedRef = useRef(false)
+  const onWeather = useCallback((w: Weather) => { weatherRef.current = w }, [])
+  const clickWindow = useCallback(() => {
+    cycleLight()
+    const w = weatherRef.current
+    if (suggestedRef.current || !w || w.kind === 'clear') return
+    suggestedRef.current = true
+    const line = w.kind === 'snow' ? t.room.snowyDay : t.room.rainyDay
+    showToast(line.replace('{dish}', rainyPick(visitRef.current).title), 4000)
+  }, [cycleLight, showToast, t.room.rainyDay, t.room.snowyDay])
+
+  useEffect(() => { const p = loadPrefs(); setLampOn(p.lampOn); setClock24h(p.clock24h); setSideTableOpen(p.sideTableOpen); setSfxEnabled(p.sfx); setSfxVolumeState(p.sfxVolume); setHintPulses(p.visitCount <= 1); setCatSpot(catSpotFor(p.visitCount)); setBonsai(bonsaiStage(p.visitCount, window.location.search)); visitRef.current = p.visitCount; savePrefs({ visitCount: p.visitCount + 1 }) }, [])
 
   // Timeout refs
   const safetyRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -533,18 +573,16 @@ export function Room({ dict, readmeContent }: RoomProps) {
     sfx.tone('mew')
     setTimeout(() => sfx.tone('purr'), 450)
     const lines = t.room.catWake
-    setToast(lines[Math.floor(Math.random() * lines.length)])
-    setTimeout(() => setToast(null), 2400)
-  }, [discover, sfx, t.room.catWake, t.room.discoveryLabels])
+    showToast(lines[Math.floor(Math.random() * lines.length)], 2400)
+  }, [discover, sfx, showToast, t.room.catWake, t.room.discoveryLabels])
 
   // Gurtle on the rug, or Jurtle: the look follows a click here or in the game.
   const gurtleLook = useGurtleLook()
   const swapTurtle = useCallback((look: GurtleLook) => {
     sfx.tone('sparkle')
     const lines = look === 'jurtle' ? t.room.turtleToJurtle : t.room.turtleToGurtle
-    setToast(lines[Math.floor(Math.random() * lines.length)])
-    setTimeout(() => setToast(null), 2400)
-  }, [sfx, t.room.turtleToJurtle, t.room.turtleToGurtle])
+    showToast(lines[Math.floor(Math.random() * lines.length)], 2400)
+  }, [sfx, showToast, t.room.turtleToJurtle, t.room.turtleToGurtle])
   // Meeting Jurtle is a discovery, wherever the swap happened.
   useEffect(() => {
     const onLook = (e: Event) => {
@@ -554,14 +592,23 @@ export function Room({ dict, readmeContent }: RoomProps) {
     return () => window.removeEventListener(GURTLE_LOOK_EVENT, onLook)
   }, [discover, t.room.discoveryLabels])
 
+  // A cookbook timer ended while this tab is in front. The mew plays in either view; the toast and the cat's
+  // waking belong to the room. The mew follows the SFX settings, like every other sound here.
+  const kitchenDone = useCallback((timer: Timer) => {
+    sfx.tone('mew')
+    if (view === 'desk') return
+    setAlarm((n) => n + 1)
+    showToast(t.room.timerRang.replace('{dish}', dishOf(timer.label)), 4000)
+  }, [sfx, view, showToast, t.room.timerRang])
+  useKitchenTimers(kitchenDone)
+
   const fillBowl = useCallback(() => { sfx.tone('kibble') }, [sfx])
   const catEats = useCallback(() => {
     discover('fed', t.room.discoveryLabels.fed)
     sfx.tone('purr')
     const lines = t.room.catFed
-    setToast(lines[Math.floor(Math.random() * lines.length)])
-    setTimeout(() => setToast(null), 2400)
-  }, [discover, sfx, t.room.catFed, t.room.discoveryLabels])
+    showToast(lines[Math.floor(Math.random() * lines.length)], 2400)
+  }, [discover, sfx, showToast, t.room.catFed, t.room.discoveryLabels])
 
   const toggleLamp = useCallback(() => {
     discover('lamp', t.room.discoveryLabels.lamp)
@@ -617,9 +664,8 @@ export function Room({ dict, readmeContent }: RoomProps) {
   const readCalendar = useCallback((today: CalendarDate) => {
     sfx.play('poster')
     discover('calendar', t.room.discoveryLabels.calendar)
-    setToast(calendarNote(today, t.room.calendar))
-    setTimeout(() => setToast(null), 3000)
-  }, [sfx, discover, t.room.calendar, t.room.discoveryLabels.calendar])
+    showToast(calendarNote(today, t.room.calendar), 3000)
+  }, [sfx, discover, showToast, t.room.calendar, t.room.discoveryLabels.calendar])
   const calendarLabelFor = useCallback((today: CalendarDate) => calendarLabel(today, t.room.calendar), [t.room.calendar])
 
   // Poster swap: a click flips the kitagawa art to the alternate poster and a
@@ -927,7 +973,7 @@ export function Room({ dict, readmeContent }: RoomProps) {
 
           {/* The city through the window (pixel art per time of day and weather), cut
               to the glass and rendered behind the bonsai on the sill. */}
-          <RoomWindow light={light} prevLight={prevLight} />
+          <RoomWindow light={light} prevLight={prevLight} onWeather={onWeather} />
 
           {/* Window is clickable: cycles dawn -> day -> dusk -> night, overriding
               the visitor-local clock for the rest of the visit. */}
@@ -936,7 +982,7 @@ export function Room({ dict, readmeContent }: RoomProps) {
             showTooltip={windowHovered}
             onActivate={() => setWindowHovered(true)}
             onDeactivate={() => setWindowHovered(false)}
-            onClick={cycleLight}
+            onClick={clickWindow}
             style={{ position: 'absolute', left: WINDOW_GLASS.x, top: WINDOW_GLASS.y, width: WINDOW_GLASS.w, height: WINDOW_GLASS.h }}
           >
             <div style={{ width: WINDOW_GLASS.w, height: WINDOW_GLASS.h }} />
@@ -1027,6 +1073,19 @@ export function Room({ dict, readmeContent }: RoomProps) {
             onToggle={toggleClockFormat}
           />
 
+          {/* The kitchen timer, right of the clock, while the cookbook has a timer. */}
+          <RoomTimer
+            lampOn={lampOn}
+            labels={{
+              label: t.room.timerLabel,
+              pausedLabel: t.room.timerPausedLabel,
+              doneLabel: t.room.timerDoneLabel,
+              tip: t.room.timerTip,
+              pausedTip: t.room.timerPausedTip,
+              doneTip: t.room.timerDoneTip,
+            }}
+          />
+
           {/* The book in the side table's cubby is the guestbook. The open drawer covers it. */}
           {!sideTableOpen && (
             <AnimatedSprite
@@ -1049,6 +1108,7 @@ export function Room({ dict, readmeContent }: RoomProps) {
               label={t.room.catLabel}
               bowlLabel={t.room.catBowlLabel}
               spot={catSpot}
+              alarm={alarm}
               onWake={wakeCat}
               onFeed={fillBowl}
               onEat={catEats}
@@ -1074,8 +1134,7 @@ export function Room({ dict, readmeContent }: RoomProps) {
               setPosterAlt((v) => !v)
               sfx.play('poster')
               discover('poster', t.room.discoveryLabels.poster)
-              setToast(t.room.posterClickHint)
-              setTimeout(() => setToast(null), 2000)
+              showToast(t.room.posterClickHint, 2000)
             }}
           />
 

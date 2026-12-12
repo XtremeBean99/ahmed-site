@@ -8,6 +8,8 @@ test('slugs are unique and url-safe', () => {
   assert.equal(new Set(RECIPES.map((r) => r.slug)).size, RECIPES.length)
   for (const r of RECIPES) assert.match(r.slug, /^[a-z]+(-[a-z]+)*$/)
   assert.equal(recipeBySlug('nope'), undefined)
+  // /recipes/shopping is the shopping list page, and a static page wins over a dish of the same name.
+  assert.ok(!RECIPES.some((r) => r.slug === 'shopping'))
 })
 
 test('every photo on disk is used, and every photo used is on disk', () => {
@@ -101,4 +103,29 @@ test('links carry the chosen units and version', () => {
   assert.equal(recipeHref('pizza', { units: 'metric' }), '/recipes/pizza')
   assert.equal(recipeHref('', { units: 'us' }), '/recipes?units=us')
   assert.equal(recipeHref('chilli-con-carne', { units: 'us', version: 'chipotle' }), '/recipes/chilli-con-carne?units=us&version=chipotle')
+})
+
+test('links carry the scale, or the tin that set it', () => {
+  assert.equal(recipeHref('pizza', { scale: 2 }), '/recipes/pizza?scale=2')
+  assert.equal(recipeHref('pizza', { scale: 0.5 }), '/recipes/pizza?scale=0.5')
+  assert.equal(recipeHref('pizza', { scale: 1 }), '/recipes/pizza')
+  assert.equal(recipeHref('brownies', { units: 'us', tin: { size: '20 x 30', shape: 'round' } }), '/recipes/brownies?units=us&tin=20+x+30&shape=round')
+  assert.equal(recipeHref('brownies', { scale: 2, tin: { size: '20' } }), '/recipes/brownies?tin=20')
+})
+
+test('nine recipes name their tin, and the method says the same size', () => {
+  const tinned = RECIPES.filter((r) => r.tin)
+  assert.equal(tinned.length, 9)
+  for (const r of tinned) {
+    const t = r.tin!
+    const written = t.shape === 'round' ? `${t.across} cm` : t.width === t.length ? `${t.width} cm` : `${t.width} x ${t.length} cm`
+    assert.ok(r.sections.some((s) => s.steps.some((step) => stepText(step).includes(written))), `${r.slug}: ${written}`)
+  }
+})
+
+test('no recipe title contains a comma and a space', () => {
+  // The room's kitchen timer finds the dish in a saved timer's label ("Dish, Section, Step n") by cutting at the
+  // first ", " (dishOf in src/lib/room/kitchen-timer.ts). The room must not import this 64 KB file, so the rule
+  // is guarded here instead. Rename the title, or change the label format, if this ever fails.
+  for (const r of RECIPES) assert.ok(!r.title.includes(', '), `"${r.title}" has a comma`)
 })

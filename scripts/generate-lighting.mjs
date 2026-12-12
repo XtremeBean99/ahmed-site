@@ -46,6 +46,7 @@ const FILES = [
   'coffee-steam.png',
   ...range('side-table', 2),
   'side-table-clock.png',
+  ...range('kitchen-timer', 3),
   'ipod.png',
   ...range('cat', 3),
   ...range('cat', 3).map((f) => f.replace('.png', '-hover.png')),

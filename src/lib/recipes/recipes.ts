@@ -6,6 +6,8 @@
  * dish with no sections is a photo page ("not written down yet").
  */
 import sizes from './photo-sizes.json'
+import { scaleMarked, scaleText } from './scale'
+import type { Tin } from './tins'
 import { convertText, type UnitSystem } from './units'
 
 export type ChapterId = 'bakes' | 'mains' | 'sweets'
@@ -35,6 +37,8 @@ export interface Recipe {
   sections: Section[]
   notes?: string[]
   swap?: Swap
+  /** The tin the recipe was written for, so a visitor can scale to their own. */
+  tin?: Tin
 }
 /** A second way to make a dish: whole ingredient or step lines, replaced. */
 export interface Swap {
@@ -72,14 +76,14 @@ const ALL: Recipe[] = [
         steps: [
           'The night before, put the dough spices and the star anise in the milk. Cover and keep in the fridge overnight. Strain through a fine sieve if you do not want spice sediment in the dough.',
           'The next day, remove the star anise. Heat the milk, add the tea bags and steep for 5 minutes. Remove the tea bags and cool the milk until it is only lukewarm.',
-          'Melt the 100 g butter in a pan on low heat. Cook for a few minutes until golden brown, then cool to room temperature.',
+          'Melt the {100 g} butter in a pan on low heat. Cook for a few minutes until golden brown, then cool to room temperature.',
           'In a large bowl, mix the flour, yeast, sugar and salt.',
           'Add the infused milk, egg, egg yolk, vanilla and brown butter.',
           'Knead for about 10 minutes, until the dough is soft and elastic.',
           'Cover and leave to prove for 60 to 90 minutes, until the dough doubles in size.',
           'Roll the dough into a rectangle.',
           { text: 'Mix the filling ingredients, except the sour cream, and spread over the dough.', photo: 'cinnamon-filling' },
-          'Roll the dough up tightly and cut into 10 to 12 rolls.',
+          'Roll the dough up tightly and cut into {10 to 12 rolls}.',
           'Place the rolls in a baking tin and leave to prove for another 30 to 40 minutes.',
           'Just before baking, pour the sour cream over the rolls.',
           { text: 'Bake at 180°C for 25 minutes. Do not overbake.', photo: 'baked-no-icing' },
@@ -119,10 +123,10 @@ const ALL: Recipe[] = [
           'Rub in the butter until it looks like fine sand.',
           'Add the egg. Mix only until a dough forms.',
           'Roll to 3 mm between 2 sheets of baking paper. Chill flat for at least 1 hour; overnight is better.',
-          'Cut rounds and line 12 tart rings or a mini tart tin. Trim the edges, prick the bases and freeze for 20 minutes.',
+          'Cut rounds and line {12} tart rings or a mini tart tin. Trim the edges, prick the bases and freeze for 20 minutes.',
           'Bake at 160°C fan (175°C conventional) for 15 to 18 minutes, until evenly golden. Cool fully.',
         ],
-        notes: ['No almond meal? Use 40 g extra plain flour and 10 g cornflour.', 'Unfilled shells keep 2 days in an airtight container. Leftover dough freezes for 3 months.'],
+        notes: ['No almond meal? Use {40 g} extra plain flour and {10 g} cornflour.', 'Unfilled shells keep 2 days in an airtight container. Leftover dough freezes for 3 months.'],
       },
       {
         title: 'Mango curd',
@@ -145,8 +149,8 @@ const ALL: Recipe[] = [
           'Cut into pieces. Pulse a few times only with a stick blender, so it stays slightly broken and shiny. Put into a piping bag.',
         ],
         notes: [
-          'With gelatine: sprinkle 3 g (1 tsp) powdered gelatine over 15 g cold water and leave 5 minutes. Warm the purée and sugar until steaming, not boiling. Stir in the gelatine off the heat, chill 2 to 3 hours, and pulse very briefly.',
-          'With neither: whisk 8 g cornflour into the cold purée and sugar, boil 1 minute while stirring, then chill. It makes a glossy sauce, so skip the blending.',
+          'With gelatine: sprinkle {3 g (1 tsp)} powdered gelatine over {15 g} cold water and leave 5 minutes. Warm the purée and sugar until steaming, not boiling. Stir in the gelatine off the heat, chill 2 to 3 hours, and pulse very briefly.',
+          'With neither: whisk {8 g} cornflour into the cold purée and sugar, boil 1 minute while stirring, then chill. It makes a glossy sauce, so skip the blending.',
         ],
       },
       {
@@ -216,7 +220,7 @@ const ALL: Recipe[] = [
           { text: 'Heat the oil in a large pan over medium high. Soften the garlic and onion for a minute, then add the capsicum for 2 more.', photo: 'ingredients' },
           'Turn the heat up, add the mince and break it up until it is mostly browned.',
           'Stir in the spice mix and keep going until no pink is left.',
-          'Add everything else, with 125 ml (1/2 cup) of water for a quick cook or 375 ml (1 1/2 cups) for a slow one. Bring to a simmer.',
+          'Add everything else, with {125 ml (1/2 cup)} of water for a quick cook or {375 ml (1 1/2 cups)} for a slow one. Bring to a simmer.',
           'Quick: bubble gently with the lid off for 20 to 40 minutes. Slow: cover and cook on low for 1 1/2 to 2 hours.',
           'Taste for salt and serve.',
         ],
@@ -260,7 +264,7 @@ const ALL: Recipe[] = [
         steps: [
           'Cut the chicken into bite-sized pieces. Mix with the ginger garlic paste, ground coriander, cumin, salt, pepper and half the turmeric and chilli powder. Leave for 15 minutes.',
           'Cook the rice and keep it warm.',
-          'Fry the chicken in 2 tbsp of the ghee over medium high heat for 8 to 10 minutes, until browned and cooked through. Let it cool for 5 minutes.',
+          'Fry the chicken in {2 tbsp} of the ghee over medium high heat for 8 to 10 minutes, until browned and cooked through. Let it cool for 5 minutes.',
           'Whisk the yoghurt with a pinch of salt until completely smooth, so it does not split. Stir in the finely sliced onion and most of the coriander and chopped chillies.',
           'Heat the rest of the ghee until it shimmers. Take it off the heat, stir in the remaining turmeric and chilli powder, and pour it straight over the yoghurt.',
           'Fold in the chicken and serve over the rice with the rest of the coriander and chilli.',
@@ -341,7 +345,7 @@ const ALL: Recipe[] = [
     credit: { text: 'The ingredients are from @elchefkent on Instagram. The method is my own.' },
     photos: [],
     sections: [{ groups: [{ items: ['800 ml milk', '100 g sugar', '100 g cornflour', '200 ml coffee', 'Cocoa powder (optional)'] }], steps: [
-          'Whisk the cornflour and sugar into about 200 ml of the cold milk until there are no lumps.',
+          'Whisk the cornflour and sugar into about {200 ml} of the cold milk until there are no lumps.',
           'Pour into a saucepan with the rest of the milk and the coffee.',
           'Cook over medium heat, whisking all the time, until it thickens and bubbles. Keep going for 1 to 2 minutes to cook out the cornflour.',
           'Pour into a lined or lightly oiled dish, or into glasses. Cover the surface so it does not form a skin.',
@@ -351,6 +355,7 @@ const ALL: Recipe[] = [
   },
   {
     slug: 'protein-cheesecake',
+    tin: { shape: 'round', across: 18 },
     title: 'Protein cheesecake',
     chapter: 'sweets',
     summary: 'A lighter cheesecake with vanilla protein powder and Greek yoghurt.',
@@ -373,6 +378,7 @@ const ALL: Recipe[] = [
 
   {
     slug: 'banana-bread',
+    tin: { shape: 'rect', width: 13, length: 26 },
     title: 'Banana bread',
     chapter: 'bakes',
     summary: 'A dark, moist loaf with brown butter, brown sugar, maple syrup and cinnamon.',
@@ -401,6 +407,7 @@ const ALL: Recipe[] = [
   },
   {
     slug: 'sandwich-bread',
+    tin: { shape: 'rect', width: 23, length: 13 },
     title: 'Sandwich loaf',
     chapter: 'bakes',
     summary: 'A soft part-wholemeal loaf, shaped as two pieces so it bakes with a double dome.',
@@ -427,7 +434,7 @@ const ALL: Recipe[] = [
     ],
     notes: [
       FLOUR_NOTE,
-      'For a white loaf, use 420 g bread flour and leave out the wholemeal.',
+      'For a white loaf, use {420 g} bread flour and leave out the wholemeal.',
     ],
   },
   {
@@ -445,7 +452,7 @@ const ALL: Recipe[] = [
           { title: 'Topping', items: ['250 g cherry tomatoes, halved', '2 to 3 tbsp rosemary leaves', 'A small handful of basil', 'Flaky salt and black pepper'] },
         ],
         steps: [
-          'Mix the flour, yeast and salt. Stir in the water and 2 tbsp of oil to make a wet, sticky dough.',
+          'Mix the flour, yeast and salt. Stir in the water and {2 tbsp} of oil to make a wet, sticky dough.',
           'Cover and leave somewhere warm for about 1 hour, until puffy.',
           'Oil a deep baking tray well. Tip in the dough and stretch it to the edges with oiled fingers. If it springs back, rest it for 10 minutes and try again.',
           'Cover and rest for 20 to 30 minutes while the oven heats to 220°C.',
@@ -477,7 +484,7 @@ const ALL: Recipe[] = [
           'Mix in everything else for the buns to make a soft dough.',
           'Knead for 5 to 8 minutes, until smooth and a little tacky.',
           'Cover and leave until doubled, 1 to 2 hours.',
-          'Divide into 14 to 16 pieces, roll into balls and set them close together in a lined tin.',
+          'Divide into {14 to 16} pieces, roll into balls and set them close together in a lined tin.',
           'Cover and leave until puffy, about 1 hour. Heat the oven to 175°C.',
           'Mix the cross flour with enough water for a thick, pipeable paste. Pipe lines down the rows, then across.',
           'Bake for 20 to 25 minutes, until golden.',
@@ -547,6 +554,7 @@ const ALL: Recipe[] = [
   },
   {
     slug: 'brownies',
+    tin: { shape: 'rect', width: 23, length: 23 },
     title: 'Brownies',
     chapter: 'bakes',
     summary: 'Very fudgy, with a thin crackled top.',
@@ -571,6 +579,7 @@ const ALL: Recipe[] = [
   },
   {
     slug: 'lasagna',
+    tin: { shape: 'rect', width: 33, length: 22 },
     title: 'Lasagna',
     chapter: 'mains',
     summary: 'A slow beef ragu layered with pasta and cheese sauce. Plain or spinach sheets both work.',
@@ -650,7 +659,7 @@ const ALL: Recipe[] = [
     ],
     notes: [
       FLOUR_NOTE,
-      'Short on time? Use 500 g of shop-bought gnocchi and simmer it in the sauce for 5 minutes.',
+      'Short on time? Use {500 g} of shop-bought gnocchi and simmer it in the sauce for 5 minutes.',
     ],
   },
   {
@@ -700,7 +709,7 @@ const ALL: Recipe[] = [
           'Heat the oven to 180°C. Soften the onion and garlic in the oil in an ovenproof pan for 2 minutes.',
           'Add the capsicum for 1 minute, then the fresh tomato for 2, until it breaks down.',
           'Stir in the tinned tomato, paste, stock, spices, salt and pepper. Simmer for about 5 minutes, until thick but still saucy.',
-          { text: 'Make 4 dents in the sauce and crack in the eggs. Crumble the feta around them.', photo: 'cooking' },
+          { text: 'Make {4} dents in the sauce and crack in the eggs. Crumble the feta around them.', photo: 'cooking' },
           { text: 'Leave on the heat for 1 minute, so the whites start to set.', photo: 'with-feta' },
           'Bake for 7 to 12 minutes, until the whites are set and the yolks are how you like them.',
           'Scatter with herbs and serve with bread.',
@@ -770,6 +779,7 @@ const ALL: Recipe[] = [
   },
   {
     slug: 'tiramisu',
+    tin: { shape: 'rect', width: 23, length: 33 },
     title: 'Tiramisu',
     chapter: 'sweets',
     summary: 'Two layers of coffee-soaked biscuits and mascarpone cream, with no alcohol. Make it the day before.',
@@ -800,6 +810,7 @@ const ALL: Recipe[] = [
   },
   {
     slug: 'pecan-pie',
+    tin: { shape: 'round', across: 23 },
     title: 'Pecan pie',
     chapter: 'sweets',
     summary: 'A brown sugar and golden syrup filling under rings of whole pecans.',
@@ -833,6 +844,7 @@ const ALL: Recipe[] = [
   },
   {
     slug: 'berry-lattice-pie',
+    tin: { shape: 'round', across: 23 },
     title: 'Berry lattice pie',
     chapter: 'sweets',
     summary: 'Three kinds of berry in a butter pastry with a wide woven top.',
@@ -853,7 +865,7 @@ const ALL: Recipe[] = [
         title: 'Filling and lattice',
         groups: [{ items: ['435 g blueberries', '190 g raspberries', '240 g blackberries', '200 g caster sugar', '1/4 tsp ground cinnamon', '40 g cornflour', '1 tbsp lemon juice', '1 tsp lemon zest', '1 tsp vanilla extract', '1 egg beaten with 1 tbsp milk'] }],
         steps: [
-          'Set aside about 70 g (1/2 cup) of each berry. Cook the rest with the sugar and cinnamon over medium heat until the juices run.',
+          'Set aside about {70 g (1/2 cup)} of each berry. Cook the rest with the sugar and cinnamon over medium heat until the juices run.',
           'Mix the cornflour and lemon juice with a few spoonfuls of the warm juice until smooth. Stir it into the pan and cook until thick.',
           'Off the heat, stir in the zest, vanilla and saved berries. Leave to cool.',
           'Heat the oven to 220°C. Roll one disc of pastry to 30 cm, line a 23 cm pie dish and add the filling. Put it in the fridge.',
@@ -897,6 +909,7 @@ const ALL: Recipe[] = [
   },
   {
     slug: 'date-peanut-bars',
+    tin: { shape: 'rect', width: 20, length: 20 },
     title: 'Date and peanut bars',
     chapter: 'sweets',
     summary: 'A peanut and oat base, a dark layer of baked dates and a thick coat of chocolate.',
@@ -973,21 +986,25 @@ const ALL: Recipe[] = [
 ]
 
 
-export const stepText = (step: Step) => (typeof step === 'string' ? step : step.text)
+/** A step as plain text: the {braces} that mark its scalable amounts are dropped. */
+export const stepText = (step: Step) => (typeof step === 'string' ? step : step.text).replace(/[{}]/g, '')
 
 /** The recipe as one visitor asked to read it: their units, and the swap if they picked it. */
-export function viewRecipe(r: Recipe, { units, swapped }: { units: UnitSystem; swapped: boolean }): Recipe {
+export function viewRecipe(r: Recipe, { units, swapped, scale = 1 }: { units: UnitSystem; swapped: boolean; scale?: number }): Recipe {
   const swap = swapped ? r.swap : undefined
-  const line = (text: string) => convertText(swap?.replace[text] ?? text, units)
+  // A key for a braced line must include its braces.
+  const replaced = (text: string) => swap?.replace[text] ?? text
+  const line = (text: string) => convertText(scaleText(replaced(text), scale), units)
+  const marked = (text: string) => convertText(scaleMarked(replaced(text), scale), units)
   return {
     ...r,
     makes: r.makes && line(r.makes),
-    notes: [...(swap ? [swap.note] : []), ...(r.notes ?? [])].map(line),
+    notes: [...(swap ? [swap.note] : []), ...(r.notes ?? [])].map(marked),
     sections: r.sections.map((s) => ({
       ...s,
       groups: s.groups.map((g) => ({ ...g, items: g.items.map(line) })),
-      steps: s.steps.map((step) => (typeof step === 'string' ? line(step) : { ...step, text: line(step.text) })),
-      notes: s.notes?.map(line),
+      steps: s.steps.map((step) => (typeof step === 'string' ? marked(step) : { ...step, text: marked(step.text) })),
+      notes: s.notes?.map(marked),
     })),
   }
 }
@@ -1011,13 +1028,24 @@ export function recipeBySlug(slug: string): Recipe | undefined {
 export const isComplete = (r: Recipe) => isWritten(r) && r.sections.every((s) => s.steps.length > 0)
 
 /** The contents page with no slug, else a recipe. Metric is the default, so it stays out of the address. */
-export function recipeHref(slug = '', { units = 'metric', version }: { units?: UnitSystem; version?: string } = {}): string {
+export function recipeHref(
+  slug = '',
+  { units = 'metric', version, scale = 1, tin }: { units?: UnitSystem; version?: string; scale?: number; tin?: { size: string; shape?: string } } = {},
+): string {
   const query = new URLSearchParams()
   if (units !== 'metric') query.set('units', units)
   if (version) query.set('version', version)
+  // A tin sets the scale by itself, so only one of the two is ever written.
+  if (tin) {
+    query.set('tin', tin.size)
+    if (tin.shape) query.set('shape', tin.shape)
+  } else if (scale !== 1) query.set('scale', String(scale))
   const path = slug ? `/recipes/${slug}` : '/recipes'
   return query.size ? `${path}?${query}` : path
 }
+
+/** The shopping list page, with the visitor's units carried along like every other link. */
+export const shoppingHref = (units: UnitSystem = 'metric') => (units === 'metric' ? '/recipes/shopping' : `/recipes/shopping?units=${units}`)
 
 export function photoSrc(r: Recipe, p: Photo, thumb = false): string {
   return `/recipes/${r.slug}/${p.name}${thumb ? '-thumb' : ''}.webp`

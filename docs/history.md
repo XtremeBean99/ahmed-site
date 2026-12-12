@@ -4,11 +4,14 @@ Moved out of CLAUDE.md on 13 October 2026, verbatim. The session log, the full r
 
 ## v32 onwards
 
-- **v37** `13 December 2026`: **Cooking tools.** The cookbook can scale a dish (and fit it to your tin), time the
+- **v38** `13 December 2026`: **Cooking tools.** The cookbook can scale a dish (and fit it to your tin), time the
   steps, show one step at a time in cook mode, keep a shopping list, print, search by name or by what is in the fridge,
   and keep favourites and private notes. In the room, a kitchen timer stands on the side table while one is running, the
   cat wakes and mews when it ends, and the first window click on a wet day suggests a dish. One new storage key,
   `room-recipes-v1`; Privacy Policy updated. See `docs/recipes.md`.
+- **v37** `12 December 2026`: **Cookbook, second pass.** Five new recipes, optional extras on the pancakes
+  and cookies, two dishes listed as coming soon, 69 photos, a full size view for every photo, and comments under each recipe (a new input route, live as soon as
+  they are posted). Privacy Policy updated. See `docs/recipes.md`.
 - **v36** `12 December 2026`: **Recipes.** A cookbook at `/recipes` with a page per dish (30 recipes,
   46 photos), opened from a new desktop icon; the desk grid is now 8 wide. See `docs/recipes.md`.
 - **v35** `29 November 2026`: **Score prompt.** A first new best asks for a username; later bests post by

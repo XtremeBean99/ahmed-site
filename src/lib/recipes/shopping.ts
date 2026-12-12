@@ -199,6 +199,7 @@ export function shoppingList(entries: ShoppingEntry[], units: UnitSystem): Shopp
     const swapped = !!recipe.swap && recipe.swap.id === entry.version
     const view = viewRecipe(recipe, { units: 'metric', swapped, scale: entry.scale })
     for (const section of view.sections) {
+      if (section.optional) continue
       for (const group of section.groups) {
         for (const line of group.items) {
           for (const part of ingredientParts(line)) {

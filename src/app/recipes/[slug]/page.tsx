@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
+import { Suspense, type ComponentProps } from 'react'
 import { Book, BOOK, Choice, Heading, Ingredient, LINK, Note, Print, SideNav, Spread, Tabletop, TopLink } from '@/components/recipes/Book'
+import { Comments } from '@/components/recipes/Comments'
 import { CookMode } from '@/components/recipes/CookMode'
 import { FavouriteButton } from '@/components/recipes/FavouriteButton'
 import { PrintButton } from '@/components/recipes/PrintButton'
@@ -14,6 +16,7 @@ import { RECIPES, isComplete, isWritten, photoSrc, recipeBySlug, recipeHref, rec
 import { SCALES, asScale, usesOven } from '@/lib/recipes/scale'
 import { parseTin, tinName, tinScale } from '@/lib/recipes/tins'
 import { UNIT_SYSTEMS, asUnits } from '@/lib/recipes/units'
+import { listComments } from '@/services/recipe-comments'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -34,6 +37,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // Photo-only pages are too thin to be worth a search result.
     ...(isWritten(r) ? {} : { robots: { index: false, follow: true } }),
   }
+}
+
+/** Fails soft: with no database the recipe still shows, and the comments say they are offline. */
+async function CommentsSection({ recipe, labels }: Omit<ComponentProps<typeof Comments>, 'initial'>) {
+  const initial = await listComments(recipe).catch((e) => {
+    console.error('[recipe-comments] could not load', e)
+    return null
+  })
+  return <Comments key={recipe} recipe={recipe} initial={initial} labels={labels} />
 }
 
 export default async function RecipePage({ params, searchParams }: Props) {
@@ -60,9 +72,9 @@ export default async function RecipePage({ params, searchParams }: Props) {
   const prev = RECIPES[i - 1]
   const next = RECIPES[i + 1]
   const [cover, ...more] = r.photos
-  const inSteps = new Set(r.sections.flatMap((s) => s.steps.map((step) => (typeof step === 'string' ? '' : step.photo))))
-  const extras = more.filter((p) => !inSteps.has(p.name))
-  const labels = { flip: t.flipPhoto, open: t.openRecipe }
+  const placed = new Set(r.sections.flatMap((s) => [s.photo, ...s.steps.map((step) => (typeof step === 'string' ? '' : step.photo))]))
+  const extras = more.filter((p) => !placed.has(p.name))
+  const labels = { flip: t.flipPhoto, open: t.openRecipe, enlarge: t.enlargePhoto, close: t.close }
   const makes = tin && tinRatio !== null ? t.tinFills.replace('{tin}', tinName(tin)) : r.makes && `${t.makes}: ${r.makes}`
   const stepLabel = (section: string | undefined, k: number) => [r.title, section, `${t.step} ${k + 1}`].filter(Boolean).join(', ')
   const cookSteps = r.sections.flatMap((s) =>
@@ -177,7 +189,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
           {next && <TopLink href={recipeHref(next.slug, { units })} rel="next" label={`${t.next}: ${next.title}`}>{t.next} &rsaquo;</TopLink>}
         </span>
       </nav>
-      <SideNav label={t.allRecipes} contents={t.contents} chapters={t.chapters} units={units} current={r.slug} />
+      <SideNav label={t.allRecipes} contents={t.contents} chapters={t.chapters} comingSoon={t.comingSoon} units={units} current={r.slug} />
       <main>
         <Book>
           {cover
@@ -197,6 +209,10 @@ export default async function RecipePage({ params, searchParams }: Props) {
                         {/* Keyed by place, not text, so a tick survives a change of units. */}
                         <ul>{g.items.map((item, j) => <Ingredient key={j}>{item}</Ingredient>)}</ul>
                       </div>
+                    ))}
+                    {s.optional && <p className="no-print mt-3 text-[15px] italic" style={{ color: BOOK.soft }}>{t.optionalSection}</p>}
+                    {r.photos.filter((p) => p.name === s.photo).map((p) => (
+                      <div key={p.name} className="mt-6 max-w-[200px] -rotate-1"><Print recipe={r} photo={p} labels={labels} thumb /></div>
                     ))}
                   </>
                 }
@@ -240,6 +256,16 @@ export default async function RecipePage({ params, searchParams }: Props) {
           )}
 
           {isWritten(r) && <RecipeNote key={r.slug} slug={r.slug} />}
+
+          <section aria-label={t.comments.title} className="no-print px-5 pb-10 sm:px-9">
+            <div className="pt-8" style={{ borderTop: `4px double ${BOOK.rule}` }}>
+              <Heading>{t.comments.title}</Heading>
+              {/* Streamed in, so a slow database never holds up the recipe. */}
+              <Suspense>
+                <CommentsSection recipe={recipe.slug} labels={t.comments} />
+              </Suspense>
+            </div>
+          </section>
 
           <nav aria-label={t.pageTurn} className="no-print flex justify-between gap-4 px-5 pb-7 text-[16px] font-bold sm:px-9">
             {prev ? <a href={recipeHref(prev.slug, { units })} rel="prev" className={`flex min-h-[40px] items-center ${LINK}`}>&lsaquo; {prev.title}</a> : <span />}

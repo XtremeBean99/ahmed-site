@@ -179,6 +179,25 @@ test('line by line: what is dropped and what is split', () => {
   assert.deepEqual(one('1 kg beef chuck roast'), ['buy:beef chuck roast:1000g'])
 })
 
+test('optional extras and alternatives stay off the list', () => {
+  const keys = (slug: string) => {
+    const list = shoppingList(add(slug), 'metric')
+    return [...list.buy, ...list.check].map((r) => r.key)
+  }
+  for (const [slug, extra] of [['protein-pancakes', /banana/], ['choc-chip-cookies', /nutella|brownie|sprinkle/i], ['pizza', /tomato|garlic|oregano/]] as const) {
+    assert.ok(!keys(slug).some((k) => extra.test(k)), slug)
+  }
+  assert.ok(keys('pizza').includes('pizza sauce'))
+  // Whoever titles a section "Optional: ..." means it.
+  for (const r of RECIPES) for (const s of r.sections) if (s.title?.startsWith('Optional')) assert.ok(s.optional, r.slug)
+})
+
+test('the berry pie lists its berries as one thing to buy', () => {
+  const list = shoppingList(add('berry-lattice-pie'), 'metric')
+  assert.equal(list.buy.find((r) => /berr/.test(r.key))?.text, '800 g mixed berries')
+  assert.deepEqual(list.check, [])
+})
+
 test('the text to copy lists what to buy, then what to check', () => {
   const text = shoppingText({ buy: [{ key: 'a', text: '1 a', tick: '' }, { key: 'b', text: '2 b', tick: '' }], check: [{ key: 'c', text: 'c', tick: 'check:c:' }] }, 'Check you have')
   assert.equal(text, '1 a\n2 b\n\nCheck you have\nc')
@@ -188,7 +207,7 @@ test('the text to copy lists what to buy, then what to check', () => {
 
 test('US amounts are worked out from the name as written, plural and all', () => {
   const us = (slug: string, key: string) => shoppingList(add(slug), 'us').buy.find((r) => r.key === key)?.text
-  assert.equal(us('berry-lattice-pie', 'blueberry'), '3 cups blueberries')
+  assert.equal(us('protein-cheesecake', 'vanilla extract'), '1 1/2 tsp vanilla extract')
   const cups = (key: RegExp) => shoppingList(ALL, 'us').buy.filter((r) => key.test(r.key)).map((r) => r.text)
   for (const key of [/^blueberry$/, /^raisin$/, /date$/, /chocolate chip$/]) {
     const texts = cups(key)

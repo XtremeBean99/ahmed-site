@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import { ContentsSearch } from '@/components/recipes/ContentsSearch'
 import { FavouriteList } from '@/components/recipes/FavouriteList'
-import { Book, BOOK, Heading, LINK, Print, SideNav, Spread, Tabletop, TopLink } from '@/components/recipes/Book'
+import { Book, BOOK, Heading, LINK, Print, SideNav, Spread, Tabletop, TopLink, contentsGroups } from '@/components/recipes/Book'
 import { getDictionary } from '@/lib/i18n/server'
-import { CHAPTERS, RECIPES, isWritten, recipeBySlug, recipeHref, shoppingHref } from '@/lib/recipes/recipes'
+import { RECIPES, isWritten, recipeBySlug, recipeHref, shoppingHref } from '@/lib/recipes/recipes'
 import { searchIndex } from '@/lib/recipes/search'
 import { asUnits } from '@/lib/recipes/units'
 
@@ -27,14 +27,14 @@ export default async function RecipesPage({ searchParams }: Props) {
   const covers = [recipeBySlug('mango-lemon-tarts')!, recipeBySlug('choc-chip-cookies')!]
   const index = searchIndex(RECIPES.filter(isWritten))
   const hrefs = Object.fromEntries(index.map((e) => [e.slug, recipeHref(e.slug, { units })]))
-  const labels = { flip: t.flipPhoto, open: t.openRecipe }
+  const labels = { flip: t.flipPhoto, open: t.openRecipe, enlarge: t.enlargePhoto, close: t.close }
   return (
     <Tabletop>
       <nav className="flex flex-wrap items-center gap-3">
         <TopLink href="/">{t.backToRoom}</TopLink>
         <TopLink href={shoppingHref(units)}>{t.shopping.link}</TopLink>
       </nav>
-      <SideNav label={t.allRecipes} contents={t.contents} chapters={t.chapters} units={units} />
+      <SideNav label={t.allRecipes} contents={t.contents} chapters={t.chapters} comingSoon={t.comingSoon} units={units} />
       <main>
         <Book>
           <Spread
@@ -56,11 +56,11 @@ export default async function RecipesPage({ searchParams }: Props) {
                 <Heading className="text-[24px]">{t.contents}</Heading>
                 <ContentsSearch index={index} hrefs={hrefs}>
                 <FavouriteList recipes={RECIPES.filter(isWritten).map((r) => ({ slug: r.slug, title: r.title, href: hrefs[r.slug] }))} />
-                {CHAPTERS.map((c) => (
-                  <section key={c} className="mt-6">
-                    <Heading as="h3" className="text-[17px] text-[#a2382b]">{t.chapters[c]}</Heading>
+                {contentsGroups(t.chapters, t.comingSoon).map((g) => (
+                  <section key={g.title} className="mt-6">
+                    <Heading as="h3" className="text-[17px] text-[#a2382b]">{g.title}</Heading>
                     <ul className="mt-1">
-                      {RECIPES.filter((r) => r.chapter === c && isWritten(r)).map((r) => (
+                      {g.recipes.map((r) => (
                         <li key={r.slug}>
                           <a href={recipeHref(r.slug, { units })} className={`flex min-h-[40px] items-baseline gap-2 py-2 text-[17px] md:min-h-0 md:py-[5px] ${LINK}`}>
                             <span>{r.title}</span>

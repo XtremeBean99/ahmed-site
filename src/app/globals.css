@@ -178,6 +178,11 @@ body {
 .flip-toggle:checked + .flip-card { transform: rotateY(180deg); }
 .flip-toggle:focus-visible + .flip-card { outline: 2px solid #a2382b; outline-offset: 2px; }
 
+/* A photo opened full size. A closed popover stays hidden by the browser. */
+.recipe-zoom { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: rgba(20, 10, 4, 0.9); }
+.recipe-zoom:popover-open { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.recipe-zoom img { width: auto; height: auto; max-width: 96vw; max-height: calc(96dvh - 120px); border: 6px solid #fff; }
+
 /* The list of every dish, dropping down from the side. */
 details[open] > .recipe-drawer { animation: recipe-drop 0.2s ease-out; }
 @keyframes recipe-drop {

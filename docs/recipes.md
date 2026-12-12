@@ -1,9 +1,9 @@
 # The cookbook
 
-## What is built (v37, 13 December 2026)
+## What is built (v38, 13 December 2026)
 
 A simpler version than the draft below: real pages only, no room overlay and no MDX. v36 was all server components;
-v37 added the cooking tools as a few small client components (see "Cooking tools").
+v37 added the comments and v38 the cooking tools (see "Cooking tools"), both as small client components.
 
 | Piece | Where |
 |---|---|
@@ -14,11 +14,14 @@ v37 added the cooking tools as a few small client components (see "Cooking tools
 | US cups and imperial | `src/lib/recipes/units.ts` (tested), picked with `?units=us` or `?units=imperial` |
 | Cooking tools | `src/lib/recipes/*` and `src/components/recipes/*`, see "Cooking tools" below |
 | Shopping list | `/recipes/shopping` (`src/app/recipes/shopping/page.tsx`), no index, no sitemap entry |
+| Full size photos | the corner button on a print opens a `popover`; no JavaScript |
+| Comments | `Comments.tsx`, `src/app/api/recipe-comments/`, `src/services/recipe-comments.ts`, tested by `comments.test.ts` |
 | Chrome copy | `recipes` in `en.ts` |
 | Way in | the Recipes icon in Room's `deskShortcuts` (new tab, like Catan), and the hot pie on the room's windowsill |
 
 - **Photos.** Originals live in `recipies/<slug>/` (git-ignored: 350 MB, and they carry GPS coordinates). Saved pages
-  and screenshots are in `<slug>/source/`, the zips in `_zips/`. `npm run recipe-photos` writes stripped webp copies
+  and screenshots are in `<slug>/source/`, the zips in `_zips/`. A photo with other people in it is cropped, with
+  the untouched original kept in `source/`. `npm run recipe-photos` writes stripped webp copies
   to `public/recipes/` and their sizes to `photo-sizes.json`. A test fails if a shipped photo has EXIF or XMP, or
   if a photo is unused or missing.
 - **Adding a dish:** make `recipies/<slug>/`, add photos, run `npm run recipe-photos`, add an entry to `recipes.ts`,
@@ -30,7 +33,7 @@ v37 added the cooking tools as a few small client components (see "Cooking tools
     A `swap.replace` key for a braced line must include its braces.
   - **`tin`** (optional) is the tin the recipe was written for: `{ shape: 'round', across: 18 }` or
     `{ shape: 'rect', width: 13, length: 26 }`, in cm. It adds the "Your tin" form on that recipe, which scales by
-    the ratio of the areas (a quarter to four times, same depth). Give it to any recipe that names a tin; nine do.
+    the ratio of the areas (a quarter to four times, same depth). Give it to any recipe that names a tin; ten do.
   - **Times in the method become timer buttons by themselves** (`times.ts`: "10 minutes", "1 to 2 hours", "an hour",
     "30 to 40 minutes"). Nothing to mark. A range rings at the low end, then offers the difference as "more".
     Write times as words and digits the way the other steps do, or no button appears.
@@ -44,21 +47,36 @@ v37 added the cooking tools as a few small client components (see "Cooking tools
   - **`rainy.ts` copies five titles** (slug and title) for the room's rainy-day line, because the room must not
     load `recipes.ts`. `rainy.test.ts` checks them against `RECIPES`; rename or remove one of those dishes and
     the test tells you to update the copy.
-- A dish without `sections` is a photo page (noindex, not in the sitemap). An ingredients-only section has
+  - **`optional: true`** on a section keeps its ingredients off the shopping list, and the page says so. Use it for
+    extras and for alternatives (the two pizza sauces), or the list adds up things nobody makes together.
+- A dish without `sections` is a photo page, listed under Coming soon (noindex, not in the sitemap). An ingredients-only section has
   `steps: []` and the page says the method is to come; only complete recipes get JSON-LD.
-- Other people's recipes: credit them, write the method in our own words, never ship their photos. Most of the 30
-  were written up in December 2026 from a published source and adjusted to match the owner's photo, so they are not
-  a record of exactly what was cooked.
+- Other people's recipes: credit them, write the method in our own words, never ship their photos. Most of the first
+  30 were written up in December 2026 from a published source and adjusted to match the owner's photo, so they are not
+  a record of exactly what was cooked. The same goes for the v37 additions: kabuli palao, profiteroles, apple pie,
+  kung pao chicken, naan, and the optional banana and brownie pizza extras.
 - **Amounts** are written metric. A cup or ounce figure in brackets after a metric one, `220 g (1 cup, packed)`, is what the
   US view shows (metric hides it); everything else is calculated from the densities in `units.ts`. Write any cup measure
   as `grams (cups)` so the metric view has something to show.
-- **Photos in steps:** a step can be `{ text, photo }`. `about` is the text on the back of a print; `alt` describes the picture.
+- **Photos in steps:** a step can be `{ text, photo }`, and a section's `photo` sits under its ingredients. `about` is the text on the back of a print; `alt` describes the picture.
+- **Optional extras** (banana on the pancakes, a brownie pizza from the cookie dough) are sections titled
+  `Optional: ...` inside the dish, not dishes of their own.
 - **Versions:** a recipe's `swap` replaces whole ingredient or step lines (chilli's chipotle), picked with `?version=`.
 - Ingredient ticks and turned prints are plain checkboxes, and units, version, scale and tin live in the address, so
   reading a dish stores nothing. What the cooking tools keep is in "Saved data" below, and the Privacy Policy lists it.
+- **Comments** show as soon as they are posted, and nobody is notified. A name (32) and a message (500), newest 200
+  kept per recipe. To remove one, list them for the ids, then delete with the guestbook admin key (PowerShell):
+
+  ```powershell
+  Invoke-RestMethod "https://ahmedyhussain.com/api/recipe-comments?recipe=pizza" | Select-Object -ExpandProperty comments
+  ```
+
+  ```powershell
+  Invoke-RestMethod -Method Delete -Headers @{ 'X-Admin-Key' = $env:GUESTBOOK_ADMIN_KEY } "https://ahmedyhussain.com/api/recipe-comments?recipe=pizza&id=PASTE-ID"
+  ```
 - The cookbook is set in Georgia, not the room's pixel font, which was hard to read at these sizes.
 
-## Cooking tools (v37)
+## Cooking tools (v38)
 
 Design: `docs/superpowers/specs/2026-12-12-cookbook-tools-design.md`. Everything is browser-side; no server state, API
 routes or dependencies were added. Units, version, scale and the tin form work without JavaScript (they are links and
@@ -99,7 +117,7 @@ list and lives on a page of its own. The room goes further: `src/components/room
 
 ## The original design (draft, 26 November 2026)
 
-Mostly built since v37 (scaling, timers, cook mode, shopping list, search, favourites, notes, the side-table timer, the
+Mostly built since v38 (scaling, timers, cook mode, shopping list, search, favourites, notes, the side-table timer, the
 window tie-in); the "ready by" planner and the bake log were left out. Still not built: the shelf object, the room overlay, the
 terminal shopping file, the calendar and tour tie-ins, discoveries, filters by diet or tag and ratings. The plan below
 is the draft as written, so where it disagrees with the section above, the section above is right. This replaces roadmap item 21 in `docs/history.md` ("Blog in the room:

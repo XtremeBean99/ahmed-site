@@ -102,7 +102,7 @@ test('every braced amount in the recipe data scales, and none is lost', () => {
       for (const n of s.notes ?? []) check(n, r.slug)
     }
   }
-  assert.equal(braced, 18)
+  assert.equal(braced, 21)
 })
 
 test('braced amounts reach the page at 2x', () => {

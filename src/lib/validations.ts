@@ -10,6 +10,13 @@ export const guestbookSchema = z.object({
 
 export type GuestbookInput = z.infer<typeof guestbookSchema>
 
+export const recipeCommentSchema = z.object({
+  recipe: z.string().max(60), // the route checks it is a real recipe
+  name: z.string().trim().min(1).max(32),
+  message: z.string().trim().min(1).max(500),
+  website: z.string().max(0).optional(), // honeypot: must be empty
+})
+
 export const highscoreSchema = z.object({
   game: z.enum(HISCORE_GAME_IDS),
   name: z.string().trim().min(1).max(16),

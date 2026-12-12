@@ -23,7 +23,7 @@ export default async function ShoppingPage({ searchParams }: Props) {
         <TopLink href={recipeHref('', { units })}>{t.backToContents}</TopLink>
         <TopLink href="/">{t.backToRoom}</TopLink>
       </nav>
-      <SideNav label={t.allRecipes} contents={t.contents} chapters={t.chapters} units={units} />
+      <SideNav label={t.allRecipes} contents={t.contents} chapters={t.chapters} comingSoon={t.comingSoon} units={units} />
       <main>
         <Book>
           <div className="px-5 pb-10 pt-9 sm:px-9">

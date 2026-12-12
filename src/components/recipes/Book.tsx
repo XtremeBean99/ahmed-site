@@ -1,18 +1,18 @@
 /**
  * The cookbook: an open book on a wooden tabletop. Server components only. The
  * ticks beside ingredients and the turning photo prints are plain checkboxes
- * styled in CSS, so none of it needs JavaScript and nothing is stored.
+ * styled in CSS, so none of it needs JavaScript and nothing is stored. The
+ * comments and the cooking tools are client components in files of their own.
  *
  * Set in a serif throughout: the room's pixel font was hard to read this large.
  */
 import Link from 'next/link'
-import type { ReactNode } from 'react'
-import { CHAPTERS, RECIPES, photoSize, photoSrc, recipeHref, type ChapterId, type Photo, type Recipe } from '@/lib/recipes/recipes'
+import { useId, type ReactNode } from 'react'
+import { CHAPTERS, RECIPES, isWritten, photoSize, photoSrc, recipeHref, type ChapterId, type Photo, type Recipe } from '@/lib/recipes/recipes'
 import type { UnitSystem } from '@/lib/recipes/units'
-import { BOOK, DARK, LINK } from './theme'
+import { BOOK, DARK, FOCUS, LINK } from './theme'
 
 const SERIF = { fontFamily: 'Georgia, "Times New Roman", serif' } as const
-const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
 export { BOOK, LINK }
 
 const WOOD = {
@@ -47,8 +47,16 @@ export function TopLink({ href, rel, label, children }: { href: string; rel?: 'p
   )
 }
 
+/** The contents, in order: the chapters of written recipes, then what is coming soon. */
+export function contentsGroups(chapters: Record<ChapterId, string>, comingSoon: string) {
+  return [
+    ...CHAPTERS.map((c) => ({ title: chapters[c], recipes: RECIPES.filter((r) => r.chapter === c && isWritten(r)) })),
+    { title: comingSoon, recipes: RECIPES.filter((r) => !isWritten(r)) },
+  ].filter((g) => g.recipes.length > 0)
+}
+
 /** Every dish, tucked behind a tab on the right edge. */
-export function SideNav({ label, contents, chapters, units, current }: { label: string; contents: string; chapters: Record<ChapterId, string>; units: UnitSystem; current?: string }) {
+export function SideNav({ label, contents, chapters, comingSoon, units, current }: { label: string; contents: string; chapters: Record<ChapterId, string>; comingSoon: string; units: UnitSystem; current?: string }) {
   return (
     <details className="no-print group">
       <summary
@@ -59,11 +67,11 @@ export function SideNav({ label, contents, chapters, units, current }: { label: 
       </summary>
       <nav aria-label={label} className="recipe-drawer fixed inset-y-0 right-0 z-30 w-[min(300px,85vw)] overflow-y-auto overscroll-contain border-l-4 px-5 py-5" style={{ ...DARK, boxShadow: '-8px 0 0 rgba(20,10,4,0.3)' }}>
         <a href={recipeHref('', { units })} className={`flex min-h-[40px] items-center text-[18px] font-bold underline ${FOCUS} focus-visible:outline-[#e8d5b0]`}>{contents}</a>
-        {CHAPTERS.map((c) => (
-          <section key={c} className="mt-4">
-            <p className="text-[14px] font-bold uppercase tracking-wide" style={{ color: '#f6da9c' }}>{chapters[c]}</p>
+        {contentsGroups(chapters, comingSoon).map((g) => (
+          <section key={g.title} className="mt-4">
+            <p className="text-[14px] font-bold uppercase tracking-wide" style={{ color: '#f6da9c' }}>{g.title}</p>
             <ul className="mt-1">
-              {RECIPES.filter((r) => r.chapter === c).map((r) => (
+              {g.recipes.map((r) => (
                 <li key={r.slug}>
                   <a
                     href={recipeHref(r.slug, { units })}
@@ -119,12 +127,17 @@ export function Heading({ as: Tag = 'h2', children, className = 'text-[20px]', i
 
 const FRAME = { backgroundColor: '#fff', border: '2px solid #cdbb9b', boxShadow: '4px 4px 0 rgba(70,45,20,0.22)' } as const
 
+export interface PrintLabels { flip: string; open: string; enlarge: string; close: string }
+
 /**
  * A photo print, held down with a strip of tape. Clicking it turns it over to
- * read what it shows; with an `href`, the back also leads to that recipe.
+ * read what it shows; with an `href`, the back also leads to that recipe. The
+ * corner button opens the whole photo full size, using the browser's own
+ * popover, so Escape and a click outside close it without any JavaScript.
  */
-export function Print({ recipe, photo, labels, thumb, eager, href }: { recipe: Recipe; photo: Photo; labels: { flip: string; open: string }; thumb?: boolean; eager?: boolean; href?: string }) {
+export function Print({ recipe, photo, labels, thumb, eager, href }: { recipe: Recipe; photo: Photo; labels: PrintLabels; thumb?: boolean; eager?: boolean; href?: string }) {
   const size = thumb ? { width: 480, height: 480 } : photoSize(recipe, photo)
+  const zoom = useId()
   return (
     <span className="no-print flip group relative block">
       <label className="block cursor-pointer">
@@ -152,6 +165,31 @@ export function Print({ recipe, photo, labels, thumb, eager, href }: { recipe: R
           {labels.open}
         </a>
       )}
+      <button
+        type="button"
+        popoverTarget={zoom}
+        aria-label={`${labels.enlarge}: ${photo.alt}`}
+        title={labels.enlarge}
+        // Top left: the bookmark ribbon hangs over the top right of the page on a phone.
+        className={`absolute left-1 top-1 flex h-[38px] w-[38px] cursor-pointer items-center justify-center border-2 hover:brightness-125 ${FOCUS} focus-visible:outline-[#a2382b]`}
+        style={DARK}
+      >
+        <svg aria-hidden viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+          <circle cx="6.5" cy="6.5" r="4.5" />
+          <path d="M10 10l4.5 4.5M4.5 6.5h4M6.5 4.5v4" />
+        </svg>
+      </button>
+      {/* It fills the screen, so a tap meant to close it never lands on a link behind. */}
+      <span id={zoom} popover="auto" className="recipe-zoom">
+        {/* Tap anywhere to close. The labelled button below is the one keyboards and screen readers get. */}
+        <button type="button" popoverTarget={zoom} popoverTargetAction="hide" tabIndex={-1} aria-hidden className="absolute inset-0 cursor-zoom-out" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- as above. Lazy, so it is only fetched when opened. */}
+        <img src={photoSrc(recipe, photo)} alt={photo.alt} {...photoSize(recipe, photo)} loading="lazy" decoding="async" className="pointer-events-none relative" />
+        <span className="pointer-events-none relative block max-w-[min(520px,92vw)] text-center text-[16px] italic leading-snug" style={{ color: '#e8d5b0' }}>{photo.about}</span>
+        <button type="button" popoverTarget={zoom} popoverTargetAction="hide" className={`relative min-h-[40px] cursor-pointer border-2 px-4 text-[15px] font-bold hover:brightness-125 ${FOCUS} focus-visible:outline-[#e8d5b0]`} style={DARK}>
+          {labels.close}
+        </button>
+      </span>
     </span>
   )
 }

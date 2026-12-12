@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import sizes from './photo-sizes.json'
-import { RECIPES, isComplete, photoSrc, recipeBySlug, recipeHref, recipeJsonLd, stepText, viewRecipe } from './recipes'
+import { RECIPES, isComplete, isWritten, photoSrc, recipeBySlug, recipeHref, recipeJsonLd, stepText, viewRecipe } from './recipes'
 
 test('slugs are unique and url-safe', () => {
   assert.equal(new Set(RECIPES.map((r) => r.slug)).size, RECIPES.length)
@@ -62,9 +62,10 @@ test('every photo has a description short enough for the back of its print', () 
   }
 })
 
-test('a step only points at a photo of its own dish', () => {
-  for (const r of RECIPES) for (const s of r.sections) for (const step of s.steps) {
-    if (typeof step !== 'string') assert.ok(r.photos.some((p) => p.name === step.photo), `${r.slug}: ${step.photo}`)
+test('a step or ingredients list only points at a photo of its own dish', () => {
+  for (const r of RECIPES) for (const s of r.sections) {
+    const used = [s.photo, ...s.steps.map((step) => (typeof step === 'string' ? undefined : step.photo))]
+    for (const name of used) if (name) assert.ok(r.photos.some((p) => p.name === name), `${r.slug}: ${name}`)
   }
 })
 
@@ -98,6 +99,59 @@ test('the owner\'s corrections', () => {
   for (const r of RECIPES) assert.ok(!r.credit?.text.includes('in my words'), r.slug)
 })
 
+const written = (slug: string) => JSON.stringify(recipeBySlug(slug))
+
+test('the changes of December 2026', () => {
+  assert.ok(items('french-onion-chuck-roast').some((i) => i.includes('tomato paste')))
+  assert.ok(items('french-onion-chuck-roast').some((i) => i.includes('Dijon')))
+  assert.ok(recipeBySlug('choc-chip-cookies')!.notes?.some((n) => n.includes('cocoa solids')))
+
+  assert.ok(items('protein-cheesecake').some((i) => i.includes('Biscoff')))
+  assert.ok(!items('protein-cheesecake').some((i) => /egg/.test(i)))
+  assert.ok(!steps('protein-cheesecake').some((s) => /bake at|heat the oven/i.test(s)))
+
+  const pizza = recipeBySlug('pizza')!
+  assert.deepEqual(pizza.sections.map((s) => s.title), ['Dough', 'Easy tomato sauce', 'Slow-cooked tomato sauce', 'Topping and baking'])
+  assert.ok(pizza.notes?.some((n) => /topping/i.test(n)))
+
+  assert.ok(written('kung-pao-chicken').includes('Sichuan peppercorns'))
+  assert.ok(written('kung-pao-chicken').includes('peanut butter'))
+  assert.equal(items('naan').length, 3)
+  assert.ok(items('apple-pie').some((i) => i.includes('Granny Smith')))
+  assert.ok(steps('apple-pie').some((s) => /simmer/i.test(s) && s.includes('cinnamon stick') && s.includes('lemon juice')))
+  assert.ok(items('berry-lattice-pie').some((i) => i.includes('mulberries')))
+
+  for (const slug of ['kabuli-palao', 'profiteroles', 'apple-pie', 'naan', 'kung-pao-chicken']) {
+    assert.ok(isComplete(recipeBySlug(slug)!), slug)
+  }
+})
+
+test('banana pancakes and the cookie pizza are optional extras, not dishes of their own', () => {
+  assert.equal(recipeBySlug('banana-pancakes'), undefined)
+  assert.equal(recipeBySlug('cookie-dough-brownie-pizza'), undefined)
+  for (const [slug, ingredient] of [['protein-pancakes', 'banana'], ['choc-chip-cookies', 'Nutella']]) {
+    const extra = recipeBySlug(slug)!.sections[1]
+    assert.match(extra.title!, /^Optional: /)
+    assert.ok(extra.groups.some((g) => g.items.some((i) => i.includes(ingredient))), slug)
+  }
+})
+
+test('the cheesecake base is just Biscoff', () => {
+  assert.deepEqual(recipeBySlug('protein-cheesecake')!.sections[0].groups[0].items, ['200 g Biscoff biscuits'])
+  assert.ok(!steps('protein-cheesecake').some((s) => /butter/i.test(s)))
+})
+
+test('the tiramisu ingredients photo sits under the ingredients, not on a step', () => {
+  const [section] = recipeBySlug('tiramisu')!.sections
+  assert.equal(section.photo, 'ingredients')
+  assert.ok(!section.steps.some((s) => typeof s !== 'string' && s.photo === 'ingredients'))
+})
+
+test('dishes not written down yet come last, after every recipe', () => {
+  assert.deepEqual(RECIPES.filter((r) => !isWritten(r)).map((r) => r.slug), ['vegetable-pasta', 'fried-chicken'])
+  assert.deepEqual(RECIPES.slice(-2).map((r) => r.slug), ['vegetable-pasta', 'fried-chicken'])
+})
+
 test('links carry the chosen units and version', () => {
   assert.equal(recipeHref(), '/recipes')
   assert.equal(recipeHref('pizza', { units: 'metric' }), '/recipes/pizza')
@@ -113,9 +167,9 @@ test('links carry the scale, or the tin that set it', () => {
   assert.equal(recipeHref('brownies', { scale: 2, tin: { size: '20' } }), '/recipes/brownies?tin=20')
 })
 
-test('nine recipes name their tin, and the method says the same size', () => {
+test('ten recipes name their tin, and the method says the same size', () => {
   const tinned = RECIPES.filter((r) => r.tin)
-  assert.equal(tinned.length, 9)
+  assert.equal(tinned.length, 10)
   for (const r of tinned) {
     const t = r.tin!
     const written = t.shape === 'round' ? `${t.across} cm` : t.width === t.length ? `${t.width} cm` : `${t.width} x ${t.length} cm`

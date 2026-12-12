@@ -53,6 +53,7 @@ const SPOON_GRAMS: [RegExp, number][] = [
   [/agar/, 2.5],
   [/gelatine/, 3],
   [/baking powder|bicarb/, 4.5],
+  [/vanilla extract/, 4.7],
 ]
 
 export const NUMBER = String.raw`(?:\d+ \d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)`

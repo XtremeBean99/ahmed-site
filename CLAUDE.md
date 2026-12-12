@@ -8,11 +8,11 @@ Read this before touching code. It holds the rules and the map; the detail lives
 | `docs/catan.md` | Pixel Catan (`/catan`): engine, bots, UI, saves, tests |
 | `docs/gurtle.md` | Gurtle, the daily word ladder: engine, saves, streak board, mascot |
 | `docs/recipes.md` | The cookbook (`/recipes`): what is built, adding a dish, the cooking tools, the photo pipeline, and the original design |
-| `docs/history.md` | Session log v1-v38, the old roadmap, notes on the retired conventional site |
+| `docs/history.md` | Session log v1-v39, the old roadmap, notes on the retired conventional site |
 | `docs/archive/todo-2026.md` | Design logs and build plans (Catan CAT*, mobile MOB*, terminal TRM, snake SNK) |
 | `SECURITY-REVIEW.md` | Security status: what is open, fixed and accepted |
 
-Last consolidated: 13 December 2026 (the cooking tools; see v38 in `docs/history.md`).
+Last consolidated: 13 December 2026 (the turtle's flight; see v39 in `docs/history.md`).
 
 ## What this project is
 
@@ -26,7 +26,7 @@ and the Inter/Playfair fonts were deleted in `4a6f3cb` (recover from `4a6f3cb^`)
 
 ## Current state
 
-v38 (13 December 2026). What each version added: `docs/history.md`.
+v39 (13 December 2026). What each version added: `docs/history.md`.
 
 ## Critical constraints
 

@@ -46,6 +46,8 @@ interface RoomCatProps {
   onEat: () => void
   /** Rises by one each time the kitchen timer rings: the cat wakes, with no sound, toast or discovery. */
   alarm: number
+  /** True from the bowl being filled until the cat is back in bed. */
+  onOutChange: (out: boolean) => void
 }
 
 /**
@@ -59,7 +61,7 @@ interface RoomCatProps {
  * as it goes), then jumps back up and curls up where it was (lib/room/cat-feeding.ts).
  * Reduced motion skips the walking and jumping.
  */
-export function RoomCat({ label, bowlLabel, spot, onWake, onFeed, onEat, alarm }: RoomCatProps) {
+export function RoomCat({ label, bowlLabel, spot, onWake, onFeed, onEat, alarm, onOutChange }: RoomCatProps) {
   const lighting = useLighting()
   const reduce = useReducedMotion()
   const [hovered, setHovered] = useState(false)
@@ -71,6 +73,8 @@ export function RoomCat({ label, bowlLabel, spot, onWake, onFeed, onEat, alarm }
 
   const asleep = phase.kind === 'sleep'
   const away = phase.kind === 'out'
+  const out = away || phase.kind === 'noticed'
+  useEffect(() => { onOutChange(out) }, [out, onOutChange])
   const timeline = useMemo(() => feedingTimeline(spot, !!reduce), [spot, reduce])
 
   useEffect(() => {

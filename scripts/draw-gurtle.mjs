@@ -13,6 +13,15 @@
 // hover frame with the #f6da9c highlight grown 2 px (public/room/turtle-<look>-*,
 // then `npm run lighting`), like the cat.
 //
+// The room also gets his flight to the pie (src/lib/room/turtle-flight.ts), never hovered:
+//
+//   alert    eyes wide                     sniff    eyes shut, smelling pie
+//   strain   pushing the wings out         fly-1..3 wings up, level, down
+//   panic-1/2 flapping for his life        chomp    mouth open for a bite
+//   yelp     too hot                       shock    wings gone, about to drop
+//
+// plus the beckoning hand of pie scent (scent-hand-1/2.png) and a feather (feather.png).
+//
 //   node scripts/draw-gurtle.mjs && npm run lighting
 //   node scripts/draw-gurtle.mjs --preview  -> also an 8x contact sheet in the OS temp folder
 //
@@ -64,6 +73,9 @@ const BASE = {
   bow: [232, 62, 112],
   bowLight: [255, 136, 172],
   bowKnot: [176, 34, 80],
+  wing: [250, 246, 234],
+  wingShade: [206, 200, 196],
+  wingFar: [184, 178, 180],
 }
 
 // Jurtle: the shell, rim and belly go pink, the cheeks rosier; the skin stays green.
@@ -87,11 +99,20 @@ const LOOKS = {
 }
 
 // Paint order: later regions sit in front. Seams are inked on the region behind.
-const R = { farLeg: 1, tail: 2, belly: 3, shell: 4, rim: 5, neck: 6, head: 7, leg: 8, drop: 9, bow: 10 }
-const GROUP = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 4, 6: 6, 7: 6, 8: 8, 9: 9, 10: 10 }
-const ORDER = { 1: 1, 2: 2, 3: 3, 4: 4, 6: 5, 8: 6, 9: 7, 10: 8 }
+const R = { farLeg: 1, tail: 2, belly: 3, shell: 4, rim: 5, neck: 6, head: 7, leg: 8, drop: 9, bow: 10, wing: 11, farWing: 12 }
+const GROUP = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 4, 6: 6, 7: 6, 8: 8, 9: 9, 10: 10, 11: 11, 12: 12 }
+const ORDER = { 1: 1, 2: 2, 3: 3, 4: 4, 6: 5, 8: 6, 9: 7, 10: 8, 11: 9, 12: 0 }
 
-function frame({ eye = 'open', legs = 'stand', hidden = false, drop = false }, look = 'gurtle', inkColour = APP_INK) {
+// The wings, absurdly small for the job: W lit, S shade, rooted on the shell at the
+// bottom right (up, level) or top right (down). The far wing is the same one behind.
+const WINGS = {
+  up: { x: 11, y: 5, rows: ['WW.......', 'WWWW.....', '.SWWWW...', 'WWWWWWW..', '.SSWWWWW.', '..WWWWWWW', '...SSWWWW', '.....SSWW'] },
+  level: { x: 8, y: 10, rows: ['......WWWWW.', '..WWWWWWWWWW', 'WWWWWWWWWWWW', '.SSWSSWSWWW.'] },
+  down: { x: 10, y: 12, rows: ['......WWWW', '...WWWWWWW', '..WWWWWWWW', '.WWWWWWSW.', 'WWWWSWWS..', '.SWWSSS...', '..SS......'] },
+}
+const FAR_WING = { dx: 8, dy: -2 }
+
+function frame({ eye = 'open', legs = 'stand', hidden = false, drop = false, wings = null }, look = 'gurtle', inkColour = APP_INK) {
   const { palette, girl } = LOOKS[look]
   const C = { ...BASE, ...palette, ink: inkColour }
   const region = new Uint8Array(AW * AH)
@@ -146,6 +167,18 @@ function frame({ eye = 'open', legs = 'stand', hidden = false, drop = false }, l
   }
   if (drop) {
     for (const [x, y] of [[41, 6], [40, 7], [41, 7], [40, 8], [41, 8]]) set(x, y + OY, R.drop)
+  }
+  const wingColour = new Map()
+  if (wings) {
+    const { x: wx, y: wy, rows } = WINGS[wings]
+    for (const [far, dx, dy] of [[true, FAR_WING.dx, FAR_WING.dy], [false, 0, 0]]) {
+      rows.forEach((row, j) => [...row].forEach((ch, i) => {
+        const x = wx + i + dx, y = wy + j + dy
+        if (ch === '.' || (far && at(x, y))) return
+        set(x, y, far ? R.farWing : R.wing)
+        wingColour.set(y * AW + x, far ? C.wingFar : ch === 'S' ? C.wingShade : C.wing)
+      }))
+    }
   }
   // Jurtle's bow: two loops either side of a knot, on top of the head, or on
   // the shell when she hides. Each loop is lit on its top-left pixel.
@@ -209,6 +242,8 @@ function frame({ eye = 'open', legs = 'stand', hidden = false, drop = false }, l
       c = C.sweat
     } else if (r === R.bow) {
       c = bowColour.get(y * AW + x) ?? C.bow
+    } else if (r === R.wing || r === R.farWing) {
+      c = wingColour.get(y * AW + x) ?? C.wing
     }
     colour[y * AW + x] = c
   }
@@ -236,6 +271,22 @@ function frame({ eye = 'open', legs = 'stand', hidden = false, drop = false }, l
       for (const [x, y] of [[hx, hy - 1], [hx + 1, hy - 2], [hx + 2, hy - 2], [hx + 3, hy - 1]]) put(x, y, C.eye)
       for (const x of [hx + 1, hx + 2, hx + 3, hx + 4]) put(x, hy + 1, C.mouth)
       put(hx + 1, hy + 2, C.mouth); put(hx + 2, hy + 2, C.tongue); put(hx + 3, hy + 2, C.tongue); put(hx + 4, hy, C.mouth)
+    } else if (eye === 'wide' || eye === 'yelp') {
+      // All white with a small pupil; a little "o", or a howl with the tongue out.
+      for (let y = hy - 4; y < hy; y++) for (let x = hx; x < hx + 4; x++) put(x, y, C.white)
+      for (const [x, y] of [[hx + 2, hy - 3], [hx + 2, hy - 2]]) put(x, y, C.eye)
+      for (let y = hy - 4; y < hy; y++) put(hx - 1, y, C.eye)
+      for (let x = hx; x < hx + 4; x++) put(x, hy, C.eye)
+      if (eye === 'wide') { put(hx + 3, hy + 2, C.mouth); put(hx + 2, hy + 2, C.mouth); put(hx + 2, hy + 3, C.mouth); put(hx + 3, hy + 3, C.mouth) }
+      else {
+        for (let y = hy + 1; y <= hy + 4; y++) for (let x = hx + 1; x <= hx + 4; x++) put(x, y, y > hy + 2 && x > hx + 1 ? C.tongue : C.mouth)
+      }
+    } else if (eye === 'bliss') {
+      for (const [x, y] of [[hx, hy - 2], [hx + 1, hy - 1], [hx + 2, hy - 1], [hx + 3, hy - 2]]) put(x, y, C.eye)
+      mouth(); put(hx, hy + 1, C.mouth)
+    } else if (eye === 'squint') {
+      for (const [x, y] of [[hx, hy - 4], [hx + 1, hy - 3], [hx + 2, hy - 2], [hx + 1, hy - 1], [hx, hy]]) put(x, y, C.eye)
+      for (const x of [hx + 1, hx + 2, hx + 3]) { put(x, hy + 2, x === hx + 2 ? C.mouth : C.white); put(x, hy + 1, C.mouth) }
     }
     put(hx - 1, hy + 1, C.cheek); put(hx, hy + 1, C.cheek)
     put(hx + 5, hy - 1, C.skinShade) // nostril
@@ -244,6 +295,7 @@ function frame({ eye = 'open', legs = 'stand', hidden = false, drop = false }, l
       if (eye === 'open' || eye === 'worried') { put(hx, hy - 3, C.eye); put(hx - 1, hy - 4, C.eye) }
       else if (eye === 'blink') { put(hx, hy, C.eye); put(hx + 2, hy, C.eye) }
       else if (eye === 'happy') { put(hx - 1, hy - 2, C.eye) }
+      else if (eye === 'bliss') { put(hx - 1, hy - 3, C.eye); put(hx + 4, hy - 3, C.eye) }
     }
   } else {
     // Peeking out of the shell: a dark opening at the front with two glints.
@@ -282,6 +334,53 @@ const FRAMES = {
   'walk-2': { eye: 'open', legs: 'walk2' },
 }
 const ROOM_FRAMES = ['idle', 'blink', 'happy', 'hide']
+const FLIGHT_FRAMES = {
+  alert: { eye: 'wide' },
+  sniff: { eye: 'bliss' },
+  strain: { eye: 'squint', drop: true },
+  'fly-1': { eye: 'bliss', legs: 'walk1', wings: 'up' },
+  'fly-2': { eye: 'bliss', legs: 'stand', wings: 'level' },
+  'fly-3': { eye: 'bliss', legs: 'walk2', wings: 'down' },
+  'panic-1': { eye: 'wide', legs: 'jump', wings: 'up', drop: true },
+  'panic-2': { eye: 'wide', legs: 'walk1', wings: 'down', drop: true },
+  chomp: { eye: 'happy', legs: 'walk2', wings: 'level' },
+  yelp: { eye: 'yelp', legs: 'jump', wings: 'up', drop: true },
+  shock: { eye: 'wide', legs: 'jump' },
+}
+
+// The smell of pie: a hand on a curl of steam, finger out then crooked ("come here").
+// It points left, at him. X is bright, o is soft.
+const HANDS = [
+  [
+    '.................oooo.........',
+    '...............ooXXXXoo.......',
+    '..............oXXXXXXXXo......',
+    'oooooooooooooooXXXXXXXXXo.....',
+    'oXXXXXXXXXXXXXXXXXXXXXXXXoo...',
+    'ooooooooooooXXXXXXXXXXXXXXXooo',
+    '...........oXXXXoXXXXXXXXXXXXo',
+    '............oooXXXXXXXXXXXXXo.',
+    '............oXXXXoXXXXXXXooo..',
+    '.............oooXXXXXXXoo.....',
+    '..............oXXXXXXoo.......',
+    '...............oooooo.........',
+  ],
+  [
+    '......ooo........oooo.........',
+    '.....oXXXo.....ooXXXXoo.......',
+    '.....oXXXXo...oXXXXXXXXo......',
+    '......oXXXXoooXXXXXXXXXXo.....',
+    '.......oXXXXXXXXXXXXXXXXXoo...',
+    '........oooXXXXXXXXXXXXXXXXooo',
+    '...........oXXXXoXXXXXXXXXXXXo',
+    '............oooXXXXXXXXXXXXXo.',
+    '............oXXXXoXXXXXXXooo..',
+    '.............oooXXXXXXXoo.....',
+    '..............oXXXXXXoo.......',
+    '...............oooooo.........',
+  ],
+]
+const FEATHER = ['....KKK', '..KKWWK', '.KWWWSK', 'KWWSSK.', 'KSSKK..', 'K.K....']
 
 /** Art px to the room's grid: each pixel becomes PX x PX, with PAD of clear border. */
 function toRoom(data) {
@@ -323,6 +422,22 @@ const png = (W, H, data, file) => sharp(data, { raw: { width: W, height: H, chan
 
 mkdirSync(outDir, { recursive: true })
 const rendered = []
+const flight = []
+
+/** Rows of characters to a PNG on the room's 2 px grid. */
+async function saveRows(rows, colours, file) {
+  const W = rows[0].length * PX, H = rows.length * PX
+  const data = Buffer.alloc(W * H * 4)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const c = colours[rows[Math.floor(y / PX)][Math.floor(x / PX)]]
+    if (c) data.set(c, (y * W + x) * 4)
+  }
+  await png(W, H, data, join(roomDir, file))
+}
+const SCENT = { X: [255, 246, 222, 220], o: [244, 214, 168, 130] }
+for (const [i, rows] of HANDS.entries()) await saveRows(rows, SCENT, `scent-hand-${i + 1}.png`)
+await saveRows(FEATHER, { K: [0, 0, 0, 255], W: [...BASE.wing, 255], S: [...BASE.wingShade, 255] }, 'feather.png')
+
 for (const look of Object.keys(LOOKS)) {
   for (const [name, opts] of Object.entries(FRAMES)) {
     const data = frame(opts, look)
@@ -334,6 +449,11 @@ for (const look of Object.keys(LOOKS)) {
     await png(room.W, room.H, room.data, join(roomDir, `turtle-${look}-${name}.png`))
     const hover = highlight(room, 2)
     await png(hover.W, hover.H, hover.data, join(roomDir, `turtle-${look}-${name}-hover.png`))
+  }
+  for (const [name, opts] of Object.entries(FLIGHT_FRAMES)) {
+    const room = toRoom(frame(opts, look, ROOM_INK))
+    flight.push(room)
+    await png(room.W, room.H, room.data, join(roomDir, `turtle-${look}-${name}.png`))
   }
   console.log(`${look}: public/gurtle/${look}-*.png ${AW}x${AH}, public/room/turtle-${look}-{${ROOM_FRAMES}}{,-hover}.png ${AW * PX + PAD * 2}x${AH * PX + PAD * 2}`)
 }
@@ -359,4 +479,14 @@ if (process.argv.includes('--preview')) {
   const file = join(tmpdir(), 'gurtle-preview.png')
   await sharp(sheet, { raw: { width: W, height: H, channels: 4 } }).png().toFile(file)
   console.log(`preview: ${file}`)
+
+  // The flight, 3x, one row per look.
+  const { W: fw, H: fh } = flight[0]
+  const n = Object.keys(FLIGHT_FRAMES).length
+  const flightFile = join(tmpdir(), 'gurtle-flight-preview.png')
+  await sharp({ create: { width: fw * n, height: fh * 2, channels: 4, background: '#b09a96' } })
+    .composite(flight.map((f, i) => ({ input: f.data, raw: { width: fw, height: fh, channels: 4 }, left: (i % n) * fw, top: Math.floor(i / n) * fh })))
+    .png().toBuffer()
+    .then((b) => sharp(b).resize({ width: fw * n * 2, kernel: 'nearest' }).toFile(flightFile))
+  console.log(`flight preview: ${flightFile}`)
 }

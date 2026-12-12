@@ -58,6 +58,10 @@ const FILES = [
   // Gurtle on the rug, and Jurtle (scripts/draw-gurtle.mjs)
   ...['gurtle', 'jurtle'].flatMap((look) => ['idle', 'blink', 'happy', 'hide']
     .flatMap((f) => [`turtle-${look}-${f}.png`, `turtle-${look}-${f}-hover.png`])),
+  // His flight to the pie
+  ...['gurtle', 'jurtle'].flatMap((look) => ['alert', 'sniff', 'strain', 'fly-1', 'fly-2', 'fly-3', 'panic-1', 'panic-2', 'chomp', 'yelp', 'shock']
+    .map((f) => `turtle-${look}-${f}.png`)),
+  'feather.png',
 ]
 
 function gradePixel(data, i, { tint, bright, sat }) {

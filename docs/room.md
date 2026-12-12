@@ -261,6 +261,16 @@ frames that `AnimatedSprite` loops (`loopFrom`). Rendered only after prefs load,
 the cookbook (`/recipes`) in a new tab like Catan. Its wisps reuse the coffee's `steam-rise` animation; reduced
 motion keeps two still ones, so it still looks hot.
 
+**The turtle's flight** (`TurtleFlight.tsx`, scheduled by `RoomGurtle`; `src/lib/room/turtle-flight.ts`, tested; art from
+`scripts/draw-gurtle.mjs`): 20 s after the room opens, then every 3 to 5 minutes, the smell of the pie beckons Gurtle
+(or Jurtle), who pops out tiny wings, flies up, burns his mouth, loses the wings, bounces off the bed and lands on his
+shell (11.9 s). `flightPose(ms)`, `scentAt`, `trailAt`, `feathersAt` and `cuesBetween` are functions of the elapsed time;
+the beats are in `FLIGHT`. In the air he is scenery (no button, no pointer events), so the pie stays clickable. He waits
+while he is hovered or swapping, the cat is being fed, the tour runs, the room is zooming or the tab is hidden, and
+retries every 2 s. Sounds are the `flap`, `pop` and `bonk` tones (plus `blip`); cues over 250 ms late are dropped. The
+scent hand and ribbon are never graded. Reduced motion gets a still 2.4 s sniff towards the window instead. `?fly`
+starts the first flight after 2 s. If the pie, the bed or `CAT_SPOTS` move, check the points at the top of the module.
+
 **The kitchen timer** (`RoomTimer.tsx`, `TIMER_RECT` in `objects.ts`; art from `scripts/draw-timer.mjs`: rest, then the
 highlight grown 1 and 2 px; graded like any sprite, through `npm run lighting`): stands right of the side-table clock
 only while the cookbook has a timer, and shows the minutes left in the clock's green (`TIMER_FACE`; "0" when done,

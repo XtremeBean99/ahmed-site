@@ -90,6 +90,16 @@ const TONES = {
     { wave: 'triangle', f: 1568, at: 0.12, dur: 0.06, gain: 0.14 },
     { wave: 'sine', f: 2349, at: 0.18, dur: 0.16, gain: 0.08 },
   ],
+  // Gurtle's flight to the pie: a small wing beat, wings popping out (or off), a shell on the floor.
+  flap: [{ wave: 'noise', f: 700, dur: 0.06, gain: 0.3 }],
+  pop: [
+    { wave: 'sine', f: 320, f2: 980, dur: 0.07, gain: 0.3 },
+    { wave: 'noise', f: 1800, dur: 0.03, gain: 0.3 },
+  ],
+  bonk: [
+    { wave: 'triangle', f: 420, f2: 170, dur: 0.14, gain: 0.32 },
+    { wave: 'noise', f: 500, dur: 0.05, gain: 0.6 },
+  ],
   // Kibble poured into the cat's bowl: a quick patter of bright ticks.
   kibble: Array.from({ length: 10 }, (_, i) => ({ wave: 'noise' as const, f: 2400 + (i % 3) * 500, at: i * 0.038 + (i % 2) * 0.012, dur: 0.022, gain: 0.45 })),
 } satisfies Record<string, Voice[]>

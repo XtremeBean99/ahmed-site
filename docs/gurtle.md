@@ -100,6 +100,7 @@ Gurtle; the room turtle renders only after mount, so it never shows the wrong lo
   facing right and flipped in CSS to face into the room. A click tucks him into the shell (280 ms), swaps the
   look, then a happy hop with three hearts (green or pink, emissive, never graded), the `sparkle` tone and a
   toast. The tooltip says him or her.
+- **Flight:** every few minutes he flies to the pie on the windowsill ("The turtle's flight" in `docs/room.md`).
 - **Game:** the stage mascot is a button ("Tap Gurtle to swap looks"); the same tuck, swap and a line in the
   bubble. Copy that names the mascot uses `{name}` (`gurtleApp.mascot`); the game itself stays Gurtle.
 - **Desk icon:** `ICON_JURTLE` while Jurtle is out.

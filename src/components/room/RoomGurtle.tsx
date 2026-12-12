@@ -7,6 +7,8 @@ import { RoomObject } from './RoomObject'
 import { useLighting, lightingSrc } from '@/lib/room/lighting'
 import { loadSprites, spriteSrc } from '@/lib/room/sprites'
 import { TURTLE_RECT } from '@/lib/room/objects'
+import type { FlightCue } from '@/lib/room/turtle-flight'
+import { TurtleFlight, useFlightSprites } from './TurtleFlight'
 import { GURTLE_LOOKS, toggleLook, useGurtleLook, type GurtleLook } from '@/lib/games/gurtle-look'
 
 type Frame = 'idle' | 'blink' | 'happy' | 'hide'
@@ -16,6 +18,17 @@ const art = (look: GurtleLook, frame: Frame, hover: boolean) => `/room/turtle-${
 /** Into the shell, then out as the other turtle. */
 const TUCK_MS = 280
 const HAPPY_MS = 1000
+
+/** His trips to the pie: the first soon after the room opens, then now and again. */
+const FIRST_FLIGHT_MS = 20_000
+const NEXT_FLIGHT_MS = 180_000
+const FLIGHT_SPREAD_MS = 120_000
+/** `?fly` is for watching it without the wait. */
+const FORCED_FLIGHT_MS = 2000
+/** He was busy, or nobody was looking: try again. */
+const RETRY_MS = 2000
+/** Reduced motion gets a still sniff towards the window instead. */
+const SNIFF_MS = 2400
 
 /** A 7x6 pixel heart, drawn at 2 stage px a pixel like the room art. */
 const HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...']
@@ -34,6 +47,10 @@ interface RoomGurtleProps {
   labels: Record<GurtleLook, string>
   /** After a swap: Room plays the twinkle and shows a line. */
   onSwap: (look: GurtleLook) => void
+  /** Something else has the floor (the cat eating, the tour, the zoom to the desk): no take-off. */
+  paused: boolean
+  /** A sound in his flight is due. */
+  onCue: (cue: FlightCue) => void
 }
 
 /**
@@ -41,10 +58,11 @@ interface RoomGurtleProps {
  * He blinks now and then; a click tucks him into his shell and he comes out as
  * Jurtle (pink shell, bow), or back again. The look is shared with the desk
  * icon and the game (lib/games/gurtle-look). Reduced motion keeps the swap and
- * drops the hop and the hearts. Renders after mount, so the stored look shows
+ * drops the hop and the hearts. Every few minutes the smell of the pie gets to
+ * him and he flies to it (TurtleFlight). Renders after mount, so the stored look shows
  * from the first frame.
  */
-export function RoomGurtle({ labels, onSwap }: RoomGurtleProps) {
+export function RoomGurtle({ labels, onSwap, paused, onCue }: RoomGurtleProps) {
   const look = useGurtleLook()
   const lighting = useLighting()
   const reduce = useReducedMotion()
@@ -53,6 +71,9 @@ export function RoomGurtle({ labels, onSwap }: RoomGurtleProps) {
   const [pose, setPose] = useState<Exclude<Frame, 'blink'>>('idle')
   const [blink, setBlink] = useState(false)
   const [swaps, setSwaps] = useState(0)
+  const [flying, setFlying] = useState(false)
+  const [sniffing, setSniffing] = useState(false)
+  const trips = useRef(0)
   const busy = useRef(false)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
@@ -80,6 +101,31 @@ export function RoomGurtle({ labels, onSwap }: RoomGurtleProps) {
     return () => { clearTimeout(t); setBlink(false) }
   }, [pose, reduce])
 
+  useFlightSprites(mounted && !reduce)
+  const grounded = useRef(false)
+  useEffect(() => { grounded.current = paused || hovered }, [paused, hovered])
+  useEffect(() => {
+    if (flying) return
+    let t: ReturnType<typeof setTimeout>
+    const go = () => {
+      if (grounded.current || busy.current || document.hidden) { t = setTimeout(go, RETRY_MS); return }
+      trips.current += 1
+      if (!reduce) { setFlying(true); return }
+      setSniffing(true)
+      t = setTimeout(() => { setSniffing(false); wait() }, SNIFF_MS)
+    }
+    const wait = () => {
+      const forced = new URLSearchParams(window.location.search).has('fly')
+      const first = forced ? FORCED_FLIGHT_MS : FIRST_FLIGHT_MS
+      t = setTimeout(go, trips.current === 0 ? first : NEXT_FLIGHT_MS + Math.random() * FLIGHT_SPREAD_MS)
+    }
+    wait()
+    return () => { clearTimeout(t); setSniffing(false) }
+  }, [flying, reduce])
+  const land = useCallback(() => setFlying(false), [])
+  // Reduced motion switched on in mid-air: straight back to the rug.
+  useEffect(() => { if (reduce) setFlying(false) }, [reduce])
+
   const swap = useCallback(() => {
     if (busy.current) return
     busy.current = true
@@ -94,6 +140,8 @@ export function RoomGurtle({ labels, onSwap }: RoomGurtleProps) {
   }, [onSwap, reduce])
 
   if (!mounted) return null
+  if (flying) return <TurtleFlight look={look} onCue={onCue} onDone={land} />
+  const smelling = sniffing && pose === 'idle'
   const frame: Frame = pose === 'idle' && blink ? 'blink' : pose
 
   return (
@@ -118,13 +166,13 @@ export function RoomGurtle({ labels, onSwap }: RoomGurtleProps) {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={spriteSrc(lightingSrc(art(look, frame, hovered), lighting))}
+            src={spriteSrc(lightingSrc(smelling ? `/room/turtle-${look}-sniff.png` : art(look, frame, hovered), lighting))}
             alt=""
             draggable={false}
             width={TURTLE_RECT.w}
             height={TURTLE_RECT.h}
-            // Drawn facing right; on the rug he faces into the room.
-            style={{ display: 'block', imageRendering: 'pixelated', transform: 'scaleX(-1)' }}
+            // Drawn facing right; on the rug he faces into the room, unless he smells the pie.
+            style={{ display: 'block', imageRendering: 'pixelated', transform: smelling ? undefined : 'scaleX(-1)' }}
           />
         </motion.div>
       </RoomObject>

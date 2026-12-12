@@ -4,6 +4,9 @@ Moved out of CLAUDE.md on 13 October 2026, verbatim. The session log, the full r
 
 ## v32 onwards
 
+- **v39** `13 December 2026`: **The turtle's flight.** Every few minutes Gurtle smells the pie on the windowsill, grows
+  tiny wings, flies to it, burns his mouth and bounces off the bed back to the rug. See "The turtle's flight" in
+  `docs/room.md`.
 - **v38** `13 December 2026`: **Cooking tools.** The cookbook can scale a dish (and fit it to your tin), time the
   steps, show one step at a time in cook mode, keep a shopping list, print, search by name or by what is in the fridge,
   and keep favourites and private notes. In the room, a kitchen timer stands on the side table while one is running, the

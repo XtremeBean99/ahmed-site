@@ -55,6 +55,7 @@ import { useKitchenTimers } from '@/lib/room/use-kitchen-timers'
 import { dishOf } from '@/lib/room/kitchen-timer'
 import type { Timer } from '@/lib/recipes/timers'
 import { RoomGurtle } from './RoomGurtle'
+import type { FlightCue } from '@/lib/room/turtle-flight'
 import { GURTLE_LOOK_EVENT, useGurtleLook, type GurtleLook } from '@/lib/games/gurtle-look'
 import { TourCard, TourSpotlight, type TourLabels } from './RoomTour'
 import {
@@ -602,6 +603,8 @@ export function Room({ dict, readmeContent }: RoomProps) {
   }, [sfx, view, showToast, t.room.timerRang])
   useKitchenTimers(kitchenDone)
 
+  const [catOut, setCatOut] = useState(false)
+  const flightCue = useCallback((cue: FlightCue) => { sfx.tone(cue.tone, cue.pitch) }, [sfx])
   const fillBowl = useCallback(() => { sfx.tone('kibble') }, [sfx])
   const catEats = useCallback(() => {
     discover('fed', t.room.discoveryLabels.fed)
@@ -1112,11 +1115,17 @@ export function Room({ dict, readmeContent }: RoomProps) {
               onWake={wakeCat}
               onFeed={fillBowl}
               onEat={catEats}
+              onOutChange={setCatOut}
             />
           )}
 
-          {/* Gurtle on the rug: a click turns him into Jurtle, and back */}
-          <RoomGurtle labels={t.room.turtleLabel} onSwap={swapTurtle} />
+          {/* Gurtle on the rug: a click turns him into Jurtle, and back. Now and then he flies to the pie. */}
+          <RoomGurtle
+            labels={t.room.turtleLabel}
+            onSwap={swapTurtle}
+            paused={view !== 'room' || tourStep !== null || catOut}
+            onCue={flightCue}
+          />
 
           <AnimatedSprite
             label={t.room.posterLabel}

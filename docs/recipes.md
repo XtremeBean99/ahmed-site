@@ -11,7 +11,7 @@ A simpler version than the draft below: real pages only, no room overlay, no MDX
 | The book (tabletop, spread, taped prints, tickable ingredients) | `src/components/recipes/Book.tsx`, server components |
 | Recipes and JSON-LD | `src/lib/recipes/recipes.ts`, tested by `npm run test:recipes` |
 | Chrome copy | `recipes` in `en.ts` |
-| Way in | the Recipes icon in Room's `deskShortcuts` (new tab, like Catan) |
+| Way in | the Recipes icon in Room's `deskShortcuts` (new tab, like Catan), and the hot pie on the room's windowsill |
 
 - **Photos.** Originals live in `recipies/<slug>/` (git-ignored: 350 MB, and they carry GPS coordinates). Saved pages
   and screenshots are in `<slug>/source/`, the zips in `_zips/`. `npm run recipe-photos` writes stripped webp copies

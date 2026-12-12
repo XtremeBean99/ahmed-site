@@ -144,7 +144,8 @@ with an 18-frame Win98 boot-screen overlay on the glass (270,282 214×171) that 
 simultaneously and also holds its last frame → zoom to desk; zoom origin stays at
 stage (360,331) = rect + (125,74)) · poster (997,78 134×247, 14 frames from `draw-poster.mjs`, loop from frame 3,
 click toast) · bonsai (1241,291 99×131, 5 growth stages × 6 frames, loop from frame 3, `tooltipAlign="right"` because the
-centred bubble overflowed the right edge) · lamp (60,300 110×220, hover tooltip, toggles lamp-off art
+centred bubble overflowed the right edge) · pie (1187,360 64×42, 3 frames, play-once-hold → `/recipes` in a new tab,
+steam as for the coffee) · lamp (60,300 110×220, hover tooltip, toggles lamp-off art
 crossfade + flicker, persisted) · coffee (160,475 83×83, 6 frames: rest + 5-frame hover
 highlight, play-once-hold) with three staggered CSS steam wisps (`steam-rise` keyframes,
 per-wisp `--sway`/`--dur`, negative delays, rendered behind the mug) ·
@@ -221,7 +222,7 @@ Extracted sprite ledger: poster-1..14 (997,78 134×247) · saitama-1..26 (745,76
 monitor-1..4 (235,257 402×350, rest + hover highlight) ·
 monitor-loading-1..18 (270,282 214×171, boot screen on the glass) ·
 room-speakers / room-speakers-lamp-off (146,292 435×218) ·
-bonsai-<stage 1..5>-<frame 1..6> (1241,291 99×131) · desk-closeup (full canvas) ·
+bonsai-<stage 1..5>-<frame 1..6> (1241,291 99×131) · pie-1..3 (1187,360 64×42) · pie-steam (16×34) · desk-closeup (full canvas) ·
 desk-closeup-lamp-off (full canvas) · background / background-lamp-off
 (full canvas) · mouse (1007,608 110×80) · speaker-left/right (speaker rects) · note-1..3
 (~16–21×22) · coffee-1..6 (160,475 83×83) · coffee-steam (187,460 25×45) ·
@@ -255,6 +256,10 @@ or press skips it; reduced motion skips it entirely.
 2 from visit 2, 3 from visit 4, 4 the hand-drawn tree from visit 7, 5 in bloom from visit 12), `?bonsai=1..5`
 forces one. Six frames per stage (`bonsai-<stage>-<frame>.png`): rest, 1 px highlight, then four 2 px swaying
 frames that `AnimatedSprite` loops (`loopFrom`). Rendered only after prefs load, like the cat.
+
+**The pie** (art from `scripts/draw-pie.mjs`): a hot lattice pie on the windowsill, left of the bonsai, that opens
+the cookbook (`/recipes`) in a new tab like Catan. Its wisps reuse the coffee's `steam-rise` animation; reduced
+motion keeps two still ones, so it still looks hot.
 
 **The cat** (`RoomCat.tsx`, art from `scripts/draw-cat.mjs`, drawn in code on a 2 px grid): sleeps at one of
 `CAT_SPOTS` chosen by `visitCount`, breathes on a 1.3 s two-frame loop with drifting Zs, wakes for 3.5 s on a

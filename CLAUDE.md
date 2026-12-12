@@ -12,7 +12,7 @@ Read this before touching code. It holds the rules and the map; the detail lives
 | `docs/archive/todo-2026.md` | Design logs and build plans (Catan CAT*, mobile MOB*, terminal TRM, snake SNK) |
 | `SECURITY-REVIEW.md` | Security status: what is open, fixed and accepted |
 
-Last consolidated: 12 December 2026 (the cookbook; see v36 in `docs/history.md`).
+Last consolidated: 12 December 2026 (recipe comments; see v37 in `docs/history.md`).
 
 ## What this project is
 
@@ -26,11 +26,11 @@ and the Inter/Playfair fonts were deleted in `4a6f3cb` (recover from `4a6f3cb^`)
 
 ## Current state
 
-v36 (12 December 2026). What each version added: `docs/history.md`.
+v37 (12 December 2026). What each version added: `docs/history.md`.
 
 ## Critical constraints
 
-1. **All user input is hostile.** Input routes: `guestbook`, `highscores`, `highscores/daily`, `feature-request`.
+1. **All user input is hostile.** Input routes: `guestbook`, `highscores`, `highscores/daily`, `feature-request`, `recipe-comments`.
    Each POST runs, in order: CSRF (Origin/Referer must match the host, `src/lib/csrf.ts`), IP rate limit
    (`src/lib/ratelimit.ts`, Upstash with in-memory fallback), honeypot (`website` must be empty), Zod
    (`src/lib/validations.ts`), then stripping and profanity checks (`src/lib/input.ts`). Admin DELETE/GET take
@@ -39,8 +39,9 @@ v36 (12 December 2026). What each version added: `docs/history.md`.
    input route copies this pattern.
 2. **Persistence is localStorage-first.** Server state is only Upstash Redis behind `src/services/`: the
    guestbook (`guestbook:entries`, newest 500), highscores (`hiscores:<game>`, 100 kept per game, Gurtle streaks
-   included), daily boards (`hiscores:daily:<game>:<YYYY-MM-DD>`, expire after 8 days) and feature requests
-   (`feature-requests`, newest 500, with the optional contact). Names, scores, messages, contacts and times only:
+   included), daily boards (`hiscores:daily:<game>:<YYYY-MM-DD>`, expire after 8 days), feature requests
+   (`feature-requests`, newest 500, with the optional contact) and recipe comments (`recipes:comments:<slug>`,
+   newest 200 per recipe). Names, scores, messages, contacts and times only:
    no IPs (rate-limit keys hold them for one hour, then expire). Everything else is `localStorage`: `room-save-v1`
    prefs (`audio, lampOn, visitCount, volume, clock24h, sideTableOpen, sfx, sfxVolume, splashAt`),
    `room-discoveries-v1`, `room-paint-v1`, `room-reader-v1`, `room-terminal-fs-v1`, `room-terminal-history-v1`,
@@ -71,7 +72,7 @@ src/
     page.tsx             the room: <XtremeSplash><RoomSfxProvider><Room/>
     catan/page.tsx       Pixel Catan
     recipes/             the cookbook: contents page and [slug] pages
-    api/                 guestbook, highscores (+ daily), feature-request, weather (Open-Meteo, cached 1 h)
+    api/                 guestbook, highscores (+ daily), feature-request, recipe-comments, weather (Open-Meteo, cached 1 h)
   components/
     room/                Room.tsx (room view, state machine), DeskView.tsx (desk + screen modes), Desk*.tsx apps,
                          RoomObject/AnimatedSprite (hotspots), RoomCat, RoomTour, audio + SFX providers, ...
@@ -82,7 +83,7 @@ src/
                          daily.ts, storage.ts; catan/ engine
     terminal/            the desk terminal's bash, commands and editors
     i18n/ redis.ts ratelimit.ts input.ts csrf.ts validations.ts motion.ts use-reduced-motion.ts
-  services/              guestbook.ts, highscores.ts, feature-requests.ts (all Redis access)
+  services/              guestbook.ts, highscores.ts, feature-requests.ts, recipe-comments.ts (all Redis access)
 scripts/                 sprite drawing/extraction, lighting grades, icons, covers
 ```
 
@@ -191,7 +192,7 @@ Gurtle (daily word ladder, public streak board, turtle mascot): `docs/gurtle.md`
 
 | Variable | Needed for | Notes |
 |---|---|---|
-| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | guestbook, scores, daily, requests, rate limits | absent: fail soft; `KV_REST_API_URL` / `_TOKEN` (Vercel's names) work too |
+| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | guestbook, scores, daily, requests, recipe comments, rate limits | absent: fail soft; `KV_REST_API_URL` / `_TOKEN` (Vercel's names) work too |
 | `GUESTBOOK_ADMIN_KEY` | admin deletes and listing | header only, never a query param |
 | `RESEND_API_KEY`, `FEATURE_REQUEST_TO_EMAIL` | emailing feature requests | otherwise only stored |
 | `FEATURE_REQUEST_FROM_EMAIL` | optional sender | defaults to Resend's onboarding sender |

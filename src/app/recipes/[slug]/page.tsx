@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
+import { Suspense, type ComponentProps } from 'react'
 import { Book, BOOK, Choice, Heading, Ingredient, LINK, Note, Print, SideNav, Spread, Tabletop, TopLink } from '@/components/recipes/Book'
+import { Comments } from '@/components/recipes/Comments'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { getDictionary } from '@/lib/i18n/server'
 import { RECIPES, isComplete, isWritten, photoSrc, recipeBySlug, recipeHref, recipeJsonLd, stepText, viewRecipe } from '@/lib/recipes/recipes'
 import { UNIT_SYSTEMS, asUnits } from '@/lib/recipes/units'
+import { listComments } from '@/services/recipe-comments'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -27,6 +30,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+/** Fails soft: with no database the recipe still shows, and the comments say they are offline. */
+async function CommentsSection({ recipe, labels }: Omit<ComponentProps<typeof Comments>, 'initial'>) {
+  const initial = await listComments(recipe).catch((e) => {
+    console.error('[recipe-comments] could not load', e)
+    return null
+  })
+  return <Comments key={recipe} recipe={recipe} initial={initial} labels={labels} />
+}
+
 export default async function RecipePage({ params, searchParams }: Props) {
   const recipe = recipeBySlug((await params).slug)
   if (!recipe) notFound()
@@ -40,9 +52,9 @@ export default async function RecipePage({ params, searchParams }: Props) {
   const prev = RECIPES[i - 1]
   const next = RECIPES[i + 1]
   const [cover, ...more] = r.photos
-  const inSteps = new Set(r.sections.flatMap((s) => s.steps.map((step) => (typeof step === 'string' ? '' : step.photo))))
-  const extras = more.filter((p) => !inSteps.has(p.name))
-  const labels = { flip: t.flipPhoto, open: t.openRecipe }
+  const placed = new Set(r.sections.flatMap((s) => [s.photo, ...s.steps.map((step) => (typeof step === 'string' ? '' : step.photo))]))
+  const extras = more.filter((p) => !placed.has(p.name))
+  const labels = { flip: t.flipPhoto, open: t.openRecipe, enlarge: t.enlargePhoto, close: t.close }
   const facts = [r.makes && `${t.makes}: ${r.makes}`, r.minutes && `${t.time}: ${r.minutes} ${t.minutes}`].filter(Boolean)
 
   const title = (
@@ -92,7 +104,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
           {next && <TopLink href={recipeHref(next.slug, { units })} rel="next" label={`${t.next}: ${next.title}`}>{t.next} &rsaquo;</TopLink>}
         </span>
       </nav>
-      <SideNav label={t.allRecipes} contents={t.contents} chapters={t.chapters} units={units} current={r.slug} />
+      <SideNav label={t.allRecipes} contents={t.contents} chapters={t.chapters} comingSoon={t.comingSoon} units={units} current={r.slug} />
       <main>
         <Book>
           {cover
@@ -112,6 +124,9 @@ export default async function RecipePage({ params, searchParams }: Props) {
                         {/* Keyed by place, not text, so a tick survives a change of units. */}
                         <ul>{g.items.map((item, j) => <Ingredient key={j}>{item}</Ingredient>)}</ul>
                       </div>
+                    ))}
+                    {r.photos.filter((p) => p.name === s.photo).map((p) => (
+                      <div key={p.name} className="mt-6 max-w-[200px] -rotate-1"><Print recipe={r} photo={p} labels={labels} thumb /></div>
                     ))}
                   </>
                 }
@@ -154,7 +169,17 @@ export default async function RecipePage({ params, searchParams }: Props) {
             </section>
           )}
 
-          <nav aria-label={t.pageTurn} className="flex justify-between gap-4 px-5 pb-7 text-[16px] font-bold sm:px-9">
+          <section aria-label={t.comments.title} className="px-5 pb-10 sm:px-9">
+            <div className="pt-8" style={{ borderTop: `4px double ${BOOK.rule}` }}>
+              <Heading>{t.comments.title}</Heading>
+              {/* Streamed in, so a slow database never holds up the recipe. */}
+              <Suspense>
+                <CommentsSection recipe={recipe.slug} labels={t.comments} />
+              </Suspense>
+            </div>
+          </section>
+
+          <nav aria-label={t.pageTurn}className="flex justify-between gap-4 px-5 pb-7 text-[16px] font-bold sm:px-9">
             {prev ? <a href={recipeHref(prev.slug, { units })} rel="prev" className={`flex min-h-[40px] items-center ${LINK}`}>&lsaquo; {prev.title}</a> : <span />}
             {next ? <a href={recipeHref(next.slug, { units })} rel="next" className={`flex min-h-[40px] items-center text-right ${LINK}`}>{next.title} &rsaquo;</a> : <span />}
           </nav>

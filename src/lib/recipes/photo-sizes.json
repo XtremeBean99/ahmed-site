@@ -3,6 +3,10 @@
     900,
     1200
   ],
+  "apple-pie/finished": [
+    900,
+    1200
+  ],
   "banana-bread/ingredients": [
     900,
     1200
@@ -15,15 +19,31 @@
     900,
     1200
   ],
+  "berry-lattice-pie/mulberries": [
+    900,
+    1200
+  ],
   "berry-muffins/batter": [
     675,
+    1200
+  ],
+  "berry-muffins/cooked": [
+    900,
     1200
   ],
   "berry-muffins/in-the-oven": [
     900,
     1200
   ],
+  "brownies/in-the-tin": [
+    900,
+    1200
+  ],
   "brownies/sliced": [
+    900,
+    1200
+  ],
+  "brownies/with-ice-cream": [
     900,
     1200
   ],
@@ -51,7 +71,19 @@
     1200,
     900
   ],
+  "chilli-con-carne/with-mash": [
+    900,
+    1200
+  ],
   "choc-chip-cookies/broken-open": [
+    900,
+    1200
+  ],
+  "choc-chip-cookies/brownie-pizza": [
+    900,
+    1200
+  ],
+  "choc-chip-cookies/on-the-tray": [
     900,
     1200
   ],
@@ -83,9 +115,21 @@
     900,
     1200
   ],
+  "fried-chicken/frying": [
+    900,
+    1200
+  ],
   "hot-cross-buns/finished": [
     1200,
     900
+  ],
+  "kabuli-palao/finished": [
+    900,
+    1200
+  ],
+  "kung-pao-chicken/finished": [
+    900,
+    1200
   ],
   "lasagna/baked": [
     900,
@@ -96,6 +140,10 @@
     1200
   ],
   "lasagna/served": [
+    900,
+    1200
+  ],
+  "lasagna/sheets": [
     900,
     1200
   ],
@@ -131,11 +179,19 @@
     900,
     1200
   ],
+  "naan/on-the-tawa": [
+    900,
+    1200
+  ],
   "pecan-pie/finished": [
     900,
     1200
   ],
   "pizza/finished": [
+    900,
+    1200
+  ],
+  "pizza/mozzarella": [
     900,
     1200
   ],
@@ -145,6 +201,22 @@
   ],
   "pizza/tray-pizza": [
     900,
+    1200
+  ],
+  "profiteroles/finished": [
+    1200,
+    830
+  ],
+  "protein-pancakes/carefully-opened-banana": [
+    901,
+    1200
+  ],
+  "protein-pancakes/in-the-pan": [
+    900,
+    1200
+  ],
+  "protein-pancakes/serving-suggestion": [
+    1143,
     1200
   ],
   "protein-pancakes/with-peach-slices": [
@@ -159,7 +231,23 @@
     900,
     1200
   ],
+  "shakshuka/after": [
+    900,
+    1200
+  ],
+  "shakshuka/before": [
+    900,
+    1200
+  ],
   "shakshuka/cooking": [
+    900,
+    1200
+  ],
+  "shakshuka/from-a-restaurant": [
+    1200,
+    861
+  ],
+  "shakshuka/on-the-table": [
     900,
     1200
   ],
@@ -180,6 +268,10 @@
     1200
   ],
   "tiramisu/whole": [
+    900,
+    1200
+  ],
+  "vegetable-pasta/finished": [
     900,
     1200
   ]

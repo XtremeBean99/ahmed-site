@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
-import { Book, BOOK, Heading, LINK, Print, SideNav, Spread, Tabletop, TopLink } from '@/components/recipes/Book'
+import { Book, BOOK, Heading, LINK, Print, SideNav, Spread, Tabletop, TopLink, contentsGroups } from '@/components/recipes/Book'
 import { getDictionary } from '@/lib/i18n/server'
-import { CHAPTERS, RECIPES, isWritten, recipeBySlug, recipeHref } from '@/lib/recipes/recipes'
+import { RECIPES, recipeBySlug, recipeHref } from '@/lib/recipes/recipes'
 import { asUnits } from '@/lib/recipes/units'
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
@@ -22,11 +22,11 @@ export default async function RecipesPage({ searchParams }: Props) {
   // Only carried on to the recipes: whoever chose cups keeps them.
   const units = asUnits((await searchParams).units)
   const covers = [recipeBySlug('mango-lemon-tarts')!, recipeBySlug('choc-chip-cookies')!]
-  const labels = { flip: t.flipPhoto, open: t.openRecipe }
+  const labels = { flip: t.flipPhoto, open: t.openRecipe, enlarge: t.enlargePhoto, close: t.close }
   return (
     <Tabletop>
       <nav><TopLink href="/">{t.backToRoom}</TopLink></nav>
-      <SideNav label={t.allRecipes} contents={t.contents} chapters={t.chapters} units={units} />
+      <SideNav label={t.allRecipes} contents={t.contents} chapters={t.chapters} comingSoon={t.comingSoon} units={units} />
       <main>
         <Book>
           <Spread
@@ -46,11 +46,11 @@ export default async function RecipesPage({ searchParams }: Props) {
             right={
               <>
                 <Heading className="text-[24px]">{t.contents}</Heading>
-                {CHAPTERS.map((c) => (
-                  <section key={c} className="mt-6">
-                    <Heading as="h3" className="text-[17px] text-[#a2382b]">{t.chapters[c]}</Heading>
+                {contentsGroups(t.chapters, t.comingSoon).map((g) => (
+                  <section key={g.title} className="mt-6">
+                    <Heading as="h3" className="text-[17px] text-[#a2382b]">{g.title}</Heading>
                     <ul className="mt-1">
-                      {RECIPES.filter((r) => r.chapter === c && isWritten(r)).map((r) => (
+                      {g.recipes.map((r) => (
                         <li key={r.slug}>
                           <a href={recipeHref(r.slug, { units })} className={`flex min-h-[40px] items-baseline gap-2 py-2 text-[17px] md:min-h-0 md:py-[5px] ${LINK}`}>
                             <span>{r.title}</span>

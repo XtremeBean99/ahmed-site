@@ -32,5 +32,7 @@ July and September 2026 review it replaces covered pages and routes that no long
 - `style-src 'unsafe-inline'`: React and Framer Motion write inline styles.
 - Non-page responses keep the baseline CSP from `next.config.ts`, which still has `script-src 'unsafe-inline'`.
 - Scores are reported by the browser; range checks keep out junk, not a determined cheat.
+- Guestbook entries and recipe comments publish without review, and the word filter is minimal. Remove bad ones
+  with the admin key.
 
 How the input routes are protected is in [CLAUDE.md](CLAUDE.md) (Critical constraints and Security).

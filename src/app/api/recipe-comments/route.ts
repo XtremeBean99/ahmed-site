@@ -1,0 +1,58 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { isSameSiteRequest } from '@/lib/csrf'
+import { adminKeyFrom, BAD_WORDS, secretMatches, stripUnsafe } from '@/lib/input'
+import { checkRateLimit, getClientIp } from '@/lib/ratelimit'
+import { recipeBySlug } from '@/lib/recipes/recipes'
+import { recipeCommentSchema } from '@/lib/validations'
+import { addComment, deleteComment, listComments } from '@/services/recipe-comments'
+
+export async function GET(request: NextRequest) {
+  const recipe = request.nextUrl.searchParams.get('recipe') ?? ''
+  if (!recipeBySlug(recipe)) return NextResponse.json({ error: 'Unknown recipe.' }, { status: 400 })
+  try { return NextResponse.json({ comments: await listComments(recipe) }) }
+  catch (e) { console.error('[recipe-comments] GET failed', e); return NextResponse.json({ comments: [] }) }
+}
+
+export async function POST(request: NextRequest) {
+  const host = request.headers.get('host') || 'ahmedyhussain.com'
+  if (process.env.NODE_ENV === 'production') {
+    const ok = isSameSiteRequest(request.headers.get('origin'), request.headers.get('referer'), host)
+    if (!ok) return NextResponse.json({ success: true }) // silently reject cross-origin
+  }
+  if (!(await checkRateLimit(`recipe-comment:${getClientIp(request.headers)}`)).allowed)
+    return NextResponse.json({ error: 'Too many comments. Try again later.' }, { status: 429 })
+
+  let body: unknown
+  try { body = await request.json() } catch { return NextResponse.json({ error: 'Invalid body.' }, { status: 400 }) }
+  if ((body as { website?: unknown } | null)?.website) return NextResponse.json({ success: true }) // honeypot
+  const parsed = recipeCommentSchema.safeParse(body)
+  if (!parsed.success || !recipeBySlug(parsed.data.recipe)) return NextResponse.json({ error: 'Invalid input.' }, { status: 400 })
+
+  // Line breaks become spaces first, or stripping would glue the words together.
+  const clean = (s: string) => stripUnsafe(s.replace(/\s+/g, ' '))
+  const name = clean(parsed.data.name), message = clean(parsed.data.message)
+  if (!name || !message || BAD_WORDS.test(name) || BAD_WORDS.test(message))
+    return NextResponse.json({ error: 'Comment rejected.' }, { status: 400 })
+  try {
+    return NextResponse.json({ success: true, comment: await addComment(parsed.data.recipe, { name, message }) })
+  } catch (e) { console.error('[recipe-comments] POST failed', e); return NextResponse.json({ error: 'Could not save right now.' }, { status: 500 }) }
+}
+
+/** DELETE /api/recipe-comments?recipe=<slug>&id=<uuid>, with the admin key in a header. */
+export async function DELETE(request: NextRequest) {
+  // Rate-limit BEFORE the auth check so the admin key cannot be brute-forced.
+  if (!(await checkRateLimit(`recipe-comment-admin:${getClientIp(request.headers)}`, 30)).allowed)
+    return NextResponse.json({ error: 'Too many requests.' }, { status: 429 })
+  const key = adminKeyFrom(request.headers)
+  const admin = process.env.GUESTBOOK_ADMIN_KEY
+  if (!admin || !key || !secretMatches(key, admin))
+    return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 })
+
+  const recipe = request.nextUrl.searchParams.get('recipe') ?? ''
+  const id = request.nextUrl.searchParams.get('id')
+  if (!recipeBySlug(recipe) || !id) return NextResponse.json({ error: 'Missing recipe or id.' }, { status: 400 })
+  try {
+    if (!(await deleteComment(recipe, id))) return NextResponse.json({ error: 'No such comment.' }, { status: 404 })
+    return NextResponse.json({ success: true })
+  } catch (e) { console.error('[recipe-comments] DELETE failed', e); return NextResponse.json({ error: 'Could not delete right now.' }, { status: 500 }) }
+}

@@ -1,8 +1,9 @@
 # The cookbook
 
-## What is built (v36, 12 December 2026)
+## What is built (v37, 12 December 2026)
 
-A simpler version than the draft below: real pages only, no room overlay, no MDX and no client components of its own.
+A simpler version than the draft below: real pages only, no room overlay and no MDX. The comments are the only
+client component of its own.
 
 | Piece | Where |
 |---|---|
@@ -11,26 +12,41 @@ A simpler version than the draft below: real pages only, no room overlay, no MDX
 | The book (tabletop, spread, taped prints, tickable ingredients) | `src/components/recipes/Book.tsx`, server components |
 | Recipes and JSON-LD | `src/lib/recipes/recipes.ts`, tested by `npm run test:recipes` |
 | US cups and imperial | `src/lib/recipes/units.ts` (tested), picked with `?units=us` or `?units=imperial` |
+| Full size photos | the corner button on a print opens a `popover`; no JavaScript |
+| Comments | `Comments.tsx`, `src/app/api/recipe-comments/`, `src/services/recipe-comments.ts`, tested by `comments.test.ts` |
 | Chrome copy | `recipes` in `en.ts` |
 | Way in | the Recipes icon in Room's `deskShortcuts` (new tab, like Catan), and the hot pie on the room's windowsill |
 
 - **Photos.** Originals live in `recipies/<slug>/` (git-ignored: 350 MB, and they carry GPS coordinates). Saved pages
-  and screenshots are in `<slug>/source/`, the zips in `_zips/`. `npm run recipe-photos` writes stripped webp copies
+  and screenshots are in `<slug>/source/`, the zips in `_zips/`. A photo with other people in it is cropped, with
+  the untouched original kept in `source/`. `npm run recipe-photos` writes stripped webp copies
   to `public/recipes/` and their sizes to `photo-sizes.json`. A test fails if a shipped photo has EXIF or XMP, or
   if a photo is unused or missing.
 - **Adding a dish:** make `recipies/<slug>/`, add photos, run `npm run recipe-photos`, add an entry to `recipes.ts`.
-- A dish without `sections` is a photo page (noindex, not in the sitemap). An ingredients-only section has
+- A dish without `sections` is a photo page, listed under Coming soon (noindex, not in the sitemap). An ingredients-only section has
   `steps: []` and the page says the method is to come; only complete recipes get JSON-LD.
-- Other people's recipes: credit them, write the method in our own words, never ship their photos. Most of the 30
-  were written up in December 2026 from a published source and adjusted to match the owner's photo, so they are not
-  a record of exactly what was cooked.
+- Other people's recipes: credit them, write the method in our own words, never ship their photos. Most of the first
+  30 were written up in December 2026 from a published source and adjusted to match the owner's photo, so they are not
+  a record of exactly what was cooked. The same goes for the v37 additions: kabuli palao, profiteroles, apple pie,
+  kung pao chicken, naan, and the optional banana and brownie pizza extras.
 - **Amounts** are written metric. A cup or ounce figure in brackets after a metric one, `220 g (1 cup, packed)`, is what the
   US view shows (metric hides it); everything else is calculated from the densities in `units.ts`. Write any cup measure
   as `grams (cups)` so the metric view has something to show.
-- **Photos in steps:** a step can be `{ text, photo }`. `about` is the text on the back of a print; `alt` describes the picture.
+- **Photos in steps:** a step can be `{ text, photo }`, and a section's `photo` sits under its ingredients. `about` is the text on the back of a print; `alt` describes the picture.
+- **Optional extras** (banana on the pancakes, a brownie pizza from the cookie dough) are sections titled
+  `Optional: ...` inside the dish, not dishes of their own.
 - **Versions:** a recipe's `swap` replaces whole ingredient or step lines (chilli's chipotle), picked with `?version=`.
-- Ticks and turned prints are plain checkboxes, and the choices live in the address, so nothing is stored and the
-  Privacy Policy is unaffected.
+- Ticks and turned prints are plain checkboxes, and the choices live in the address, so none of that is stored.
+- **Comments** show as soon as they are posted, and nobody is notified. A name (32) and a message (500), newest 200
+  kept per recipe. To remove one, list them for the ids, then delete with the guestbook admin key (PowerShell):
+
+  ```powershell
+  Invoke-RestMethod "https://ahmedyhussain.com/api/recipe-comments?recipe=pizza" | Select-Object -ExpandProperty comments
+  ```
+
+  ```powershell
+  Invoke-RestMethod -Method Delete -Headers @{ 'X-Admin-Key' = $env:GUESTBOOK_ADMIN_KEY } "https://ahmedyhussain.com/api/recipe-comments?recipe=pizza&id=PASTE-ID"
+  ```
 - The cookbook is set in Georgia, not the room's pixel font, which was hard to read at these sizes.
 
 ## The original design (draft, 26 November 2026)

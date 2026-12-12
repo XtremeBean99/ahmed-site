@@ -8,6 +8,8 @@ import { DURATION } from '@/lib/motion'
 interface RoomObjectProps {
   children: ReactNode
   label: string
+  /** The bubble's text when it should differ from the accessible label (a live count the label must not read out). */
+  tooltip?: string
   /** Whether to show the tooltip (controlled by parent hover/focus state) */
   showTooltip: boolean
   /** Called on pointer enter / focus */
@@ -31,6 +33,7 @@ interface RoomObjectProps {
 export function RoomObject({
   children,
   label,
+  tooltip,
   showTooltip,
   onActivate,
   onDeactivate,
@@ -165,7 +168,7 @@ export function RoomObject({
                 boxShadow: '0 2px 4px rgba(0,0,0,0.5), inset 0 0 8px rgba(0,0,0,0.2)',
               }}
             >
-              {label}
+              {tooltip ?? label}
               {/* Triangle pointer */}
               <div
                 style={{

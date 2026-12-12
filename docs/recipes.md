@@ -1,9 +1,9 @@
 # The cookbook
 
-## What is built (v37, 12 December 2026)
+## What is built (v38, 13 December 2026)
 
-A simpler version than the draft below: real pages only, no room overlay and no MDX. The comments are the only
-client component of its own.
+A simpler version than the draft below: real pages only, no room overlay and no MDX. v36 was all server components;
+v37 added the comments and v38 the cooking tools (see "Cooking tools"), both as small client components.
 
 | Piece | Where |
 |---|---|
@@ -12,6 +12,8 @@ client component of its own.
 | The book (tabletop, spread, taped prints, tickable ingredients) | `src/components/recipes/Book.tsx`, server components |
 | Recipes and JSON-LD | `src/lib/recipes/recipes.ts`, tested by `npm run test:recipes` |
 | US cups and imperial | `src/lib/recipes/units.ts` (tested), picked with `?units=us` or `?units=imperial` |
+| Cooking tools | `src/lib/recipes/*` and `src/components/recipes/*`, see "Cooking tools" below |
+| Shopping list | `/recipes/shopping` (`src/app/recipes/shopping/page.tsx`), no index, no sitemap entry |
 | Full size photos | the corner button on a print opens a `popover`; no JavaScript |
 | Comments | `Comments.tsx`, `src/app/api/recipe-comments/`, `src/services/recipe-comments.ts`, tested by `comments.test.ts` |
 | Chrome copy | `recipes` in `en.ts` |
@@ -22,7 +24,31 @@ client component of its own.
   the untouched original kept in `source/`. `npm run recipe-photos` writes stripped webp copies
   to `public/recipes/` and their sizes to `photo-sizes.json`. A test fails if a shipped photo has EXIF or XMP, or
   if a photo is unused or missing.
-- **Adding a dish:** make `recipies/<slug>/`, add photos, run `npm run recipe-photos`, add an entry to `recipes.ts`.
+- **Adding a dish:** make `recipies/<slug>/`, add photos, run `npm run recipe-photos`, add an entry to `recipes.ts`,
+  then check the points below.
+  - **Braces mark amounts in steps and notes that should scale:** `Melt the {100 g} butter`, `{10 to 12 rolls}`,
+    `{3 g (1 tsp)}`. Ingredient lines and "makes" scale without marks. Numbers in steps without braces never change,
+    so times, temperatures and sizes ("180°C", "a 23 cm dish", "balls of about 60 g") stay. Put the brackets inside the
+    braces, as in `{125 ml (1/2 cup)}`. `stepText()` strips the braces for the page, the timers and JSON-LD, so they never show.
+    A `swap.replace` key for a braced line must include its braces.
+  - **`tin`** (optional) is the tin the recipe was written for: `{ shape: 'round', across: 18 }` or
+    `{ shape: 'rect', width: 13, length: 26 }`, in cm. It adds the "Your tin" form on that recipe, which scales by
+    the ratio of the areas (a quarter to four times, same depth). Give it to any recipe that names a tin; ten do.
+  - **Times in the method become timer buttons by themselves** (`times.ts`: "10 minutes", "1 to 2 hours", "an hour",
+    "30 to 40 minutes"). Nothing to mark. A range rings at the low end, then offers the difference as "more".
+    Write times as words and digits the way the other steps do, or no button appears.
+  - **A title must not contain ", "** (comma and space). A saved timer's label is "Dish, Section, Step n", and the
+    room cuts it at the first ", " to name the dish without importing `recipes.ts`. A test fails if a title has one.
+  - **The shopping list reads the ingredient lines** (`shopping.ts`). It merges by name, so a new ingredient written
+    another way than an existing one ("light brown sugar" against "brown sugar") shows twice. Look at
+    `/recipes/shopping` with the dish added, and extend `ALIASES` (names that are one product) or `DESCRIPTORS`
+    (words that describe a thing, not name it) if two rows should be one or a row has a stray word. `shopping.test.ts` runs
+    every dish through the parser, so a line it cannot read at all fails there; a merge that is merely missed does not.
+  - **`rainy.ts` copies five titles** (slug and title) for the room's rainy-day line, because the room must not
+    load `recipes.ts`. `rainy.test.ts` checks them against `RECIPES`; rename or remove one of those dishes and
+    the test tells you to update the copy.
+  - **`optional: true`** on a section keeps its ingredients off the shopping list, and the page says so. Use it for
+    extras and for alternatives (the two pizza sauces), or the list adds up things nobody makes together.
 - A dish without `sections` is a photo page, listed under Coming soon (noindex, not in the sitemap). An ingredients-only section has
   `steps: []` and the page says the method is to come; only complete recipes get JSON-LD.
 - Other people's recipes: credit them, write the method in our own words, never ship their photos. Most of the first
@@ -36,7 +62,8 @@ client component of its own.
 - **Optional extras** (banana on the pancakes, a brownie pizza from the cookie dough) are sections titled
   `Optional: ...` inside the dish, not dishes of their own.
 - **Versions:** a recipe's `swap` replaces whole ingredient or step lines (chilli's chipotle), picked with `?version=`.
-- Ticks and turned prints are plain checkboxes, and the choices live in the address, so none of that is stored.
+- Ingredient ticks and turned prints are plain checkboxes, and units, version, scale and tin live in the address, so
+  reading a dish stores nothing. What the cooking tools keep is in "Saved data" below, and the Privacy Policy lists it.
 - **Comments** show as soon as they are posted, and nobody is notified. A name (32) and a message (500), newest 200
   kept per recipe. To remove one, list them for the ids, then delete with the guestbook admin key (PowerShell):
 
@@ -49,9 +76,51 @@ client component of its own.
   ```
 - The cookbook is set in Georgia, not the room's pixel font, which was hard to read at these sizes.
 
+## Cooking tools (v38)
+
+Design: `docs/superpowers/specs/2026-12-12-cookbook-tools-design.md`. Everything is browser-side; no server state, API
+routes or dependencies were added. Units, version, scale and the tin form work without JavaScript (they are links and
+a plain GET form, and the page renders on the server); the rest needs it and says so, or is simply not there.
+
+| Tool | Where |
+|---|---|
+| Scale (1/2x, 1x, 2x, 3x) and tin converter | `?scale=` and `?tin=20x30&shape=round\|square`; `scale.ts`, `tins.ts`, handled in `[slug]/page.tsx`. A single number is the recipe's own shape (rectangular counts as square) unless `shape` says otherwise. A tin wins over `?scale=`; anything unreadable is the plain 1x recipe, with a line saying so for a tin. With either in force, a recipe with an oven step or a tin shows a note that times and tin sizes are for the recipe as written |
+| Timers | `times.ts` finds times, `timers.ts` is the state (timestamps, not intervals, so a locked phone shows done on return), `TimedText` makes the buttons, `TimerBar` (in `recipes/layout.tsx`) lists them and holds the `aria-live` region and the alarm, `chime.ts` is a synthesized chime. While timers exist every tap or key press resumes the audio if something stopped it. `useNow` ticks only while a timer counts, and re-reads the clock when the timers change or the page comes back |
+| Cook mode | `CookMode.tsx`: a modal dialog, one step at a time, arrow keys, the step's ingredients, wake lock where the browser has it, page scroll locked behind it |
+| Shopping list | `ShoppingButton` on a dish, `ShoppingList` and `shopping.ts` on `/recipes/shopping`; amounts add up, units that cannot are joined ("350 g + 2 tbsp butter"), ranges take the top, water is left out, amountless things go under "Check you have"; copy as text |
+| Print | `PrintButton` and the `@media print` block in `globals.css`; anything marked `no-print` is dropped |
+| Search | `ContentsSearch` on the contents page; `search.ts` builds the index on the server and runs in the browser, so nothing typed is sent. Commas separate ingredients and rank by how many a dish uses |
+| Favourites and notes | `FavouriteButton`, `FavouriteList` (listed first on the contents page), `RecipeNote` and `note-draft.ts` (the 1000-character cap is in `store.ts`; says so when a write failed) |
+| Room | `RoomTimer`, `use-kitchen-timers.ts`, `kitchen-timer.ts`, `rainy.ts`: see "Room features" in `docs/room.md` |
+
+**Saved data.** One `localStorage` key, `room-recipes-v1` (`store.ts`): `favourites` (slugs), `notes` (slug to text),
+`shopping` (slug, scale, optional version), `ticked` (shopping rows ticked) and `timers`.
+A tick is saved as the group, the normalised name and the metric total (`buy:butter:170g`, `check:salt:`), so it
+lapses when the amount to buy changes, survives a change of units, and a row to buy never shares one with a row to
+check. The list page drops ticks that match no row whenever it writes; taking the last dish off drops them all.
+Every read is checked and whatever is wrong is dropped (slug pattern, caps on every list, timers older than 12 hours
+forgotten), never thrown. Over a cap the newest ticks and timers are kept, and finished timers go before running ones. Writes go through `update()`, which re-reads storage first and applies the change to what
+is there now, so two tabs changing different things do not overwrite each other. Other tabs hear of a change through
+the `storage` event, which is how the room sees a timer started in the cookbook. A page restored by Back reads storage
+again on `pageshow`, before its late `storage` event, so a timer removed meanwhile does not ring. With storage blocked
+or full the tools still work until the page closes, and the note box, a line by the shopping button (once the dish is
+on the list) and a line in the timer bar say what will be lost (`useSaveFailed()`). `useCookbook()` returns an empty
+save on the server and for hydration, then the real one. The Privacy Policy (`legal.privacy`, s6p3) lists all of it.
+
+**Client components must not import `Book.tsx` or `recipes.ts`.** `recipes.ts` is about 64 KB of text and `Book.tsx`
+imports it, so a client component that touches either ships every recipe to the browser. Client code takes its
+colours from `theme.ts`, takes what it needs from the pure modules (`scale`, `times`, `timers`, `store`, `search`,
+`rainy`), and gets recipe text as props or, for search, as an index built on the server. `import type` from
+`recipes.ts` is fine (it is erased). The one exception is `ShoppingList.tsx`, which needs the recipes to total the
+list and lives on a page of its own. The room goes further: `src/components/room/*` imports only `use-cookbook.ts`
+(and through it `store.ts`), `timers.ts` and `rainy.ts` from the cookbook.
+
 ## The original design (draft, 26 November 2026)
 
-Kept for the ideas not built yet (cook mode, scaling, timers, the shelf object). This replaces roadmap item 21 in `docs/history.md` ("Blog in the room:
+Mostly built since v38 (scaling, timers, cook mode, shopping list, search, favourites, notes, the side-table timer, the
+window tie-in); the "ready by" planner and the bake log were left out. Still not built: the shelf object, the room overlay, the
+terminal shopping file, the calendar and tour tie-ins, discoveries, filters by diet or tag and ratings. The plan below
+is the draft as written, so where it disagrees with the section above, the section above is right. This replaces roadmap item 21 in `docs/history.md` ("Blog in the room:
 notebook object opens an MDX-backed `/blog`") with a recipe book that is also the blog: each recipe carries the
 story behind it.
 

@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from 'next'
+import { ContentsSearch } from '@/components/recipes/ContentsSearch'
+import { FavouriteList } from '@/components/recipes/FavouriteList'
 import { Book, BOOK, Heading, LINK, Print, SideNav, Spread, Tabletop, TopLink, contentsGroups } from '@/components/recipes/Book'
 import { getDictionary } from '@/lib/i18n/server'
-import { RECIPES, recipeBySlug, recipeHref } from '@/lib/recipes/recipes'
+import { RECIPES, isWritten, recipeBySlug, recipeHref, shoppingHref } from '@/lib/recipes/recipes'
+import { searchIndex } from '@/lib/recipes/search'
 import { asUnits } from '@/lib/recipes/units'
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
@@ -22,10 +25,15 @@ export default async function RecipesPage({ searchParams }: Props) {
   // Only carried on to the recipes: whoever chose cups keeps them.
   const units = asUnits((await searchParams).units)
   const covers = [recipeBySlug('mango-lemon-tarts')!, recipeBySlug('choc-chip-cookies')!]
+  const index = searchIndex(RECIPES.filter(isWritten))
+  const hrefs = Object.fromEntries(index.map((e) => [e.slug, recipeHref(e.slug, { units })]))
   const labels = { flip: t.flipPhoto, open: t.openRecipe, enlarge: t.enlargePhoto, close: t.close }
   return (
     <Tabletop>
-      <nav><TopLink href="/">{t.backToRoom}</TopLink></nav>
+      <nav className="flex flex-wrap items-center gap-3">
+        <TopLink href="/">{t.backToRoom}</TopLink>
+        <TopLink href={shoppingHref(units)}>{t.shopping.link}</TopLink>
+      </nav>
       <SideNav label={t.allRecipes} contents={t.contents} chapters={t.chapters} comingSoon={t.comingSoon} units={units} />
       <main>
         <Book>
@@ -46,6 +54,8 @@ export default async function RecipesPage({ searchParams }: Props) {
             right={
               <>
                 <Heading className="text-[24px]">{t.contents}</Heading>
+                <ContentsSearch index={index} hrefs={hrefs}>
+                <FavouriteList recipes={RECIPES.filter(isWritten).map((r) => ({ slug: r.slug, title: r.title, href: hrefs[r.slug] }))} />
                 {contentsGroups(t.chapters, t.comingSoon).map((g) => (
                   <section key={g.title} className="mt-6">
                     <Heading as="h3" className="text-[17px] text-[#a2382b]">{g.title}</Heading>
@@ -63,6 +73,7 @@ export default async function RecipesPage({ searchParams }: Props) {
                     </ul>
                   </section>
                 ))}
+                </ContentsSearch>
               </>
             }
           />

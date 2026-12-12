@@ -17,6 +17,7 @@ export const SPRITE_FRAME_MS = {
   vhs: 120,
   shelfGame: 120,
   bedsideBook: 120,
+  timer: 120,
 } as const
 
 /**
@@ -338,3 +339,12 @@ export const catSpotFor = (visitCount: number): CatSpot =>
  * cat's 2 px grid, flipped in CSS). Clear of the cat's walk from the bed to its bowl.
  */
 export const TURTLE_RECT = { x: 770, y: 690, w: 92, h: 64 } as const
+
+/**
+ * The kitchen timer on the side table, right of the clock (scripts/draw-timer.mjs: rest, then the
+ * highlight grown 1 and 2 px). It stands there only while the cookbook has a timer, and clicking it opens
+ * that recipe. TIMER_FACE is its blank dark face in sprite px, where RoomTimer prints the minutes left.
+ */
+export const TIMER_RECT = { x: 746, y: 414, w: 36, h: 36 } as const
+export const TIMER_FRAMES = [1, 2, 3].map((i) => `/room/kitchen-timer-${i}.png`)
+export const TIMER_FACE = { x: 8, y: 12, w: 20, h: 12 } as const

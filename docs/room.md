@@ -226,7 +226,7 @@ bonsai-<stage 1..5>-<frame 1..6> (1241,291 99×131) · pie-1..3 (1187,360 64×42
 desk-closeup-lamp-off (full canvas) · background / background-lamp-off
 (full canvas) · mouse (1007,608 110×80) · speaker-left/right (speaker rects) · note-1..3
 (~16–21×22) · coffee-1..6 (160,475 83×83) · coffee-steam (187,460 25×45) ·
-side-table-1..2 (641,409 232×210) · side-table-clock (658,386 71×55) · bedside-book-1..3
+side-table-1..2 (641,409 232×210) · side-table-clock (658,386 71×55) · kitchen-timer-1..3 (746,414 36×36) · bedside-book-1..3
 (739,533 46×55) — all extracted by scripts/extract-side-table.mjs from
 assets/pixel-art/background/; the book is cut out of side-table-1 (hole filled with the cubby
 colours) so it can lift · shelf-<game>-1..3 for the eight desk games (boxes generated into `src/lib/room/shelf-games.ts`).
@@ -261,6 +261,25 @@ frames that `AnimatedSprite` loops (`loopFrom`). Rendered only after prefs load,
 the cookbook (`/recipes`) in a new tab like Catan. Its wisps reuse the coffee's `steam-rise` animation; reduced
 motion keeps two still ones, so it still looks hot.
 
+**The kitchen timer** (`RoomTimer.tsx`, `TIMER_RECT` in `objects.ts`; art from `scripts/draw-timer.mjs`: rest, then the
+highlight grown 1 and 2 px; graded like any sprite, through `npm run lighting`): stands right of the side-table clock
+only while the cookbook has a timer, and shows the minutes left in the clock's green (`TIMER_FACE`; "0" when done,
+whole hours such as "2h" above 99 minutes). It shows the timer that is done, else the next to end, else the paused one
+with least left (`pickShown` in `src/lib/room/kitchen-timer.ts`, tested), and a click opens that dish in a new tab. It
+reads the cookbook's saved timers through `useCookbook()`, so a timer started in a recipe tab appears here through the
+`storage` event. Its one-second clock runs inside `RoomTimer` and only while something is counting down, so the rest of
+the room never re-renders for it. The room imports only `use-cookbook.ts`, `store.ts`, `timers.ts` and `rainy.ts` from the cookbook, never
+`recipes.ts` (see `docs/recipes.md`).
+
+**The kitchen alarm** (`use-kitchen-timers.ts`, rules in `decideRings`, tested): when a timer ends while the room tab is
+in front, Room plays the `mew` tone (in the room and at the desk, following the SFX settings), and in the room view
+also wakes the cat (`alarm` prop of `RoomCat`: no purr, no discovery, a cat that is eating is left alone) and toasts
+`room.timerRang` with the dish for 4 s. A tab in the background stays quiet, and so does one that was hidden when
+the timer ended and comes back later, because the recipe tab already rang. Each end rings at most once, a timer
+that ended more than 90 s ago never rings, and with nothing counting the hook sets no timeout. The hook sits above
+Room's desk-view return, so it survives the move between views. Reduced motion stops the cat's walks and the
+timer's blink, never the sound.
+
 **The cat** (`RoomCat.tsx`, art from `scripts/draw-cat.mjs`, drawn in code on a 2 px grid): sleeps at one of
 `CAT_SPOTS` chosen by `visitCount`, breathes on a 1.3 s two-frame loop with drifting Zs, wakes for 3.5 s on a
 click (mew + purr tones, a toast line from `room.catWake`, the `cat` discovery). Rendered only after prefs load.
@@ -273,7 +292,11 @@ distance, so paws never slide), `cat-crouch`, `cat-leap`, `cat-eat-1..2`. Reduce
 **The window** (`RoomWindow.tsx`, `src/lib/room/window-view.ts`, tested; art from `scripts/draw-window.mjs`): a
 pixel city cut to the two panes of glass, one still per lighting state and weather (`/room/window/<light>-<weather>.png`,
 never graded), with looping rain, snow and night twinkle frames. Weather is Canberra's from `/api/weather`;
-`?weather=clear|rain|snow|heavy-rain|heavy-snow` forces it.
+`?weather=clear|rain|snow|heavy-rain|heavy-snow` forces it. `RoomWindow` reports the weather to Room once it is known
+(`onWeather`, no second request). On rain or snow the first window click of a page load also toasts a dish for 4 s
+(`room.rainyDay` / `room.snowyDay`, the dish from `rainyPick(visitCount)` in `src/lib/recipes/rainy.ts`, five dishes
+copied from the recipes so the room does not load them); the click still cycles the light, and a click on a clear day
+or before the weather arrives does not use the suggestion up.
 
 **The poster** (`scripts/draw-poster.mjs`): 14 frames from `kitagawa-1.png`: rest, 1 px highlight, then a
 12-frame hover loop (`POSTER_LOOP_FROM`): the printed hearts bob behind her, a glint sweeps the glossy print, a

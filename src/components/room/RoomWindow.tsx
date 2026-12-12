@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
 import { mapWeather, type Weather } from '@/lib/room/weather'
 import { loadSprites, spriteSrc } from '@/lib/room/sprites'
@@ -26,7 +26,20 @@ const layer = { position: 'absolute', inset: 0, width: '100%', height: '100%', i
  * over the new one with the room's `lighting-fade`. Reduced motion holds every layer on
  * its first frame. Decorative: aria-hidden, no pointer events; renders before the bonsai.
  */
-export function RoomWindow({ light, prevLight }: { light: LightingState; prevLight: LightingState | null }) {
+export function RoomWindow({
+  light,
+  prevLight,
+  onWeather,
+}: {
+  light: LightingState
+  prevLight: LightingState | null
+  /** Told once the weather is known (forced or fetched); it never causes a second request. */
+  onWeather?: (w: Weather) => void
+}) {
+  const onWeatherRef = useRef(onWeather)
+  useEffect(() => {
+    onWeatherRef.current = onWeather
+  })
   const [weather, setWeather] = useState<Weather>({ kind: 'clear', heavy: false })
   const [precipFrame, setPrecipFrame] = useState(0)
   const [twinkleFrame, setTwinkleFrame] = useState(0)
@@ -34,12 +47,15 @@ export function RoomWindow({ light, prevLight }: { light: LightingState; prevLig
 
   useEffect(() => {
     const forced = weatherFromSearch(window.location.search)
-    if (forced) { setWeather(forced); return }
+    if (forced) { setWeather(forced); onWeatherRef.current?.(forced); return }
     let cancelled = false
     fetch('/api/weather')
       .then((r) => r.json())
       .then((d) => {
-        if (!cancelled) setWeather(mapWeather(Number(d?.code) || 0, Number(d?.precip) || 0))
+        if (cancelled) return
+        const w = mapWeather(Number(d?.code) || 0, Number(d?.precip) || 0)
+        setWeather(w)
+        onWeatherRef.current?.(w)
       })
       .catch(() => {})
     return () => { cancelled = true }

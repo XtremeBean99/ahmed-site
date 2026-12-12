@@ -7,12 +7,12 @@ Read this before touching code. It holds the rules and the map; the detail lives
 | `docs/room.md` | Every desk app in depth, room features (splash, cat, bonsai, window, posters, calendar, tour, daily), room-object coordinates, the sprite pipeline and style guide, audio internals, audio licences |
 | `docs/catan.md` | Pixel Catan (`/catan`): engine, bots, UI, saves, tests |
 | `docs/gurtle.md` | Gurtle, the daily word ladder: engine, saves, streak board, mascot |
-| `docs/recipes.md` | The cookbook (`/recipes`): what is built, the photo pipeline, and the larger original design |
-| `docs/history.md` | Session log v1-v34, the old roadmap, notes on the retired conventional site |
+| `docs/recipes.md` | The cookbook (`/recipes`): what is built, adding a dish, the cooking tools, the photo pipeline, and the original design |
+| `docs/history.md` | Session log v1-v38, the old roadmap, notes on the retired conventional site |
 | `docs/archive/todo-2026.md` | Design logs and build plans (Catan CAT*, mobile MOB*, terminal TRM, snake SNK) |
 | `SECURITY-REVIEW.md` | Security status: what is open, fixed and accepted |
 
-Last consolidated: 12 December 2026 (recipe comments; see v37 in `docs/history.md`).
+Last consolidated: 13 December 2026 (the cooking tools; see v38 in `docs/history.md`).
 
 ## What this project is
 
@@ -26,7 +26,7 @@ and the Inter/Playfair fonts were deleted in `4a6f3cb` (recover from `4a6f3cb^`)
 
 ## Current state
 
-v37 (12 December 2026). What each version added: `docs/history.md`.
+v38 (13 December 2026). What each version added: `docs/history.md`.
 
 ## Critical constraints
 
@@ -45,6 +45,7 @@ v37 (12 December 2026). What each version added: `docs/history.md`.
    no IPs (rate-limit keys hold them for one hour, then expire). Everything else is `localStorage`: `room-save-v1`
    prefs (`audio, lampOn, visitCount, volume, clock24h, sideTableOpen, sfx, sfxVolume, splashAt`),
    `room-discoveries-v1`, `room-paint-v1`, `room-reader-v1`, `room-terminal-fs-v1`, `room-terminal-history-v1`,
+   `room-recipes-v1` (cookbook favourites, notes, shopping list, timers; tabs share it through `storage` events),
    `catan-save-v2`, and the games namespace `ahmed-site:games:v1:*` (`src/lib/games/storage.ts`).
    **The Privacy Policy (`legal.privacy` in `en.ts`) lists all of this.** A change that stores or sends anything
    new updates the policy and its date in the same change.
@@ -71,11 +72,12 @@ src/
     layout.tsx           fonts, metadata, I18nProvider, MotionProvider, Vercel metrics; connection() = dynamic
     page.tsx             the room: <XtremeSplash><RoomSfxProvider><Room/>
     catan/page.tsx       Pixel Catan
-    recipes/             the cookbook: contents page and [slug] pages
+    recipes/             the cookbook: contents, [slug] pages, shopping list (client code never imports recipes.ts or
+                         Book.tsx, 64 KB of text: docs/recipes.md)
     api/                 guestbook, highscores (+ daily), feature-request, recipe-comments, weather (Open-Meteo, cached 1 h)
   components/
     room/                Room.tsx (room view, state machine), DeskView.tsx (desk + screen modes), Desk*.tsx apps,
-                         RoomObject/AnimatedSprite (hotspots), RoomCat, RoomTour, audio + SFX providers, ...
+                         RoomObject/AnimatedSprite (hotspots), RoomCat, RoomTimer, RoomTour, audio + SFX providers, ...
     catan/  providers/  seo/
   lib/
     room/                objects.ts (hotspot registry), deep-link.ts, tour.ts, lighting.tsx, storage.ts, ...

@@ -592,7 +592,7 @@ const ALL: Recipe[] = [
     chapter: 'mains',
     summary: 'Soft pumpkin gnocchi in a garlicky sun-dried tomato sauce.',
     makes: '4 serves',
-    credit: { text: 'The sauce is adapted from Modern Honey and the gnocchi from RecipeTin Eats, with the method in my words.', href: 'https://www.modernhoney.com/marry-me-gnocchi/' },
+    credit: { text: 'The sauce is adapted from Modern Honey, with the method in my words. The pumpkin gnocchi is my own mix.', href: 'https://www.modernhoney.com/marry-me-gnocchi/' },
     photos: [
       { name: 'finished', alt: 'Gnocchi in tomato sauce topped with chopped herbs, in a cast iron pan' },
       { name: 'making-gnocchi', alt: 'Freshly cut gnocchi on a floured board' },

@@ -50,7 +50,7 @@ interface TourCardProps {
   onNext: () => void
   onBack: () => void
   onClose: () => void
-  /** Last step: sit down at the computer. */
+  /** Last step: open the guestbook on the desk. */
   onEnter: () => void
 }
 
@@ -95,7 +95,8 @@ export function TourCard({ labels, steps, index, onNext, onBack, onClose, onEnte
       aria-label={labels.title}
       aria-describedby="room-tour-body"
       className="fixed left-1/2 -translate-x-1/2 z-[60] w-[min(420px,calc(100vw-32px))]"
-      style={{ bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))' }}
+      // At the bottom it would cover the guestbook, which is low in the bedside table.
+      style={id === 'guestbook' ? { top: 'calc(24px + env(safe-area-inset-top, 0px))' } : { bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))' }}
     >
       <div
         className="border-2 px-4 py-3 flex flex-col gap-2"

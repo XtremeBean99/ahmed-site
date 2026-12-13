@@ -8,6 +8,7 @@ import { FavouriteButton } from '@/components/recipes/FavouriteButton'
 import { PrintButton } from '@/components/recipes/PrintButton'
 import { RecipeNote } from '@/components/recipes/RecipeNote'
 import { ShoppingButton } from '@/components/recipes/ShoppingButton'
+import { ThemeToggle } from '@/components/recipes/ThemeToggle'
 import { TimedText } from '@/components/recipes/TimedText'
 import { DARK } from '@/components/recipes/theme'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -91,7 +92,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
 
   const title = (
     <>
-      <p className="text-[14px] font-bold uppercase tracking-wide text-[#a2382b]">{t.chapters[r.chapter]}</p>
+      <p className="text-[14px] font-bold uppercase tracking-wide text-[color:var(--cb-rust)]">{t.chapters[r.chapter]}</p>
       <Heading as="h1" className="mt-2 pr-10 text-[30px] sm:text-[38px]">{r.title}</Heading>
       <p className="mt-4 text-[18px] leading-relaxed">{r.summary}</p>
       {facts.length > 0 && (
@@ -121,7 +122,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
       )}
       {recipe.tin && isWritten(r) && (
         <details open={tinText !== undefined} className="no-print mt-4 text-[15px]">
-          <summary className="flex min-h-[38px] cursor-pointer items-center font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a2382b]">{t.tinSummary}</summary>
+          <summary className="flex min-h-[38px] cursor-pointer items-center font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cb-rust)]">{t.tinSummary}</summary>
           <form method="get" action={recipeHref(r.slug)} className="mt-2 flex flex-wrap items-end gap-3">
             {units !== 'metric' && <input type="hidden" name="units" value={units} />}
             {version && <input type="hidden" name="version" value={version} />}
@@ -137,22 +138,22 @@ export default async function RecipePage({ params, searchParams }: Props) {
                 defaultValue={typeof query.tin === 'string' ? query.tin : ''}
                 aria-invalid={tinError ? true : undefined}
                 aria-describedby={tinError ? 'tin-error' : undefined}
-                className="min-h-[38px] w-[170px] border-2 border-[#5a4430] bg-white px-2 text-[16px] font-normal"
+                className="min-h-[38px] w-[170px] border-2 border-[color:var(--cb-edge)] bg-[color:var(--cb-field)] px-2 text-[16px] font-normal"
               />
             </label>
             <label className="flex flex-col gap-1 font-bold">
               {t.tinShape}
-              <select name="shape" defaultValue={shape} className="min-h-[38px] border-2 border-[#5a4430] bg-white px-2 text-[16px] font-normal">
+              <select name="shape" defaultValue={shape} className="min-h-[38px] border-2 border-[color:var(--cb-edge)] bg-[color:var(--cb-field)] px-2 text-[16px] font-normal">
                 <option value="round">{t.tinShapes.round}</option>
                 <option value="square">{t.tinShapes.square}</option>
               </select>
             </label>
-            <button type="submit" className="min-h-[38px] border-2 px-4 text-[16px] font-bold hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a2382b]" style={DARK}>
+            <button type="submit" className="min-h-[38px] border-2 px-4 text-[16px] font-bold hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cb-rust)]" style={DARK}>
               {t.tinSubmit}
             </button>
           </form>
           <p className="mt-2" style={{ color: BOOK.soft }}>{t.tinOwn.replace('{tin}', tinName(recipe.tin))}</p>
-          {tinError && <p id="tin-error" role="alert" className="mt-2 font-bold text-[#a2382b]">{tinError}</p>}
+          {tinError && <p id="tin-error" role="alert" className="mt-2 font-bold text-[color:var(--cb-rust)]">{tinError}</p>}
         </details>
       )}
       {recipe.swap && (
@@ -184,6 +185,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
         <TopLink href={recipeHref('', { units })}>{t.backToContents}</TopLink>
         <TopLink href="/">{t.backToRoom}</TopLink>
         <TopLink href={shoppingHref(units)}>{t.shopping.link}</TopLink>
+        <ThemeToggle />
         <span className="ml-auto flex gap-3">
           {prev && <TopLink href={recipeHref(prev.slug, { units })} rel="prev" label={`${t.previous}: ${prev.title}`}>&lsaquo; {t.previous}</TopLink>}
           {next && <TopLink href={recipeHref(next.slug, { units })} rel="next" label={`${t.next}: ${next.title}`}>{t.next} &rsaquo;</TopLink>}
@@ -205,7 +207,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
                     <Heading>{s.title ?? t.ingredients}</Heading>
                     {s.groups.map((g, k) => (
                       <div key={g.title ?? k} className="mt-4">
-                        {g.title && <Heading as="h3" className="mb-1 text-[16px] text-[#a2382b]">{g.title}</Heading>}
+                        {g.title && <Heading as="h3" className="mb-1 text-[16px] text-[color:var(--cb-rust)]">{g.title}</Heading>}
                         {/* Keyed by place, not text, so a tick survives a change of units. */}
                         <ul>{g.items.map((item, j) => <Ingredient key={j}>{item}</Ingredient>)}</ul>
                       </div>
@@ -225,7 +227,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
                           const photo = typeof step === 'string' ? undefined : r.photos.find((p) => p.name === step.photo)
                           return (
                             <li key={k} className="flex gap-4 text-[17px] leading-relaxed">
-                              <span aria-hidden className="step-num mt-[2px] flex h-[26px] min-w-[26px] items-center justify-center text-[14px] font-bold" style={{ backgroundColor: '#3d2e1e', color: '#e8d5b0' }}>{k + 1}</span>
+                              <span aria-hidden className="step-num mt-[2px] flex h-[26px] min-w-[26px] items-center justify-center text-[14px] font-bold" style={{ backgroundColor: 'var(--cb-btn)', color: 'var(--cb-btn-text)' }}>{k + 1}</span>
                               <div className="min-w-0 flex-1">
                                 <p><TimedText text={stepText(step)} slug={r.slug} label={stepLabel(s.title, k)} /></p>
                                 {photo && <div className="no-print mt-4 max-w-[200px] rotate-1"><Print recipe={r} photo={photo} labels={labels} thumb /></div>}
@@ -257,7 +259,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
 
           {isWritten(r) && <RecipeNote key={r.slug} slug={r.slug} />}
 
-          <section aria-label={t.comments.title} className="no-print px-5 pb-10 sm:px-9">
+          <section id="comments" aria-label={t.comments.title} className="no-print px-5 pb-10 sm:px-9">
             <div className="pt-8" style={{ borderTop: `4px double ${BOOK.rule}` }}>
               <Heading>{t.comments.title}</Heading>
               {/* Streamed in, so a slow database never holds up the recipe. */}

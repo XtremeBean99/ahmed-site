@@ -17,7 +17,7 @@ export function FavouriteList({ recipes }: { recipes: { slug: string; title: str
 
   return (
     <section aria-labelledby="favourites-heading" className="no-print mt-6">
-      <h3 id="favourites-heading" className="font-bold text-[17px] text-[#a2382b]">{t.list}</h3>
+      <h3 id="favourites-heading" className="font-bold text-[17px] text-[color:var(--cb-rust)]">{t.list}</h3>
       <ul className="mt-1">
         {shown.map((r) => (
           <li key={r.slug}>

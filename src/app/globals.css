@@ -170,13 +170,102 @@ body {
 }
 
 /* ---- Cookbook (/recipes) ---- */
+/* The colours, light then dark. Dark follows the device unless the visitor chose: ThemeToggle.tsx and the
+   script in recipes/layout.tsx put their choice in data-cookbook on <html>. The two dark blocks must match.
+   Dark is screen only, so paper always prints from the light set. */
+:root {
+  --cb-scheme: light;
+  --cb-ink: #3a3028;
+  --cb-soft: #75644f;
+  --cb-rule: #d8c8b0;
+  --cb-rust: #a2382b;
+  --cb-paper: #fffaf0;
+  --cb-field: #fffef5;
+  --cb-edge: #5a4430;
+  --cb-leader: #b9a587;
+  --cb-btn: #3d2e1e;
+  --cb-btn-on: #5a4430;
+  --cb-btn-edge: #5a4430;
+  --cb-btn-text: #e8d5b0;
+  --cb-note: #f6e9c8;
+  --cb-frame: #fff;
+  --cb-frame-edge: #cdbb9b;
+  --cb-frame-back: #fdf6e3;
+  --cb-wood: #4a3322;
+  --cb-cover: #7a3328;
+  --cb-cover-hi: #9a4a3a;
+  --cb-cover-lo: #5a231b;
+  --cb-pages: #e6d8bf;
+  --cb-pages-lo: #cdbb9b;
+  --cb-fold-side: rgba(120, 85, 45, 0.1);
+  --cb-fold: rgba(90, 60, 30, 0.3);
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-cookbook='light']) {
+    --cb-scheme: dark;
+    --cb-ink: #e8dcc6;
+    --cb-soft: #b8a488;
+    --cb-rule: #574737;
+    --cb-rust: #ea927b;
+    --cb-paper: #2b221a;
+    --cb-field: #1e1711;
+    --cb-edge: #8a6d4f;
+    --cb-leader: #6b5843;
+    --cb-btn: #4a3826;
+    --cb-btn-on: #6b5138;
+    --cb-btn-edge: #80654a;
+    --cb-btn-text: #f0dfbd;
+    --cb-note: #3d301b;
+    --cb-frame: #3b3026;
+    --cb-frame-edge: #5f4e3c;
+    --cb-frame-back: #3b3026;
+    --cb-wood: #21160e;
+    --cb-cover: #4f2119;
+    --cb-cover-hi: #6a3026;
+    --cb-cover-lo: #37140f;
+    --cb-pages: #41352a;
+    --cb-pages-lo: #17100b;
+    --cb-fold-side: rgba(0, 0, 0, 0.14);
+    --cb-fold: rgba(0, 0, 0, 0.4);
+  }
+}
+@media screen {
+  :root[data-cookbook='dark'] {
+    --cb-scheme: dark;
+    --cb-ink: #e8dcc6;
+    --cb-soft: #b8a488;
+    --cb-rule: #574737;
+    --cb-rust: #ea927b;
+    --cb-paper: #2b221a;
+    --cb-field: #1e1711;
+    --cb-edge: #8a6d4f;
+    --cb-leader: #6b5843;
+    --cb-btn: #4a3826;
+    --cb-btn-on: #6b5138;
+    --cb-btn-edge: #80654a;
+    --cb-btn-text: #f0dfbd;
+    --cb-note: #3d301b;
+    --cb-frame: #3b3026;
+    --cb-frame-edge: #5f4e3c;
+    --cb-frame-back: #3b3026;
+    --cb-wood: #21160e;
+    --cb-cover: #4f2119;
+    --cb-cover-hi: #6a3026;
+    --cb-cover-lo: #37140f;
+    --cb-pages: #41352a;
+    --cb-pages-lo: #17100b;
+    --cb-fold-side: rgba(0, 0, 0, 0.14);
+    --cb-fold: rgba(0, 0, 0, 0.4);
+  }
+}
+
 /* A photo print that turns over when its hidden checkbox is ticked. */
 .flip { perspective: 1200px; }
 .flip-card { position: relative; transform-style: preserve-3d; transition: transform 0.5s; }
 .flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .flip-back { position: absolute; inset: 0; transform: rotateY(180deg); }
 .flip-toggle:checked + .flip-card { transform: rotateY(180deg); }
-.flip-toggle:focus-visible + .flip-card { outline: 2px solid #a2382b; outline-offset: 2px; }
+.flip-toggle:focus-visible + .flip-card { outline: 2px solid var(--cb-rust); outline-offset: 2px; }
 
 /* A photo opened full size. A closed popover stays hidden by the browser. */
 .recipe-zoom { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: rgba(20, 10, 4, 0.9); }

@@ -16,17 +16,18 @@ const SERIF = { fontFamily: 'Georgia, "Times New Roman", serif' } as const
 export { BOOK, LINK }
 
 const WOOD = {
-  backgroundColor: '#4a3322',
+  backgroundColor: 'var(--cb-wood)',
   backgroundImage: [
     'repeating-linear-gradient(180deg, rgba(20,10,4,0.55) 0 4px, rgba(255,220,170,0.06) 4px 8px, transparent 8px 120px)',
     'repeating-linear-gradient(90deg, rgba(0,0,0,0.07) 0 4px, transparent 4px 28px, rgba(255,210,150,0.035) 28px 32px, transparent 32px 76px)',
   ].join(', '),
 } as const
 
-export function Tabletop({ children }: { children: ReactNode }) {
+/** `wide` leaves room for something beside the book on a large screen. */
+export function Tabletop({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="cookbook min-h-dvh px-3 pb-[calc(1rem+var(--timer-bar,0px))] pt-4 sm:px-10 sm:pb-[calc(2rem+var(--timer-bar,0px))] sm:pt-8" style={{ ...WOOD, ...SERIF, color: BOOK.ink, colorScheme: 'light' }}>
-      <div className="mx-auto max-w-[1120px]">{children}</div>
+    <div className="cookbook min-h-dvh px-3 pb-[calc(1rem+var(--timer-bar,0px))] pt-4 sm:px-10 sm:pb-[calc(2rem+var(--timer-bar,0px))] sm:pt-8" style={{ ...WOOD, ...SERIF, color: BOOK.ink, colorScheme: 'var(--cb-scheme)' }}>
+      <div className={`mx-auto max-w-[1120px] ${wide ? 'xl:max-w-[1440px]' : ''}`}>{children}</div>
     </div>
   )
 }
@@ -93,17 +94,17 @@ export function SideNav({ label, contents, chapters, comingSoon, units, current 
 /** Two facing pages from 768px up (the fold is painted behind them), one long page below that. */
 export function Book({ children }: { children: ReactNode }) {
   return (
-    <div className="book-cover relative mt-4 p-[6px] sm:p-[10px]" style={{ backgroundColor: '#7a3328', border: '4px solid #2a140e', boxShadow: 'inset 4px 4px 0 #9a4a3a, inset -4px -4px 0 #5a231b, 12px 14px 0 rgba(20,10,4,0.4)' }}>
-      <div className="book-paper relative" style={{ backgroundColor: BOOK.paper, boxShadow: `4px 0 0 #e6d8bf, 4px 4px 0 #cdbb9b, 0 4px 0 #e6d8bf` }}>
+    <div className="book-cover relative mt-4 p-[6px] sm:p-[10px]" style={{ backgroundColor: 'var(--cb-cover)', border: '4px solid #2a140e', boxShadow: 'inset 4px 4px 0 var(--cb-cover-hi), inset -4px -4px 0 var(--cb-cover-lo), 12px 14px 0 rgba(20,10,4,0.4)' }}>
+      <div className="book-paper relative" style={{ backgroundColor: BOOK.paper, boxShadow: `4px 0 0 var(--cb-pages), 4px 4px 0 var(--cb-pages-lo), 0 4px 0 var(--cb-pages)` }}>
         <div
           aria-hidden
           className="no-print pointer-events-none absolute inset-y-0 left-1/2 hidden w-[96px] -translate-x-1/2 md:block"
-          style={{ background: 'linear-gradient(90deg, transparent, rgba(120,85,45,0.10) 35%, rgba(90,60,30,0.30) 50%, rgba(120,85,45,0.10) 65%, transparent)' }}
+          style={{ background: 'linear-gradient(90deg, transparent, var(--cb-fold-side) 35%, var(--cb-fold) 50%, var(--cb-fold-side) 65%, transparent)' }}
         />
         <div
           aria-hidden
           className="no-print pointer-events-none absolute -top-[14px] right-[28px] z-10 h-[64px] w-[22px] md:right-[44px] md:h-[84px]"
-          style={{ backgroundColor: BOOK.rust, boxShadow: 'inset -4px 0 0 #7d261c', clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%)' }}
+          style={{ backgroundColor: '#a2382b', boxShadow: 'inset -4px 0 0 #7d261c', clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%)' }}
         />
         <div className="relative">{children}</div>
       </div>
@@ -125,7 +126,7 @@ export function Heading({ as: Tag = 'h2', children, className = 'text-[20px]', i
   return <Tag id={id} className={`font-bold leading-tight ${className}`}>{children}</Tag>
 }
 
-const FRAME = { backgroundColor: '#fff', border: '2px solid #cdbb9b', boxShadow: '4px 4px 0 rgba(70,45,20,0.22)' } as const
+const FRAME = { backgroundColor: 'var(--cb-frame)', border: '2px solid var(--cb-frame-edge)', boxShadow: '4px 4px 0 rgba(70,45,20,0.22)' } as const
 
 export interface PrintLabels { flip: string; open: string; enlarge: string; close: string }
 
@@ -144,11 +145,11 @@ export function Print({ recipe, photo, labels, thumb, eager, href }: { recipe: R
         <input type="checkbox" autoComplete="off" aria-label={`${labels.flip}: ${photo.alt}`} className="flip-toggle sr-only" />
         <span className="flip-card block">
           <span className="flip-face relative block p-2 pb-3" style={FRAME}>
-            <span aria-hidden className="absolute -top-[10px] left-1/2 h-[18px] w-[64px] -translate-x-1/2" style={{ backgroundColor: 'rgba(232,200,130,0.85)', borderLeft: '3px dotted #fffaf0', borderRight: '3px dotted #fffaf0' }} />
+            <span aria-hidden className="absolute -top-[10px] left-1/2 h-[18px] w-[64px] -translate-x-1/2" style={{ backgroundColor: 'rgba(232,200,130,0.85)', borderLeft: '3px dotted var(--cb-paper)', borderRight: '3px dotted var(--cb-paper)' }} />
             {/* eslint-disable-next-line @next/next/no-img-element -- the optimiser is off site-wide; these are already sized */}
             <img src={photoSrc(recipe, photo, thumb)} alt={photo.alt} {...size} loading={eager ? 'eager' : 'lazy'} decoding="async" className="block h-auto w-full" />
           </span>
-          <span className="flip-face flip-back block" style={{ ...FRAME, backgroundColor: '#fdf6e3' }}>
+          <span className="flip-face flip-back block" style={{ ...FRAME, backgroundColor: 'var(--cb-frame-back)' }}>
             <span className={`flex h-full flex-col overflow-auto p-2 text-center text-[13px] italic leading-snug sm:text-[16px] ${href ? 'pb-11' : ''}`}>
               {/* my-auto centres the line and still lets it scroll from the top if it is long. */}
               <span className="my-auto">{photo.about}</span>
@@ -159,7 +160,7 @@ export function Print({ recipe, photo, labels, thumb, eager, href }: { recipe: R
       {href && (
         <a
           href={href}
-          className={`invisible absolute bottom-2 left-1/2 flex min-h-[34px] -translate-x-1/2 items-center whitespace-nowrap border-2 px-3 text-[13px] font-bold group-has-[:checked]:visible ${FOCUS} focus-visible:outline-[#a2382b]`}
+          className={`invisible absolute bottom-2 left-1/2 flex min-h-[34px] -translate-x-1/2 items-center whitespace-nowrap border-2 px-3 text-[13px] font-bold group-has-[:checked]:visible ${FOCUS} focus-visible:outline-[color:var(--cb-rust)]`}
           style={DARK}
         >
           {labels.open}
@@ -171,7 +172,7 @@ export function Print({ recipe, photo, labels, thumb, eager, href }: { recipe: R
         aria-label={`${labels.enlarge}: ${photo.alt}`}
         title={labels.enlarge}
         // Top left: the bookmark ribbon hangs over the top right of the page on a phone.
-        className={`absolute left-1 top-1 flex h-[38px] w-[38px] cursor-pointer items-center justify-center border-2 hover:brightness-125 ${FOCUS} focus-visible:outline-[#a2382b]`}
+        className={`absolute left-1 top-1 flex h-[38px] w-[38px] cursor-pointer items-center justify-center border-2 hover:brightness-125 ${FOCUS} focus-visible:outline-[color:var(--cb-rust)]`}
         style={DARK}
       >
         <svg aria-hidden viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
@@ -208,7 +209,7 @@ export function Choice({ label, options }: { label: string; options: { text: str
               scroll={false}
               replace
               aria-current={o.current ? 'true' : undefined}
-              className={`flex min-h-[38px] items-center border-2 border-[#5a4430] px-3 text-[15px] aria-[current=true]:bg-[#3d2e1e] aria-[current=true]:text-[#e8d5b0] ${FOCUS} focus-visible:relative focus-visible:outline-[#a2382b]`}
+              className={`flex min-h-[38px] items-center border-2 border-[color:var(--cb-edge)] px-3 text-[15px] aria-[current=true]:bg-[color:var(--cb-btn)] aria-[current=true]:text-[color:var(--cb-btn-text)] ${FOCUS} focus-visible:relative focus-visible:outline-[color:var(--cb-rust)]`}
             >
               {o.text}
             </Link>
@@ -227,14 +228,14 @@ export function Ingredient({ children }: { children: ReactNode }) {
         <input
           type="checkbox"
           autoComplete="off"
-          className={`ing-box peer mt-[1px] h-[18px] w-[18px] shrink-0 cursor-pointer appearance-none rounded-none border-2 border-[#75644f] bg-white checked:border-[#5d7a35] checked:bg-[#7a9a4a] checked:shadow-[inset_0_0_0_2px_#fffaf0] ${FOCUS} focus-visible:outline-[#a2382b]`}
+          className={`ing-box peer mt-[1px] h-[18px] w-[18px] shrink-0 cursor-pointer appearance-none rounded-none border-2 border-[color:var(--cb-soft)] bg-[color:var(--cb-field)] checked:border-[#5d7a35] checked:bg-[#7a9a4a] checked:shadow-[inset_0_0_0_2px_var(--cb-paper)] ${FOCUS} focus-visible:outline-[color:var(--cb-rust)]`}
         />
-        <span className="ing-text peer-checked:text-[#75644f] peer-checked:line-through">{children}</span>
+        <span className="ing-text peer-checked:text-[color:var(--cb-soft)] peer-checked:line-through">{children}</span>
       </label>
     </li>
   )
 }
 
 export function Note({ children }: { children: ReactNode }) {
-  return <p className="note mt-4 px-4 py-3 text-[15px] leading-relaxed" style={{ backgroundColor: '#f6e9c8', borderLeft: '4px solid #d8a038' }}>{children}</p>
+  return <p className="note mt-4 px-4 py-3 text-[15px] leading-relaxed" style={{ backgroundColor: 'var(--cb-note)', borderLeft: '4px solid #d8a038' }}>{children}</p>
 }

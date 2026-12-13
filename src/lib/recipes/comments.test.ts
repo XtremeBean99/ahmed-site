@@ -1,6 +1,6 @@
 /**
  * The comments route, run against a stand-in for Upstash's REST API that holds
- * its sorted sets in memory. Nothing here can reach the real database.
+ * its sorted sets in memory, and for Resend's. Nothing here can reach the real database or send an email.
  */
 import assert from 'node:assert/strict'
 import { createServer, type Server } from 'node:http'
@@ -40,13 +40,25 @@ function run([name, key, ...args]: string[]): unknown {
   }
 }
 
+const emails: { to: string; subject: string; text: string }[] = []
+let emailDown = false
+
 let server: Server
 let route: typeof import('../../app/api/recipe-comments/route')
+let guestbook: typeof import('../../app/api/guestbook/route')
+let service: typeof import('../../services/recipe-comments')
 
 before(async () => {
   server = createServer(async (req, res) => {
     let body = ''
     for await (const chunk of req) body += chunk
+    if (req.url === '/emails') {
+      res.setHeader('content-type', 'application/json')
+      if (emailDown) { res.statusCode = 500; res.end('{"name":"internal_server_error","message":"down"}'); return }
+      emails.push(JSON.parse(body))
+      res.end('{"id":"1"}')
+      return
+    }
     const base64 = req.headers['upstash-encoding'] === 'base64'
     const encode = (v: unknown): unknown =>
       Array.isArray(v) ? v.map(encode) : typeof v === 'string' && base64 ? Buffer.from(v).toString('base64') : v
@@ -61,7 +73,12 @@ before(async () => {
   process.env.UPSTASH_REDIS_REST_URL = `http://127.0.0.1:${(server.address() as { port: number }).port}`
   process.env.UPSTASH_REDIS_REST_TOKEN = 'test'
   process.env.GUESTBOOK_ADMIN_KEY = 'admin-test'
+  process.env.RESEND_BASE_URL = process.env.UPSTASH_REDIS_REST_URL
+  process.env.RESEND_API_KEY = 'test'
+  process.env.FEATURE_REQUEST_TO_EMAIL = 'owner@example.com'
   route = await import('../../app/api/recipe-comments/route')
+  guestbook = await import('../../app/api/guestbook/route')
+  service = await import('../../services/recipe-comments')
 })
 
 after(() => server.close())
@@ -147,4 +164,37 @@ test('only the admin key deletes, and only from a header', async () => {
   assert.equal((await list('tiramisu')).length, 1)
   assert.equal((await remove({ 'x-admin-key': 'admin-test' })).status, 200)
   assert.deepEqual(await list('tiramisu'), [])
+})
+
+test('the forum lists the newest comments across recipes, and drops a deleted one', async () => {
+  const pause = () => new Promise((done) => setTimeout(done, 5))
+  await pause()
+  await post({ recipe: 'apple-pie', name: 'A', message: 'Older' })
+  await pause()
+  await post({ recipe: 'profiteroles', name: 'B', message: 'Newer' })
+  const latest = await service.listLatestComments()
+  assert.equal(latest.length, 20)
+  assert.deepEqual(latest.slice(0, 2).map((c) => [c.recipe, c.message]), [['profiteroles', 'Newer'], ['apple-pie', 'Older']])
+  await service.deleteComment('profiteroles', latest[0].id)
+  assert.equal((await service.listLatestComments())[0].message, 'Older')
+})
+
+test('each comment and guestbook entry is emailed to the owner, and refused ones are not', async () => {
+  emails.length = 0
+  await post({ recipe: 'apple-pie', name: 'Sam', message: 'Lovely crust' })
+  await post({ recipe: 'apple-pie', name: 'Bot', message: 'Buy', website: 'spam.example' })
+  await post({ recipe: 'apple-pie', name: '', message: 'Hi' })
+  const sign = await guestbook.POST(new NextRequest('http://localhost/api/guestbook', { method: 'POST', headers: { 'x-real-ip': '10.1.1.1' }, body: JSON.stringify({ name: 'Kim', message: 'Nice room' }) }))
+  assert.equal(sign.status, 200)
+  assert.deepEqual(emails.map((e) => [e.to, e.subject]), [['owner@example.com', 'Comment on Apple pie from Sam'], ['owner@example.com', 'Guestbook entry from Kim']])
+  assert.match(emails[0].text, /Lovely crust[^]*\/recipes\/apple-pie#comments/)
+  assert.match(emails[1].text, /Nice room/)
+})
+
+test('a comment is still saved when the email fails', async () => {
+  emailDown = true
+  const res = await post({ recipe: 'apple-pie', name: 'Sam', message: 'Still here' })
+  emailDown = false
+  assert.equal(res.status, 200)
+  assert.equal((await list('apple-pie'))[0].message, 'Still here')
 })

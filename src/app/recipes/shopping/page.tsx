@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Book, BOOK, Heading, SideNav, Tabletop, TopLink } from '@/components/recipes/Book'
 import { ShoppingList } from '@/components/recipes/ShoppingList'
+import { ThemeToggle } from '@/components/recipes/ThemeToggle'
 import { getDictionary } from '@/lib/i18n/server'
 import { recipeHref } from '@/lib/recipes/recipes'
 import { asUnits } from '@/lib/recipes/units'
@@ -22,6 +23,7 @@ export default async function ShoppingPage({ searchParams }: Props) {
       <nav className="no-print flex flex-wrap items-center gap-3">
         <TopLink href={recipeHref('', { units })}>{t.backToContents}</TopLink>
         <TopLink href="/">{t.backToRoom}</TopLink>
+        <ThemeToggle />
       </nav>
       <SideNav label={t.allRecipes} contents={t.contents} chapters={t.chapters} comingSoon={t.comingSoon} units={units} />
       <main>

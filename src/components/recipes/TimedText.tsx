@@ -39,7 +39,7 @@ export function TimedText({ text, slug, label }: { text: string; slug: string; l
             type="button"
             onClick={() => begin(part)}
             aria-label={t.timers.start.replace('{time}', part.text)}
-            className="timed inline cursor-pointer px-[2px] py-[10px] font-bold underline decoration-dotted decoration-2 underline-offset-4 hover:text-[#a2382b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a2382b]"
+            className="timed inline cursor-pointer px-[2px] py-[10px] font-bold underline decoration-dotted decoration-2 underline-offset-4 hover:text-[color:var(--cb-rust)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cb-rust)]"
           >
             {part.text}
           </button>

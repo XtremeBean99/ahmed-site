@@ -331,7 +331,7 @@ midnight and on tab return. The date is unknown until mount, so SSR and hydratio
 **The tour** (`RoomTour.tsx`, steps and target rects in `src/lib/room/tour.ts`): a spotlight inside the stage
 (stage coordinates, so it follows scale and pan) and a caption card fixed to the viewport. Phones pan each
 target to the centre. Arrow keys step, Escape closes (capture phase, before the room's own handlers). The last
-step can zoom straight to the desk.
+step is the guestbook: its button zooms to the desk and opens it. The pie has a step of its own.
 
 ## Daily challenge
 

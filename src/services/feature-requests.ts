@@ -1,5 +1,5 @@
-import { Resend } from 'resend'
 import { getRedis } from '@/lib/redis'
+import { emailOwner } from './owner-email'
 
 /**
  * Feature requests from the desk's Request app. Each one is emailed to the
@@ -21,20 +21,13 @@ async function store(req: FeatureRequest): Promise<void> {
 }
 
 async function email(req: FeatureRequest): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY
-  const to = process.env.FEATURE_REQUEST_TO_EMAIL
-  if (!apiKey || !to) throw new Error('Feature request email is not configured')
-  // Resend's shared sender only delivers to the account owner, which is exactly who this goes to.
-  const from = process.env.FEATURE_REQUEST_FROM_EMAIL || 'Room feature requests <onboarding@resend.dev>'
   const contactIsEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.contact)
-  const { error } = await new Resend(apiKey).emails.send({
-    from,
-    to,
+  await emailOwner({
+    sender: 'Room feature requests',
     subject: `Feature request from ${req.name || 'a visitor'}`,
     text: `${req.message}\n\nFrom: ${req.name || '(no name)'}\nContact: ${req.contact || '(none)'}\nAt: ${new Date(req.at).toISOString()}`,
     ...(contactIsEmail ? { replyTo: req.contact } : {}),
   })
-  if (error) throw new Error(`Resend: ${error.name}`)
 }
 
 /**

@@ -4,6 +4,9 @@ Moved out of CLAUDE.md on 13 October 2026, verbatim. The session log, the full r
 
 ## v32 onwards
 
+- **v40** `13 December 2026`: **Forum, dark recipes and emails.** The cookbook has light and dark pages and a forum of the
+  latest comments beside the contents. Every recipe comment and guestbook entry is emailed to the owner. The room tour
+  shows the pie and ends at the guestbook. One new storage key, `room-recipes-theme-v1`; Privacy Policy updated.
 - **v39** `13 December 2026`: **The turtle's flight.** Every few minutes Gurtle smells the pie on the windowsill, grows
   tiny wings, flies to it, burns his mouth and bounces off the bed back to the rug. See "The turtle's flight" in
   `docs/room.md`.

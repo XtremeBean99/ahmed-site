@@ -36,7 +36,7 @@ export function ContentsSearch({ index, hrefs, children }: { index: SearchEntry[
               enterKeyHint="search"
               placeholder={t.placeholder}
               aria-describedby="recipe-search-hint"
-              className="min-h-[38px] w-full border-2 bg-[#fffef5] px-3 text-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a2382b]"
+              className="min-h-[38px] w-full border-2 bg-[color:var(--cb-field)] px-3 text-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cb-rust)]"
               style={{ borderColor: BOOK.rule, color: BOOK.ink }}
             />
             <p id="recipe-search-hint" className="sr-only">{t.hint}</p>

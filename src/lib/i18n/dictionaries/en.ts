@@ -81,7 +81,7 @@ export const en = {
       back: 'Back',
       skip: 'Skip tour',
       progress: '{n} of {total}',
-      enter: 'Sit at the computer',
+      enter: 'Sign the guestbook',
       stay: 'Look around',
       steps: {
         welcome: {
@@ -90,7 +90,7 @@ export const en = {
         },
         computer: {
           title: 'The computer',
-          body: 'My README, a guestbook, a typing test and games: chess, mahjong, solitaire, snake and more. Click the monitor to sit down at the desk.',
+          body: 'My README, a guestbook, a typing test and games: chess, mahjong, solitaire, snake and more. Scores has a daily Minesweeper board: same for everyone, one try a day. Click the monitor to sit down at the desk.',
         },
         shelf: {
           title: 'The shelf',
@@ -100,9 +100,9 @@ export const en = {
           title: 'The window',
           body: 'It follows the time of day where you are and the real weather in Canberra. Click it to change the light.',
         },
-        bedside: {
-          title: 'The bedside table',
-          body: 'The book in the cubby is the guestbook: leave a note. The clock flips between 12 and 24 hours.',
+        pie: {
+          title: 'The pie',
+          body: 'Fresh out of the oven. Click it for my cookbook: recipes with photos, timers, a shopping list and comments.',
         },
         cat: {
           title: 'The cat',
@@ -112,9 +112,9 @@ export const en = {
           title: 'Music',
           body: 'My playlist. The speakers mute it and the iPod skips a track.',
         },
-        done: {
-          title: "That's the tour",
-          body: "There's more hidden around the room, so keep clicking. At the desk, Scores has a daily Minesweeper board: same for everyone, one try a day.",
+        guestbook: {
+          title: 'Last stop: the guestbook',
+          body: "It lives in the bedside table. Please sign it before you go: your name and a quick hello is plenty, and I'd love to know you came by. There's more hidden around the room too, so keep clicking.",
         },
       },
     },
@@ -214,6 +214,13 @@ export const en = {
       offline: 'Comments are offline right now.',
       error: 'Could not post. Try again.',
     },
+    forum: {
+      title: 'Forum',
+      intro: 'The latest comments from every recipe. To join in, open a recipe and leave one.',
+      empty: 'No comments yet. Open a recipe and be the first.',
+      offline: 'Comments are offline right now.',
+    },
+    theme: { dark: 'Dark mode', light: 'Light mode' },
     makes: 'Makes',
     time: 'Time',
     minutes: 'minutes',
@@ -2067,14 +2074,14 @@ export const en = {
       s3items: ['Respond to your enquiry or request', 'Maintain and improve the Site'],
       s3after: 'Your data is never sold or shared with third parties for marketing.',
       s4h: '4. Data Storage and Security',
-      s4p1: 'Guestbook entries, recipe comments, score boards, feature requests and rate-limit records are stored in an Upstash Redis database. Feature requests are also emailed to me using Resend. The Site is hosted by Vercel, which processes technical information about each request, such as your IP address, to deliver and protect the Site.',
+      s4p1: 'Guestbook entries, recipe comments, score boards, feature requests and rate-limit records are stored in an Upstash Redis database. Guestbook entries, recipe comments and feature requests are also emailed to me using Resend. The Site is hosted by Vercel, which processes technical information about each request, such as your IP address, to deliver and protect the Site.',
       s4p2: 'These providers may process information outside Australia. I follow standard practices to keep information and correspondence secure.',
       s5h: '5. Retention',
       s5b: 'The guestbook keeps the most recent 500 entries, each recipe keeps its most recent 200 comments, and the most recent 500 feature requests are kept. Each score board keeps its best 100 names, and a daily board is deleted 8 days after its last entry. Everything else is kept until removed. You may ask me by email to remove your entry, comment, score or request at any time. Email records are kept only as long as necessary to respond and for reasonable record-keeping.',
       s6h: '6. Cookies, Analytics and Local Storage',
       s6p1: 'This Site does not set cookies, and it does not use advertising pixels or social media tracking scripts.',
       s6p2: 'The Site uses Vercel Web Analytics and Vercel Speed Insights for anonymous, aggregated measurements such as page views and load times. They do not use cookies. Adding ?notrack to the end of the address once stops your browser sending them.',
-      s6p3: 'The Site saves things in your browser using local storage, such as settings, Paint drawings, saved games, best scores, your score board name and whether to post new bests automatically, discoveries, reading bookmarks, terminal files, recipe timers, shopping lists, favourite recipes and recipe notes. They stay on your device, except a score you post, or have chosen to have posted automatically, which is sent with the name you give. You can clear them through your browser settings.',
+      s6p3: 'The Site saves things in your browser using local storage, such as settings, Paint drawings, saved games, best scores, your score board name and whether to post new bests automatically, discoveries, reading bookmarks, terminal files, recipe timers, shopping lists, favourite recipes, recipe notes and whether you picked light or dark recipe pages. They stay on your device, except a score you post, or have chosen to have posted automatically, which is sent with the name you give. You can clear them through your browser settings.',
       s7h: '7. Your Rights',
       s7b: 'Under the Australian Privacy Principles, you have the right to access, correct, or request deletion of personal information held about you. To exercise these rights, contact me at the address below.',
       s8h: '8. Contact',

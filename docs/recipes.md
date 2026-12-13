@@ -16,6 +16,8 @@ v37 added the comments and v38 the cooking tools (see "Cooking tools"), both as 
 | Shopping list | `/recipes/shopping` (`src/app/recipes/shopping/page.tsx`), no index, no sitemap entry |
 | Full size photos | the corner button on a print opens a `popover`; no JavaScript |
 | Comments | `Comments.tsx`, `src/app/api/recipe-comments/`, `src/services/recipe-comments.ts`, tested by `comments.test.ts` |
+| Forum | `Forum.tsx`, beside the contents from 1280px up and under them below that: the newest 20 comments across every recipe (`listLatestComments`, reused for 30 seconds per server instance), read only, each linking to `#comments` on its recipe |
+| Light and dark | `ThemeToggle.tsx`, `theme-choice.ts` (tested), the `--cb-*` colours in `globals.css`. Follows the device until the visitor picks, which is saved in `room-recipes-theme-v1`. A script in `recipes/layout.tsx` applies it before the first paint. Paper always prints light. New colours go in all three variable blocks, never as hex in a component |
 | Chrome copy | `recipes` in `en.ts` |
 | Way in | the Recipes icon in Room's `deskShortcuts` (new tab, like Catan), and the hot pie on the room's windowsill |
 
@@ -51,6 +53,7 @@ v37 added the comments and v38 the cooking tools (see "Cooking tools"), both as 
     extras and for alternatives (the two pizza sauces), or the list adds up things nobody makes together.
 - A dish without `sections` is a photo page, listed under Coming soon (noindex, not in the sitemap). An ingredients-only section has
   `steps: []` and the page says the method is to come; only complete recipes get JSON-LD.
+- A dish with no particular source is credited `General method.`
 - Other people's recipes: credit them, write the method in our own words, never ship their photos. Most of the first
   30 were written up in December 2026 from a published source and adjusted to match the owner's photo, so they are not
   a record of exactly what was cooked. The same goes for the v37 additions: kabuli palao, profiteroles, apple pie,
@@ -64,7 +67,7 @@ v37 added the comments and v38 the cooking tools (see "Cooking tools"), both as 
 - **Versions:** a recipe's `swap` replaces whole ingredient or step lines (chilli's chipotle), picked with `?version=`.
 - Ingredient ticks and turned prints are plain checkboxes, and units, version, scale and tin live in the address, so
   reading a dish stores nothing. What the cooking tools keep is in "Saved data" below, and the Privacy Policy lists it.
-- **Comments** show as soon as they are posted, and nobody is notified. A name (32) and a message (500), newest 200
+- **Comments** show as soon as they are posted, and each is emailed to the owner (`src/services/owner-email.ts`). A name (32) and a message (500), newest 200
   kept per recipe. To remove one, list them for the ids, then delete with the guestbook admin key (PowerShell):
 
   ```powershell

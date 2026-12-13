@@ -4,6 +4,7 @@ import { adminKeyFrom, secretMatches, stripUnsafe } from '@/lib/input'
 import { checkRateLimit, getClientIp, hasUnlimitedName } from '@/lib/ratelimit'
 import { recipeBySlug } from '@/lib/recipes/recipes'
 import { recipeCommentSchema } from '@/lib/validations'
+import { notifyOwner } from '@/services/owner-email'
 import { addComment, deleteComment, listComments } from '@/services/recipe-comments'
 
 export async function GET(request: NextRequest) {
@@ -35,7 +36,10 @@ export async function POST(request: NextRequest) {
   if (!name || !message)
     return NextResponse.json({ error: 'Comment rejected.' }, { status: 400 })
   try {
-    return NextResponse.json({ success: true, comment: await addComment(parsed.data.recipe, { name, message }) })
+    const { recipe } = parsed.data
+    const comment = await addComment(recipe, { name, message })
+    await notifyOwner({ kind: `Comment on ${recipeBySlug(recipe)!.title}`, name, message, at: comment.at, url: `https://ahmedyhussain.com/recipes/${recipe}#comments` })
+    return NextResponse.json({ success: true, comment })
   } catch (e) { console.error('[recipe-comments] POST failed', e); return NextResponse.json({ error: 'Could not save right now.' }, { status: 500 }) }
 }
 

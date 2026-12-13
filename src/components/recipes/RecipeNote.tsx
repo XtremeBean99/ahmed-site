@@ -72,7 +72,7 @@ export function RecipeNote({ slug }: { slug: string }) {
               maxLength={1000}
               rows={4}
               placeholder={t.placeholder}
-              className="mt-3 block w-full resize-y border-2 bg-[#fffef5] p-3 text-[16px] leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a2382b]"
+              className="mt-3 block w-full resize-y border-2 bg-[color:var(--cb-field)] p-3 text-[16px] leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cb-rust)]"
               style={{ borderColor: BOOK.rule, color: BOOK.ink }}
             />
             <p role={blocked ? 'alert' : undefined} className="mt-1 text-[14px]" style={{ color: BOOK.soft }}>{blocked ? t.blocked : t.saved}</p>

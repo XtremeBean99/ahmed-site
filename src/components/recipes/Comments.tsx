@@ -7,15 +7,13 @@
 import { useState, type FormEvent } from 'react'
 import type { Dictionary } from '@/lib/i18n/dictionaries/en'
 import type { RecipeComment } from '@/services/recipe-comments'
+import { commentDay } from './comment-day'
 import { BOOK, DARK, FOCUS } from './theme'
 
 type Labels = Dictionary['recipes']['comments']
 
-// A fixed locale and time zone, so the server and the browser write the same date.
-const day = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Sydney' })
-
 // 16px: anything smaller makes iOS zoom in on focus.
-const FIELD = `mt-1 block w-full rounded-none border-2 bg-white px-3 py-2 text-[16px] ${FOCUS} focus-visible:outline-[#a2382b]`
+const FIELD = `mt-1 block w-full rounded-none border-2 bg-[color:var(--cb-field)] px-3 py-2 text-[16px] ${FOCUS} focus-visible:outline-[color:var(--cb-rust)]`
 
 export function Comments({ recipe, initial, labels }: { recipe: string; initial: RecipeComment[] | null; labels: Labels }) {
   const [comments, setComments] = useState(initial ?? [])
@@ -63,7 +61,7 @@ export function Comments({ recipe, initial, labels }: { recipe: string; initial:
         </label>
         {/* Honeypot: people never see it, form-filling bots do. */}
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-px w-px" />
-        <button type="submit" disabled={posting} className={`mt-4 min-h-[40px] cursor-pointer border-2 px-4 text-[15px] font-bold hover:brightness-125 disabled:opacity-60 ${FOCUS} focus-visible:outline-[#a2382b]`} style={DARK}>
+        <button type="submit" disabled={posting} className={`mt-4 min-h-[40px] cursor-pointer border-2 px-4 text-[15px] font-bold hover:brightness-125 disabled:opacity-60 ${FOCUS} focus-visible:outline-[color:var(--cb-rust)]`} style={DARK}>
           {posting ? labels.posting : labels.post}
         </button>
         <p role="status" className="mt-2 text-[15px]" style={{ color: BOOK.rust }}>{error}</p>
@@ -78,7 +76,7 @@ export function Comments({ recipe, initial, labels }: { recipe: string; initial:
               <p className="text-[14px]" style={{ color: BOOK.soft }}>
                 <span className="font-bold" style={{ color: BOOK.ink }}>{c.name}</span>
                 {' · '}
-                <time dateTime={new Date(c.at).toISOString()}>{day.format(c.at)}</time>
+                <time dateTime={new Date(c.at).toISOString()}>{commentDay(c.at)}</time>
               </p>
               <p className="mt-1 break-words text-[16px] leading-relaxed">{c.message}</p>
             </li>

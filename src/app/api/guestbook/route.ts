@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { guestbookSchema } from '@/lib/validations'
 import { addEntry, listEntries, deleteEntry, trimEntries } from '@/services/guestbook'
+import { notifyOwner } from '@/services/owner-email'
 import { checkRateLimit, getClientIp, hasUnlimitedName } from '@/lib/ratelimit'
 import { isSameSiteRequest } from '@/lib/csrf'
 import { getRedis } from '@/lib/redis'
@@ -47,6 +48,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Message rejected.' }, { status: 400 })
   try {
     const entry = await addEntry({ name: cleanName, message: cleanMsg })
+    await notifyOwner({ kind: 'Guestbook entry', name: cleanName, message: cleanMsg, at: Date.now(), url: 'https://ahmedyhussain.com/?app=guestbook' })
     return NextResponse.json({ success: true, entry })
   } catch (e) { console.error('[guestbook] POST failed', e); return NextResponse.json({ error: 'Could not save right now.' }, { status: 500 }) }
 }

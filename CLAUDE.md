@@ -8,11 +8,11 @@ Read this before touching code. It holds the rules and the map; the detail lives
 | `docs/catan.md` | Pixel Catan (`/catan`): engine, bots, UI, saves, tests |
 | `docs/gurtle.md` | Gurtle, the daily word ladder: engine, saves, streak board, mascot |
 | `docs/recipes.md` | The cookbook (`/recipes`): what is built, adding a dish, the cooking tools, the photo pipeline, and the original design |
-| `docs/history.md` | Session log v1-v39, the old roadmap, notes on the retired conventional site |
+| `docs/history.md` | Session log v1-v40, the old roadmap, notes on the retired conventional site |
 | `docs/archive/todo-2026.md` | Design logs and build plans (Catan CAT*, mobile MOB*, terminal TRM, snake SNK) |
 | `SECURITY-REVIEW.md` | Security status: what is open, fixed and accepted |
 
-Last consolidated: 13 December 2026 (the turtle's flight; see v39 in `docs/history.md`).
+Last consolidated: 13 December 2026 (forum, dark recipes and emails; see v40 in `docs/history.md`).
 
 ## What this project is
 
@@ -26,7 +26,7 @@ and the Inter/Playfair fonts were deleted in `4a6f3cb` (recover from `4a6f3cb^`)
 
 ## Current state
 
-v39 (13 December 2026). What each version added: `docs/history.md`.
+v40 (13 December 2026). What each version added: `docs/history.md`.
 
 ## Critical constraints
 
@@ -47,7 +47,7 @@ v39 (13 December 2026). What each version added: `docs/history.md`.
    prefs (`audio, lampOn, visitCount, volume, clock24h, sideTableOpen, sfx, sfxVolume, splashAt`),
    `room-discoveries-v1`, `room-paint-v1`, `room-reader-v1`, `room-terminal-fs-v1`, `room-terminal-history-v1`,
    `room-recipes-v1` (cookbook favourites, notes, shopping list, timers; tabs share it through `storage` events),
-   `catan-save-v2`, and the games namespace `ahmed-site:games:v1:*` (`src/lib/games/storage.ts`).
+   `room-recipes-theme-v1` (light or dark cookbook), `catan-save-v2`, and the games namespace `ahmed-site:games:v1:*` (`src/lib/games/storage.ts`).
    **The Privacy Policy (`legal.privacy` in `en.ts`) lists all of this.** A change that stores or sends anything
    new updates the policy and its date in the same change.
 3. **Secrets in env vars only** (`.env.example`). Without Upstash vars everything server-side fails soft
@@ -197,7 +197,7 @@ Gurtle (daily word ladder, public streak board, turtle mascot): `docs/gurtle.md`
 |---|---|---|
 | `UPSTASH_REDIS_REST_URL` / `_TOKEN` | guestbook, scores, daily, requests, recipe comments, rate limits | absent: fail soft; `KV_REST_API_URL` / `_TOKEN` (Vercel's names) work too |
 | `GUESTBOOK_ADMIN_KEY` | admin deletes and listing | header only, never a query param |
-| `RESEND_API_KEY`, `FEATURE_REQUEST_TO_EMAIL` | emailing feature requests | otherwise only stored |
+| `RESEND_API_KEY`, `FEATURE_REQUEST_TO_EMAIL` | emailing feature requests, guestbook entries and recipe comments | otherwise only stored |
 | `FEATURE_REQUEST_FROM_EMAIL` | optional sender | defaults to Resend's onboarding sender |
 
 ## Commands

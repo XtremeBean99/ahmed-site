@@ -996,7 +996,7 @@ const ALL: Recipe[] = [
     chapter: 'sweets',
     summary: 'A peanut and oat base, a dark layer of baked dates and a thick coat of chocolate.',
     makes: 'About 16 bars',
-    credit: { text: 'My own mix, not from one source.' },
+    credit: { text: 'General method.' },
     photos: [
       { name: 'in-the-tin', alt: 'Melted chocolate being spread over a tin of date and peanut bars', about: 'Spreading the melted chocolate over the date layer.' },
       { name: 'close-up', alt: 'A date and peanut bar with a bite-sized cross section showing', about: 'The layers: peanut base, dates and a coat of chocolate.' },
@@ -1030,7 +1030,7 @@ const ALL: Recipe[] = [
     summary: 'Banana fried in butter and brown sugar, with chocolate melting into it.',
     makes: '1 serve',
     minutes: 10,
-    credit: { text: 'My own mix, not from one source.' },
+    credit: { text: 'General method.' },
     photos: [{ name: 'finished', alt: 'Toast topped with caramelised banana halves and chocolate buttons', about: 'Chocolate buttons going soft on the hot banana.' }],
     sections: [
       {
@@ -1052,7 +1052,7 @@ const ALL: Recipe[] = [
     summary: 'Thick, cold and ready in five minutes.',
     makes: '2 to 3 glasses',
     minutes: 5,
-    credit: { text: 'A standard lassi, not from one source.' },
+    credit: { text: 'General method.' },
     photos: [{ name: 'in-the-blender', alt: 'Thick mango lassi in a blender jug', about: 'Blended until completely smooth.' }],
     sections: [
       {
@@ -1071,7 +1071,7 @@ const ALL: Recipe[] = [
     chapter: 'mains',
     summary: 'Afghan rice steamed over tender lamb, finished with sweet carrots and raisins.',
     makes: '6 serves',
-    credit: { text: 'Written up from the usual way of making it, not from one source.' },
+    credit: { text: 'General method.' },
     photos: [{ name: 'finished', alt: 'A large pot of rice covered in carrot strips and raisins', about: 'Carrots and raisins piled on top of the rice.' }],
     sections: [
       {
@@ -1165,7 +1165,7 @@ const ALL: Recipe[] = [
     tin: { shape: 'round', across: 23 },
     title: 'Apple pie',
     chapter: 'sweets',
-    summary: 'Granny Smith apples simmered with lemon and cinnamon, under a butter pastry lattice.',
+    summary: 'Granny Smith apples simmered with lemon, cinnamon and nutmeg, under a butter pastry lattice.',
     makes: '8 serves',
     credit: { text: 'My way with the apples, on a standard butter pastry.' },
     photos: [{ name: 'finished', alt: 'A deep golden apple pie with a woven lattice top', about: 'The lattice, baked until deep golden.' }],
@@ -1181,9 +1181,9 @@ const ALL: Recipe[] = [
       },
       {
         title: 'Apples and baking',
-        groups: [{ items: ['1.2 kg Granny Smith apples, peeled, cored and sliced', '2 tbsp lemon juice', '100 g sugar', '1 cinnamon stick', '2 tbsp cornflour', '1 tbsp butter', '1 egg beaten with 1 tbsp milk'] }],
+        groups: [{ items: ['1.2 kg Granny Smith apples, peeled, cored and sliced', '2 tbsp lemon juice', '100 g sugar', '1 cinnamon stick', '1/4 tsp ground nutmeg', '2 tbsp cornflour', '1 tbsp butter', '1 egg beaten with 1 tbsp milk'] }],
         steps: [
-          'Start by simmering the apples with the lemon juice, sugar and cinnamon stick, covered, over medium-low heat for 8 to 10 minutes, until just tender but holding their shape.',
+          'Start by simmering the apples with the lemon juice, sugar, cinnamon stick and nutmeg, covered, over medium-low heat for 8 to 10 minutes, until just tender but holding their shape.',
           'Mix the cornflour with {2 tbsp} cold water, stir it in and cook for 1 minute, until the juices thicken. Stir in the butter.',
           'Take out the cinnamon stick and cool the filling completely.',
           'Heat the oven to 200°C. Roll one disc to 30 cm, line a 23 cm pie dish and fill it.',
@@ -1200,7 +1200,7 @@ const ALL: Recipe[] = [
     chapter: 'sweets',
     summary: 'Crisp choux puffs filled with vanilla cream, with chocolate sauce and icing sugar.',
     makes: 'About 20',
-    credit: { text: 'Written up from the classic choux method, not from one source.' },
+    credit: { text: 'General method.' },
     photos: [{ name: 'finished', alt: 'Three large profiteroles drizzled with chocolate and dusted with icing sugar', about: 'Chocolate drizzle and plenty of icing sugar.' }],
     sections: [
       {

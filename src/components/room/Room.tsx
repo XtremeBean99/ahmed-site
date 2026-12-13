@@ -1375,7 +1375,7 @@ export function Room({ dict, readmeContent }: RoomProps) {
           onNext={() => setTourStep((i) => Math.min(TOUR_STEP_IDS.length - 1, (i ?? 0) + 1))}
           onBack={() => setTourStep((i) => Math.max(0, (i ?? 0) - 1))}
           onClose={closeTour}
-          onEnter={() => { closeTour(); handleEnter() }}
+          onEnter={() => { closeTour(); openDeskApp('guestbook') }}
         />
       )}
 

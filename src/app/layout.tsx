@@ -73,7 +73,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const dict = await getDictionary()
 
   return (
-    <html lang="en" className={minecraft.variable}>
+    // The cookbook's script puts the visitor's light or dark choice on <html> before hydration.
+    <html lang="en" className={minecraft.variable} suppressHydrationWarning>
       <body>
         <I18nProvider locale="en" dict={dict}>
           <MotionProvider>{children}</MotionProvider>

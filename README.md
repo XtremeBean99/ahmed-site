@@ -30,7 +30,7 @@ Reduced motion turns off decorative animation, never function.
 | Language | TypeScript 5 (strict) |
 | Styling | Tailwind CSS 3, Framer Motion 11 |
 | Storage | `localStorage` first; Upstash Redis for the guestbook, score boards, feature requests and rate limits |
-| Email | Resend (feature requests) |
+| Email | Resend (feature requests, guestbook entries, recipe comments) |
 | Validation | Zod 4 |
 | Hosting | Vercel, with Web Analytics and Speed Insights |
 
@@ -50,7 +50,7 @@ All optional for local work.
 |---|---|
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Guestbook, score boards, feature requests, rate limits. `KV_REST_API_URL` and `KV_REST_API_TOKEN` are accepted too. |
 | `GUESTBOOK_ADMIN_KEY` | Admin deletes and listing |
-| `RESEND_API_KEY`, `FEATURE_REQUEST_TO_EMAIL` | Emailing feature requests |
+| `RESEND_API_KEY`, `FEATURE_REQUEST_TO_EMAIL` | Emailing feature requests, guestbook entries and recipe comments |
 | `FEATURE_REQUEST_FROM_EMAIL` | Sender address (optional) |
 
 ## Layout

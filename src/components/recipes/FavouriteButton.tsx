@@ -19,8 +19,8 @@ export function FavouriteButton({ slug }: { slug: string }) {
       type="button"
       aria-pressed={on}
       onClick={() => cookbook.update((save) => withFavourite(save, slug))}
-      className="no-print mt-4 inline-flex min-h-[40px] items-center border-2 px-4 text-[16px] font-bold hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a2382b]"
-      style={on ? { ...DARK, backgroundColor: '#5a4430' } : DARK}
+      className="no-print mt-4 inline-flex min-h-[40px] items-center border-2 px-4 text-[16px] font-bold hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cb-rust)]"
+      style={on ? { ...DARK, backgroundColor: 'var(--cb-btn-on)' } : DARK}
     >
       <span aria-hidden className="mr-2">{on ? '★' : '☆'}</span>
       {t.button}

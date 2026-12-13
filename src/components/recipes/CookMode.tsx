@@ -14,7 +14,7 @@ export interface CookStep {
   ingredients: string[]
 }
 
-const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a2382b]'
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cb-rust)]'
 
 type WakeLockApi = { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> }
 
@@ -154,7 +154,7 @@ export function CookMode({ slug, title, steps }: { slug: string; title: string; 
 
   if (!mounted || !step) return null
 
-  const nav = 'min-h-[56px] flex-1 border-2 px-4 text-[20px] font-bold hover:brightness-125 disabled:opacity-40 disabled:hover:brightness-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a2382b]'
+  const nav = 'min-h-[56px] flex-1 border-2 px-4 text-[20px] font-bold hover:brightness-125 disabled:opacity-40 disabled:hover:brightness-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cb-rust)]'
 
   return (
     <>
@@ -170,12 +170,12 @@ export function CookMode({ slug, title, steps }: { slug: string; title: string; 
       <dialog
         ref={dialog}
         aria-label={title}
-        className="m-0 hidden h-dvh max-h-none w-screen max-w-none flex-col overflow-hidden border-0 p-0 text-[#3a3028] open:flex"
-        style={{ backgroundColor: '#fffaf0', fontFamily: 'Georgia, "Times New Roman", serif' }}
+        className="m-0 hidden h-dvh max-h-none w-screen max-w-none flex-col overflow-hidden border-0 p-0 text-[color:var(--cb-ink)] open:flex"
+        style={{ backgroundColor: 'var(--cb-paper)', fontFamily: 'Georgia, "Times New Roman", serif' }}
       >
         {open && (
           <>
-            <div className="flex shrink-0 items-center gap-3 border-b-2 px-4 py-2" style={{ borderColor: '#d8c8b0' }}>
+            <div className="flex shrink-0 items-center gap-3 border-b-2 px-4 py-2" style={{ borderColor: 'var(--cb-rule)' }}>
               <p className="min-w-0 flex-1 truncate text-[15px] font-bold">{title}</p>
               <button type="button" onClick={close} className={`min-h-[44px] min-w-[44px] border-2 px-4 text-[16px] font-bold hover:brightness-125 ${FOCUS}`} style={DARK}>
                 {t.cook.close}
@@ -184,16 +184,16 @@ export function CookMode({ slug, title, steps }: { slug: string; title: string; 
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-10">
               <div className="mx-auto max-w-[780px]">
-                <h2 ref={heading} tabIndex={-1} className="text-[15px] font-bold uppercase tracking-wide text-[#a2382b] outline-none">
+                <h2 ref={heading} tabIndex={-1} className="text-[15px] font-bold uppercase tracking-wide text-[color:var(--cb-rust)] outline-none">
                   {t.cook.progress.replace('{n}', String(index + 1)).replace('{total}', String(steps.length))}
-                  {step.section && <span className="mt-1 block text-[18px] normal-case tracking-normal text-[#3a3028]">{step.section}</span>}
+                  {step.section && <span className="mt-1 block text-[18px] normal-case tracking-normal text-[color:var(--cb-ink)]">{step.section}</span>}
                 </h2>
                 <p className="mt-5 text-[24px] leading-snug md:text-[30px]">
                   <TimedText text={step.text} slug={slug} label={step.label} />
                 </p>
 
                 {step.ingredients.length > 0 && (
-                  <details className="mt-8 border-2" style={{ borderColor: '#d8c8b0' }}>
+                  <details className="mt-8 border-2" style={{ borderColor: 'var(--cb-rule)' }}>
                     <summary className={`flex min-h-[48px] cursor-pointer items-center px-4 text-[17px] font-bold ${FOCUS}`}>{t.cook.ingredients}</summary>
                     <ul data-ingredients tabIndex={0} aria-label={t.cook.ingredients} className={`max-h-[34dvh] space-y-1 overflow-y-auto overscroll-contain px-4 pb-3 text-[17px] ${FOCUS}`}>
                       {step.ingredients.map((item, i) => <li key={i}>{item}</li>)}
@@ -203,8 +203,8 @@ export function CookMode({ slug, title, steps }: { slug: string; title: string; 
               </div>
             </div>
 
-            <div className="flex shrink-0 gap-3 border-t-2 px-4 py-3" style={{ borderColor: '#d8c8b0' }}>
-              <button type="button" onClick={back} disabled={index === 0} className={`${nav} border-[#5a4430] bg-[#fffaf0] text-[#3d2e1e]`}>
+            <div className="flex shrink-0 gap-3 border-t-2 px-4 py-3" style={{ borderColor: 'var(--cb-rule)' }}>
+              <button type="button" onClick={back} disabled={index === 0} className={`${nav} border-[color:var(--cb-edge)] bg-[color:var(--cb-paper)] text-[color:var(--cb-ink)]`}>
                 {t.cook.back}
               </button>
               <button type="button" onClick={() => forward()} className={nav} style={DARK}>

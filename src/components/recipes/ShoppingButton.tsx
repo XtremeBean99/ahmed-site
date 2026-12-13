@@ -27,8 +27,8 @@ export function ShoppingButton({ slug, scale, version }: { slug: string; scale: 
       <button
         type="button"
         onClick={press}
-        className="no-print mt-4 inline-flex min-h-[40px] items-center border-2 px-4 text-[16px] font-bold hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a2382b]"
-        style={same ? { ...DARK, backgroundColor: '#5a4430' } : DARK}
+        className="no-print mt-4 inline-flex min-h-[40px] items-center border-2 px-4 text-[16px] font-bold hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cb-rust)]"
+        style={same ? { ...DARK, backgroundColor: 'var(--cb-btn-on)' } : DARK}
       >
         {same && <span aria-hidden className="mr-2">&#10003;</span>}
         {label}

@@ -13,7 +13,7 @@ export function PrintButton({ className = '' }: { className?: string }) {
     <button
       type="button"
       onClick={() => window.print()}
-      className={`no-print inline-flex min-h-[40px] items-center border-2 px-4 text-[16px] font-bold hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a2382b] ${className}`}
+      className={`no-print inline-flex min-h-[40px] items-center border-2 px-4 text-[16px] font-bold hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cb-rust)] ${className}`}
       style={DARK}
     >
       {t.print}

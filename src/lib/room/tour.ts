@@ -3,7 +3,7 @@ import { CAT_SIZE, ROOM_OBJECTS, SIDE_TABLE_RECT, WINDOW_GLASS, type CatSpot } f
 /** A box on the 1408x768 stage. */
 export interface StageRect { x: number; y: number; w: number; h: number }
 
-export const TOUR_STEP_IDS = ['welcome', 'computer', 'shelf', 'window', 'bedside', 'cat', 'music', 'done'] as const
+export const TOUR_STEP_IDS = ['welcome', 'computer', 'shelf', 'window', 'pie', 'cat', 'music', 'guestbook'] as const
 export type TourStepId = (typeof TOUR_STEP_IDS)[number]
 
 const obj = (id: string): StageRect => {
@@ -17,7 +17,7 @@ const SHELF: StageRect = { x: 28, y: 88, w: 580, h: 200 }
 const MUSIC: StageRect = { x: 146, y: 292, w: 435, h: 218 }
 
 /**
- * What each step spotlights, padded a little. The first and last steps have
+ * What each step spotlights, padded a little. The first step has
  * no target: the card sits over the whole room. The cat moves between visits,
  * so its rect comes from where it sleeps today.
  */
@@ -27,9 +27,11 @@ export function tourTarget(id: TourStepId, cat: CatSpot): StageRect | null {
     case 'computer': return pad(obj('monitor'))
     case 'shelf': return pad(SHELF)
     case 'window': return pad(WINDOW_GLASS)
-    case 'bedside': return pad(SIDE_TABLE_RECT)
+    case 'pie': return pad(obj('pie'))
     case 'cat': return pad({ x: cat.x, y: cat.y, ...CAT_SIZE })
     case 'music': return pad(MUSIC)
+    // The whole table, not only the book in its cubby: the open drawer covers that.
+    case 'guestbook': return pad(SIDE_TABLE_RECT)
     default: return null
   }
 }

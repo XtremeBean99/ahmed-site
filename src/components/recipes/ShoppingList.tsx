@@ -10,7 +10,7 @@ import { cookbook } from '@/lib/recipes/store'
 import { useCookbook, useMounted } from '@/lib/recipes/use-cookbook'
 import type { UnitSystem } from '@/lib/recipes/units'
 
-const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a2382b]'
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cb-rust)]'
 const BUTTON = `inline-flex min-h-[40px] items-center border-2 px-4 text-[16px] font-bold hover:brightness-125 ${FOCUS}`
 
 type Copy = 'idle' | 'copied' | 'refused'
@@ -79,7 +79,7 @@ export function ShoppingList({ units }: { units: UnitSystem }) {
   const rows = (items: ShoppingRow[], label: string, kind: string) =>
     items.length > 0 && (
       <section aria-label={label} className="mt-5 first:mt-0">
-        <h3 className="text-[17px] font-bold text-[#a2382b]">{label}</h3>
+        <h3 className="text-[17px] font-bold text-[color:var(--cb-rust)]">{label}</h3>
         <ul className="mt-1">
           {items.map((r) => (
             <li key={`${kind}:${r.key}`}>
@@ -104,9 +104,9 @@ export function ShoppingList({ units }: { units: UnitSystem }) {
             const detail = [scaleText, swap?.label].filter(Boolean).join(', ')
             return (
               <li key={entry.slug} className="flex items-center gap-3 py-1">
-                <a href={recipeHref(entry.slug, { units, version: entry.version, scale: entry.scale })} className={`flex min-h-[40px] min-w-0 flex-1 flex-col justify-center text-[17px] font-bold leading-snug hover:text-[#a2382b] ${FOCUS}`}>
+                <a href={recipeHref(entry.slug, { units, version: entry.version, scale: entry.scale })} className={`flex min-h-[40px] min-w-0 flex-1 flex-col justify-center text-[17px] font-bold leading-snug hover:text-[color:var(--cb-rust)] ${FOCUS}`}>
                   <span>{recipe.title}</span>
-                  {detail && <span className="text-[14px] font-normal" style={{ color: '#75644f' }}>{detail}</span>}
+                  {detail && <span className="text-[14px] font-normal" style={{ color: 'var(--cb-soft)' }}>{detail}</span>}
                 </a>
                 <button type="button" onClick={() => remove(entry.slug)} aria-label={s.removeDish.replace('{title}', recipe.title)} className={`no-print ${BUTTON} shrink-0 text-[15px]`} style={DARK}>
                   {s.remove}
@@ -125,7 +125,7 @@ export function ShoppingList({ units }: { units: UnitSystem }) {
           {copy === 'refused' && s.copyFailed}
         </p>
         {copy === 'refused' && (
-          <textarea ref={fallback} readOnly value={text} rows={Math.min(14, text.split('\n').length + 1)} aria-label={s.title} className="no-print mt-1 w-full border-2 border-[#5a4430] bg-white p-2 text-[16px]" />
+          <textarea ref={fallback} readOnly value={text} rows={Math.min(14, text.split('\n').length + 1)} aria-label={s.title} className="no-print mt-1 w-full border-2 border-[color:var(--cb-edge)] bg-[color:var(--cb-field)] p-2 text-[16px]" />
         )}
       </div>
       <div>

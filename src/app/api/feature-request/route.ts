@@ -3,7 +3,7 @@ import { featureRequestSchema } from '@/lib/validations'
 import { listFeatureRequests, submitFeatureRequest } from '@/services/feature-requests'
 import { checkRateLimit, getClientIp, hasUnlimitedName } from '@/lib/ratelimit'
 import { isSameSiteRequest } from '@/lib/csrf'
-import { adminKeyFrom, BAD_WORDS, secretMatches, stripUnsafe } from '@/lib/input'
+import { adminKeyFrom, secretMatches, stripUnsafe } from '@/lib/input'
 
 /**
  * The desk's Request app: a visitor suggests a feature and it reaches the
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   if (website && website.length > 0) return NextResponse.json({ success: true }) // honeypot
 
   const clean = { name: stripUnsafe(name), contact: stripUnsafe(contact), message: stripUnsafe(message) }
-  if (clean.message.length < 5 || BAD_WORDS.test(clean.name)) return NextResponse.json({ error: 'Request rejected.' }, { status: 400 })
+  if (clean.message.length < 5) return NextResponse.json({ error: 'Request rejected.' }, { status: 400 })
   try {
     await submitFeatureRequest(clean)
     return NextResponse.json({ success: true })

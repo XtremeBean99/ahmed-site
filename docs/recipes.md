@@ -307,7 +307,7 @@ states). No em dashes in visitor-facing copy. Recipe text itself lives in the MD
 ## Later (needs a server route)
 
 "I made this" counts and star ratings would be the first new input route since feature requests: it copies the
-pattern exactly (CSRF, rate limit, honeypot, Zod, stripping and profanity checks), stores in Redis behind
+pattern exactly (CSRF, rate limit, honeypot, Zod, stripping), stores in Redis behind
 `src/services/recipes.ts` (`recipes:made:<slug>` counters; ratings as counts per star, no names or IPs), and
 fails soft without Upstash. Aggregate ratings then feed `aggregateRating` in the JSON-LD.
 

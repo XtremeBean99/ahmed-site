@@ -34,7 +34,7 @@ v39 (13 December 2026). What each version added: `docs/history.md`.
    Each POST runs, in order: CSRF (Origin/Referer must match the host, `src/lib/csrf.ts`), IP rate limit
    (`src/lib/ratelimit.ts`, Upstash with in-memory fallback; 60 an hour by default, and the names in
    `hasUnlimitedName` skip it), honeypot (`website` must be empty), Zod
-   (`src/lib/validations.ts`), then stripping and profanity checks (`src/lib/input.ts`). Admin DELETE/GET take
+   (`src/lib/validations.ts`), then stripping (`src/lib/input.ts`). Admin DELETE/GET take
    `GUESTBOOK_ADMIN_KEY` as `Authorization: Bearer` or `X-Admin-Key`, never a query param, rate-limited before
    the constant-time compare. Error text stays in server logs (Upstash errors can carry the token). A new
    input route copies this pattern.

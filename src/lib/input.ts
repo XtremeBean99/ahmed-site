@@ -13,8 +13,6 @@ export const stripUnsafe = (s: string) =>
     .replace(/<[^>]*>/g, '')
     .trim()
 
-export const BAD_WORDS = /\b(fuck|shit|cunt|nigg|faggot)\b/i // minimal; expand as needed
-
 /**
  * Constant-time secret comparison. Both sides are hashed first so the compare
  * is over fixed-length buffers and the secret's length does not leak.

@@ -101,10 +101,13 @@ test('junk is refused', async () => {
   assert.equal((await post({ recipe: 'no-such-dish', name: 'A', message: 'Hi' })).status, 400)
   assert.equal((await post({ recipe: 'brownies', name: '', message: 'Hi' })).status, 400)
   assert.equal((await post({ recipe: 'brownies', name: 'A', message: 'x'.repeat(501) })).status, 400)
-  assert.equal((await post({ recipe: 'brownies', name: 'A', message: 'well shit' })).status, 400)
   assert.equal((await post({ recipe: 'brownies', name: '<i></i>', message: 'Hi' })).status, 400)
   assert.equal((await route.GET(new NextRequest(`${URL_BASE}?recipe=nope`))).status, 400)
   assert.deepEqual(await list('brownies'), [])
+})
+
+test('swearing is not filtered', async () => {
+  assert.equal((await post({ recipe: 'naan', name: 'A', message: 'well shit' })).status, 200)
 })
 
 test('the honeypot swallows a bot without saving', async () => {

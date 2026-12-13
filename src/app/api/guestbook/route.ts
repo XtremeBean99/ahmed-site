@@ -4,7 +4,7 @@ import { addEntry, listEntries, deleteEntry, trimEntries } from '@/services/gues
 import { checkRateLimit, getClientIp, hasUnlimitedName } from '@/lib/ratelimit'
 import { isSameSiteRequest } from '@/lib/csrf'
 import { getRedis } from '@/lib/redis'
-import { adminKeyFrom, BAD_WORDS as BAD, secretMatches, stripUnsafe } from '@/lib/input'
+import { adminKeyFrom, secretMatches, stripUnsafe } from '@/lib/input'
 
 export async function GET(request: NextRequest) {
   // Health check: GET /api/guestbook?health=1 tests Redis connectivity
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   if (website && website.length > 0) return NextResponse.json({ success: true }) // honeypot
 
   const cleanName = stripUnsafe(name), cleanMsg = stripUnsafe(message)
-  if (!cleanName || !cleanMsg || BAD.test(cleanName) || BAD.test(cleanMsg))
+  if (!cleanName || !cleanMsg)
     return NextResponse.json({ error: 'Message rejected.' }, { status: 400 })
   try {
     const entry = await addEntry({ name: cleanName, message: cleanMsg })

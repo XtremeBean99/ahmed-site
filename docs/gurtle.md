@@ -81,7 +81,7 @@ streak only if the last daily was yesterday. `liveStreak` shows 0 once a whole d
 
 The longest daily streak is the one Gurtle score that goes public: game id `gurtle` in `HISCORE_GAMES`
 (higher is better), stored like every board in `hiscores:gurtle` and served by `/api/highscores`, so it gets
-that route's guards (CSRF, rate limit, honeypot, Zod, name stripping and profanity check). Besides the 1 to 3650
+that route's guards (CSRF, rate limit, honeypot, Zod, name stripping). Besides the 1 to 3650
 range, `isPlausibleScore` refuses a streak longer than the puzzles out so far (`gurtleNumber(today) + 1`, a
 day's grace for a fast clock). The browser still reports the number, so this keeps out junk, not a cheat.
 

@@ -4,12 +4,12 @@ import { highscoreSchema } from '@/lib/validations'
 import { listBoards, removeScore, submitScore } from '@/services/highscores'
 import { checkRateLimit, getClientIp, hasUnlimitedName } from '@/lib/ratelimit'
 import { isSameSiteRequest } from '@/lib/csrf'
-import { adminKeyFrom, BAD_WORDS, secretMatches, stripUnsafe } from '@/lib/input'
+import { adminKeyFrom, secretMatches, stripUnsafe } from '@/lib/input'
 import { HISCORE_GAME_IDS, isPlausibleScore } from '@/lib/games/highscores'
 
 /**
  * Public top 10 per desk game. Same guards as the guestbook: CSRF, IP rate
- * limit, honeypot, Zod, then stripping and a profanity check on the name; the
+ * limit, honeypot, Zod, then stripping of the name; the
  * score must be a whole number inside the game's plausible range. Scores are
  * reported by the browser, so this keeps out junk, not a determined cheat.
  */
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
   if (!isPlausibleScore(game, score)) return NextResponse.json({ error: 'Score rejected.' }, { status: 400 })
 
   const cleanName = stripUnsafe(name)
-  if (!cleanName || BAD_WORDS.test(cleanName)) return NextResponse.json({ error: 'Name rejected.' }, { status: 400 })
+  if (!cleanName) return NextResponse.json({ error: 'Name rejected.' }, { status: 400 })
   try {
     const rank = await submitScore(game, cleanName, score)
     return NextResponse.json({ success: true, rank })

@@ -3,7 +3,7 @@ import { dailyScoreSchema } from '@/lib/validations'
 import { listDailyBoard, submitDailyScore } from '@/services/highscores'
 import { checkRateLimit, getClientIp, hasUnlimitedName } from '@/lib/ratelimit'
 import { isSameSiteRequest } from '@/lib/csrf'
-import { BAD_WORDS, stripUnsafe } from '@/lib/input'
+import { stripUnsafe } from '@/lib/input'
 import { DAILY_GAMES, dailyDate, isAcceptedDailyDate, type DailyGameId } from '@/lib/games/daily'
 import { isPlausibleScore } from '@/lib/games/highscores'
 
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   if (!isPlausibleScore(game, score)) return NextResponse.json({ error: 'Score rejected.' }, { status: 400 })
 
   const cleanName = stripUnsafe(name)
-  if (!cleanName || BAD_WORDS.test(cleanName)) return NextResponse.json({ error: 'Name rejected.' }, { status: 400 })
+  if (!cleanName) return NextResponse.json({ error: 'Name rejected.' }, { status: 400 })
   try {
     const rank = await submitDailyScore(game, date, cleanName, score)
     return NextResponse.json({ success: true, rank })

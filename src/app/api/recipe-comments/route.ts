@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { isSameSiteRequest } from '@/lib/csrf'
-import { adminKeyFrom, BAD_WORDS, secretMatches, stripUnsafe } from '@/lib/input'
+import { adminKeyFrom, secretMatches, stripUnsafe } from '@/lib/input'
 import { checkRateLimit, getClientIp, hasUnlimitedName } from '@/lib/ratelimit'
 import { recipeBySlug } from '@/lib/recipes/recipes'
 import { recipeCommentSchema } from '@/lib/validations'
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
   // Line breaks become spaces first, or stripping would glue the words together.
   const clean = (s: string) => stripUnsafe(s.replace(/\s+/g, ' '))
   const name = clean(parsed.data.name), message = clean(parsed.data.message)
-  if (!name || !message || BAD_WORDS.test(name) || BAD_WORDS.test(message))
+  if (!name || !message)
     return NextResponse.json({ error: 'Comment rejected.' }, { status: 400 })
   try {
     return NextResponse.json({ success: true, comment: await addComment(parsed.data.recipe, { name, message }) })

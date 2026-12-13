@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { dailyScoreSchema } from '@/lib/validations'
 import { listDailyBoard, submitDailyScore } from '@/services/highscores'
-import { checkRateLimit, getClientIp } from '@/lib/ratelimit'
+import { checkRateLimit, getClientIp, hasUnlimitedName } from '@/lib/ratelimit'
 import { isSameSiteRequest } from '@/lib/csrf'
 import { BAD_WORDS, stripUnsafe } from '@/lib/input'
 import { DAILY_GAMES, dailyDate, isAcceptedDailyDate, type DailyGameId } from '@/lib/games/daily'
@@ -28,12 +28,13 @@ export async function POST(request: NextRequest) {
     const ok = isSameSiteRequest(request.headers.get('origin'), request.headers.get('referer'), host)
     if (!ok) return NextResponse.json({ success: true }) // silently reject cross-origin
   }
+  // Read first: the name decides whether the limit applies. A body that is not JSON still counts towards it.
+  const body: unknown = await request.json().catch(() => undefined)
   const ip = getClientIp(request.headers)
-  if (!(await checkRateLimit(`daily:${ip}`, 10)).allowed)
+  if (!hasUnlimitedName(body) && !(await checkRateLimit(`daily:${ip}`, 100)).allowed)
     return NextResponse.json({ error: 'Too many submissions. Try again later.' }, { status: 429 })
 
-  let body: unknown
-  try { body = await request.json() } catch { return NextResponse.json({ error: 'Invalid body.' }, { status: 400 }) }
+  if (body === undefined) return NextResponse.json({ error: 'Invalid body.' }, { status: 400 })
   const parsed = dailyScoreSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: 'Invalid input.' }, { status: 400 })
   const { game, date, name, score, website } = parsed.data

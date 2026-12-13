@@ -41,7 +41,7 @@ again), `on` posts at once with a short notice, `off` does nothing. Runs end at 
 of chips), and leaving the app checks too; closing the tab does not. Blackjack bests at or below the 1000 stake are
 ignored. The prompt takes every keydown in the capture phase (games listen on `window`) and portals into the
 full-screen element. While `on`, the daily Minesweeper and Gurtle post forms are hidden. `request`
-(`DeskRequest.tsx`): name and contact optional, message 5..1000, `POST /api/feature-request` (3/hr per IP).
+(`DeskRequest.tsx`): name and contact optional, message 5..1000, `POST /api/feature-request` (30/hr per IP).
 `terminal` (`DeskTerminal.tsx` + `TermEditor.tsx`, engine in `src/lib/terminal/`): a client-only Linux
 shell. `shell/` is an async bash interpreter (quoting, expansions, arrays, arithmetic, control flow,
 functions, pipes, redirections, heredocs, aliases, `~/.bashrc`; an 8 s busy-time budget and Ctrl+C abort

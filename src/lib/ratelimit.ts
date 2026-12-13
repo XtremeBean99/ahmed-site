@@ -1,8 +1,8 @@
 import { getRedis } from '@/lib/redis'
 
 /**
- * Fixed-window rate limiter: 5 requests per hour per key by default; pass
- * `max` to raise the ceiling for a specific route (admin deletes).
+ * Fixed-window rate limiter: 60 requests per hour per key by default; pass
+ * `max` to set a different ceiling for a route.
  *
  * Primary store is Upstash Redis (INCR + EXPIRE), so limits survive
  * serverless cold starts and apply across concurrent instances. When the
@@ -11,7 +11,7 @@ import { getRedis } from '@/lib/redis'
  */
 const WINDOW_S = 60 * 60
 const WINDOW_MS = WINDOW_S * 1000
-const MAX_REQUESTS = 5
+const MAX_REQUESTS = 60
 
 interface Entry {
   count: number
@@ -66,6 +66,19 @@ export async function checkRateLimit(
     }
   }
   return checkMemory(key, max)
+}
+
+/**
+ * Names the owner lets post without a rate limit: exactly "Jaiyana", or anything
+ * containing "Xtreme", in any case. Names are not verified, so anyone who types
+ * one gets the exemption. Takes the raw, unvalidated body of a visitor POST;
+ * never use it on an admin route, where the limit protects the key.
+ */
+export function hasUnlimitedName(body: unknown): boolean {
+  const name = (body as { name?: unknown } | null | undefined)?.name
+  if (typeof name !== 'string') return false
+  const lower = name.trim().toLowerCase()
+  return lower === 'jaiyana' || lower.includes('xtreme')
 }
 
 /**

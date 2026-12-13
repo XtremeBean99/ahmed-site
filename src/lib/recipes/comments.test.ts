@@ -113,9 +113,25 @@ test('the honeypot swallows a bot without saving', async () => {
   assert.deepEqual(await list('brownies'), [])
 })
 
-test('one visitor can only post five times an hour', async () => {
-  for (let i = 0; i < 5; i++) assert.equal((await post({ recipe: 'focaccia', name: 'A', message: `n${i}` }, '10.9.9.9')).status, 200)
+test('one visitor can only post sixty times an hour', async () => {
+  for (let i = 0; i < 60; i++) assert.equal((await post({ recipe: 'focaccia', name: 'A', message: `n${i}` }, '10.9.9.9')).status, 200)
   assert.equal((await post({ recipe: 'focaccia', name: 'A', message: 'again' }, '10.9.9.9')).status, 429)
+})
+
+test('Jaiyana and Xtreme names skip the limit, and nobody else does', async () => {
+  const ip = '10.9.9.8'
+  const status = async (name: unknown) => (await post({ recipe: 'focaccia', name, message: 'Hi' }, ip)).status
+  for (let i = 0; i < 61; i++) assert.equal(await status('Jaiyana'), 200)
+  // Exempt posts are not counted, so the address still has its full allowance.
+  for (let i = 0; i < 60; i++) assert.equal(await status('A'), 200)
+  for (const name of ['A', 'Jaiyana2', '', 7, null]) assert.equal(await status(name), 429)
+  for (const name of ['jaiyana ', 'XtremeBean99', 'the xtreme one']) assert.equal(await status(name), 200)
+})
+
+test('a body that is not JSON is refused, and still counts towards the limit', async () => {
+  const bad = async () => (await route.POST(new NextRequest(URL_BASE, { method: 'POST', headers: { 'x-real-ip': '10.9.9.7' }, body: '{' }))).status
+  for (let i = 0; i < 60; i++) assert.equal(await bad(), 400)
+  assert.equal(await bad(), 429)
 })
 
 test('only the admin key deletes, and only from a header', async () => {

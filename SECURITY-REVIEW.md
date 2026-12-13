@@ -29,6 +29,8 @@ July and September 2026 review it replaces covered pages and routes that no long
 
 ## Accepted
 
+- Visitor posts named "Jaiyana" or containing "Xtreme" skip the rate limit, at the owner's request. Names are not
+  verified, so anyone who types one can post without limit. Admin routes have no such exemption.
 - `style-src 'unsafe-inline'`: React and Framer Motion write inline styles.
 - Non-page responses keep the baseline CSP from `next.config.ts`, which still has `script-src 'unsafe-inline'`.
 - Scores are reported by the browser; range checks keep out junk, not a determined cheat.

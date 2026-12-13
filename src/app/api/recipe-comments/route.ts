@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { isSameSiteRequest } from '@/lib/csrf'
 import { adminKeyFrom, BAD_WORDS, secretMatches, stripUnsafe } from '@/lib/input'
-import { checkRateLimit, getClientIp } from '@/lib/ratelimit'
+import { checkRateLimit, getClientIp, hasUnlimitedName } from '@/lib/ratelimit'
 import { recipeBySlug } from '@/lib/recipes/recipes'
 import { recipeCommentSchema } from '@/lib/validations'
 import { addComment, deleteComment, listComments } from '@/services/recipe-comments'
@@ -19,11 +19,12 @@ export async function POST(request: NextRequest) {
     const ok = isSameSiteRequest(request.headers.get('origin'), request.headers.get('referer'), host)
     if (!ok) return NextResponse.json({ success: true }) // silently reject cross-origin
   }
-  if (!(await checkRateLimit(`recipe-comment:${getClientIp(request.headers)}`)).allowed)
+  // Read first: the name decides whether the limit applies. A body that is not JSON still counts towards it.
+  const body: unknown = await request.json().catch(() => undefined)
+  if (!hasUnlimitedName(body) && !(await checkRateLimit(`recipe-comment:${getClientIp(request.headers)}`)).allowed)
     return NextResponse.json({ error: 'Too many comments. Try again later.' }, { status: 429 })
 
-  let body: unknown
-  try { body = await request.json() } catch { return NextResponse.json({ error: 'Invalid body.' }, { status: 400 }) }
+  if (body === undefined) return NextResponse.json({ error: 'Invalid body.' }, { status: 400 })
   if ((body as { website?: unknown } | null)?.website) return NextResponse.json({ success: true }) // honeypot
   const parsed = recipeCommentSchema.safeParse(body)
   if (!parsed.success || !recipeBySlug(parsed.data.recipe)) return NextResponse.json({ error: 'Invalid input.' }, { status: 400 })

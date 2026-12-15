@@ -84,7 +84,7 @@ v37 added the comments and v38 the cooking tools (see "Cooking tools"), both as 
   ```powershell
   Invoke-RestMethod -Method Delete -Headers @{ 'X-Admin-Key' = $env:GUESTBOOK_ADMIN_KEY } "https://ahmedyhussain.com/api/recipe-comments?recipe=pizza&id=PASTE-ID"
   ```
-- The cookbook is set in Georgia, not the room's Chakra Petch.
+- The cookbook is set in Georgia, not the room's pixel font, which was hard to read at these sizes.
 
 ## Cooking tools (v38)
 

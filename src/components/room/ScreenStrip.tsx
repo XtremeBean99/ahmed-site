@@ -88,7 +88,8 @@ export function ScreenStrip({
         <span style={{ fontVariantNumeric: 'tabular-nums' }}>{shown}</span>
       </StripButton>
       {title && (
-        <span className="truncate" style={{ fontSize: portrait ? 12 : 10, color: ARCADE.ink }}>
+        // A phone's title wraps instead of being cut short.
+        <span className={portrait ? 'line-clamp-3' : 'truncate'} style={{ fontSize: portrait && title.split(' ').some((word) => word.length > 8) ? 8 : 10, lineHeight: portrait ? 1.35 : undefined, color: ARCADE.ink }}>
           {title}
         </span>
       )}
@@ -125,7 +126,7 @@ export function ScreenStrip({
   return (
     <div className="flex items-center justify-between gap-2 px-[5px] h-7 border-b flex-shrink-0" style={barStyle}>
       {left}
-      <div className="flex items-center gap-1.5 flex-shrink-0">
+      <div className="flex items-center gap-1 flex-shrink-0">
         {children}
         {fs?.supported && (
           <StripButton onClick={fs.toggle}>{fs.active ? fsText.exitFullscreen : fsText.fullscreen}</StripButton>
@@ -160,6 +161,7 @@ export function StripButton({
     <ArcadeButton
       tone="dark"
       size={portrait ? 'xl' : 'sm'}
+      className="flex-shrink-0"
       pressed={pressed}
       ariaLabel={ariaLabel}
       title={title}

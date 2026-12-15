@@ -212,7 +212,7 @@ Source art is organised by category under `assets/pixel-art/`:
 Palette: warm dusk bedroom — wall #4a3e3a, wood #6b4d3a/#5a3d2a/#4a3020, floor #3a2820,
 bezel #2a2220; lamp amber from the left, dusk-blue window light from the right; clean 1 px
 outlines, no anti-aliasing. UI palette for bubbles/toasts: #3d2e1e fill, #5a4430 border,
-#e8d5b0 text. Lettering: Chakra Petch, SIL Open Font License, through `next/font/google` in `layout.tsx` (`--font-pixel`; the pixel font was retired in v41)
+#e8d5b0 text. Pixel font: `src/fonts/Minecraft.ttf` (fan recreation, free for personal use), at 133% with a hairline stroke
 via `next/font/local` → `--font-pixel`, fallback `"Courier New", monospace`.
 Lighting variants: `public/room/lighting/<state>/` generated from the `public/room/`
 originals (dusk = originals); regenerate with `npm run lighting` after ANY sprite

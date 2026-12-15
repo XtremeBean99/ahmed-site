@@ -238,7 +238,7 @@ export function GameTutorial({
             </ArcadeButton>
           </div>
           <h3 style={{ fontSize: 12, lineHeight: portrait ? '16px' : '14px', margin: portrait ? '6px 0 6px' : '4px 0 6px' }}>{current.title}</h3>
-          <div id={bodyId} aria-live="polite" className="overflow-y-auto" style={{ height: h, fontSize: portrait ? 12 : 10, lineHeight: portrait ? '16px' : '14px' }}>
+          <div id={bodyId} aria-live="polite" className="overflow-y-auto" style={{ height: h, fontSize: portrait ? 12 : 10, lineHeight: portrait ? '18px' : '15px' }}>
             <p style={{ margin: 0 }}>{current.body}</p>
             {current.extra}
           </div>

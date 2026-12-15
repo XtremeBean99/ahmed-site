@@ -171,12 +171,12 @@ function MenuView({
   onHelpSolitaire: (e: React.MouseEvent) => void
   onHelpFour: (e: React.MouseEvent) => void
 }) {
-  const size = portrait ? 'xl' : 'md'
-  const font = portrait ? 12 : 10
+  const size = portrait ? 'xl' : 'sm'
+  const font = portrait ? 12 : 9
 
   const row = (label: string, children: React.ReactNode, stack = false) => (
     <div className={portrait || stack ? 'flex flex-col' : 'flex items-center'} style={{ gap: portrait ? 3 : 6 }}>
-      <span className="flex-shrink-0" style={{ width: portrait || stack ? undefined : 62, fontSize: font, color: MUTED, lineHeight: 1.1, ...PIXEL_FONT }}>{label}</span>
+      <span className="flex-shrink-0" style={{ width: portrait || stack ? undefined : 94, fontSize: font, color: MUTED, lineHeight: 1.1, ...PIXEL_FONT }}>{label}</span>
       <div className="flex flex-wrap" style={{ gap: 4 }}>{children}</div>
     </div>
   )
@@ -249,7 +249,7 @@ function MenuView({
         ) : (
           <div className="absolute inset-0 flex flex-col" style={{ padding: 8, gap: 6 }}>
             <div className="flex-shrink-0 flex justify-center" style={{ minHeight: 22 }}>{resumeBtn}</div>
-            <div className="flex-1 min-h-0 grid" style={{ gridTemplateColumns: '1fr 1.15fr', gap: 8 }}>
+            <div className="flex-1 min-h-0 grid" style={{ gridTemplateColumns: '1fr 1.4fr', gap: 8 }}>
               <ArcadePanel className="px-3 py-2 flex flex-col min-h-0" style={{ ...panelStyle, justifyContent: 'space-between' }}>
                 <div style={panelStyle}>
                   <PanelTitle text={labels.modeSolitaire} help={onHelpSolitaire} />

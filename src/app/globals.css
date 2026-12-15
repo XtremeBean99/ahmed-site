@@ -43,6 +43,19 @@
 }
 
 
+/* The pixel font has one thin weight: a hairline stroke in the text's own colour makes it bolder. */
+[style*='--font-pixel'] {
+  -webkit-text-stroke-width: 0.25px;
+}
+
+/* Touch inputs stay at 16px so iOS does not zoom, which the size-adjust makes large: shrink only the hint. */
+@media (pointer: coarse) {
+  [style*='--font-pixel'] :is(input, textarea)::placeholder,
+  :is(input, textarea)[style*='--font-pixel']::placeholder {
+    font-size: 12px;
+  }
+}
+
 /* ---- Room page ambient animations ---- */
 @keyframes lamp-glow {
   0%, 100% { opacity: 0.9; }

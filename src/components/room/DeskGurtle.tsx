@@ -274,7 +274,7 @@ function Keyboard({ width, portrait, compact, labels, onLetter, onEnter, onDelet
         ...PIXEL_FONT,
         width: w,
         height: keyH,
-        fontSize: portrait ? (w > keyW ? 10 : 14) : (w > keyW ? 9 : 10),
+        fontSize: portrait ? (w > keyW ? 8 : 14) : (w > keyW ? 7.5 : 10),
         lineHeight: 1,
         color: '#3a2820',
         textTransform: 'uppercase',

@@ -235,7 +235,7 @@ function ChipButton({
         style={{ width: 44, height: 44 }}
       >
         <ChipSvg value={value} size={36} />
-        <span className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ ...PIXEL_FONT, fontSize: 10, color: CREAM }}>
+        <span className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ ...PIXEL_FONT, fontSize: 9, color: CREAM, textShadow: '1px 0 0 #1a0e04, -1px 0 0 #1a0e04, 0 1px 0 #1a0e04, 0 -1px 0 #1a0e04' }}>
           {value}
         </span>
       </button>

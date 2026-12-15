@@ -73,7 +73,8 @@ export function DeskIcon({ label, tooltip, href, icon, iconSize = 32, portraitSi
       </div>
       <span
         className={`text-center leading-tight ${portrait ? 'text-[11px] max-w-[72px]' : 'text-[9px] max-w-[56px]'} text-[#2a2520]`}
-        style={{ fontFamily: 'var(--font-pixel), "Courier New", monospace', textShadow: 'none' }}
+        // Long names (Minesweeper) shrink to stay inside their column.
+        style={{ fontFamily: 'var(--font-pixel), "Courier New", monospace', textShadow: 'none', fontSize: label.length > 9 ? (portrait ? 9 : 7.5) : undefined }}
       >
         {label}
       </span>

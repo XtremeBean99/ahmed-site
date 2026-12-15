@@ -12,7 +12,7 @@ Read this before touching code. It holds the rules and the map; the detail lives
 | `docs/archive/todo-2026.md` | Design logs and build plans (Catan CAT*, mobile MOB*, terminal TRM, snake SNK) |
 | `SECURITY-REVIEW.md` | Security status: what is open, fixed and accepted |
 
-Last consolidated: 15 December 2026 (recipe reviews and photos, smooth font; see v41 in `docs/history.md`).
+Last consolidated: 16 December 2026 (recipe reviews and photos, bigger pixel font; see v41 in `docs/history.md`).
 
 ## What this project is
 
@@ -58,8 +58,9 @@ v41 (15 December 2026). What each version added: `docs/history.md`.
 5. **Books and the film are static assets** (`public/books/<id>.json` from `scripts/extract-books.mjs`,
    `public/video/shrek.mp4`), never services.
 6. **Room palette:** warm brown/mauve pixel art; UI bubbles `#3d2e1e` fill, `#5a4430` border, `#e8d5b0` text;
-   app screens `#faf8f5` / `#fffef5` / `#e8e0d8` (`ARCADE` in `pixel-ui.tsx`). Lettering is Chakra Petch (`next/font/google`,
-   self-hosted at build), smooth since v41; its variable is still called `--font-pixel`. Pixel art is plain `<img>` with `image-rendering: pixelated`, never `next/image`;
+   app screens `#faf8f5` / `#fffef5` / `#e8e0d8` (`ARCADE` in `pixel-ui.tsx`). Pixel font `--font-pixel`
+   (`src/fonts/Minecraft.ttf`), drawn at 133% of its CSS size (`size-adjust` in `layout.tsx`) and thickened by a hairline
+   stroke (`globals.css`), so a 12 px label takes 16 px of room. Pixel art is plain `<img>` with `image-rendering: pixelated`, never `next/image`;
    the image optimiser is off (`images.unoptimized`), so keep it off unless something truly needs it.
 7. **Audio paths are case-sensitive on Vercel.** Keep `public/audio/` kebab-case lowercase. Tracks ship as
    `public/audio/<id>.m4a` encoded by `bash scripts/encode-audio.sh` from the MP3 masters in `assets/audio/`

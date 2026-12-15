@@ -156,10 +156,10 @@ time in LED green #35e65c on the blank face — digit plane (679,409) 43×22, sk
 1 Hz colon blink gated by reduced motion, updates every 10 s; click toggles 12/24 h via
 `clock24h` pref) · VHS and shelf games (`SHELF_ITEMS` in `objects.ts`, built from the generated
 `shelf-games.ts`: nine 3-frame sprites right of the books, play-once-hold, in paint order: three VHS sleeves
-standing spine out (the film's cover on the side), a chessboard leaning on the wall with chessmen in front, two
-floppies, an open card box, the Breakout cartridge, a candybar phone, three mahjong tiles, the A+K cards with chip
-stacks, the Pong cartridge. Tall things lean on the back wall and small ones stand in front, packed from x ~255
-to ~477 on the front lip so the last quarter of the shelf stays bare. They overlap, so each passes
+standing spine out (the film's cover on the side), the folded chess box with the mine (Minesweeper) on top, the
+mahjong case with the blackjack box and the apple (Snake) on it, the Breakout cartridge, the closed card box, the
+Pong cartridge. Every set is packed away, and the desk
+close-up's shelf has the same layout. They overlap, so each passes
 `hitPath` to AnimatedSprite: the box lets the pointer through and only a clip-path pixel mask takes
 it, and the later sprite in the list is the one in front; a game zooms to the desk and opens that app through
 `openDeskApp` → `pendingApp`/`initialApp`, the VHS plays the film (`playTape`), and DeskView's open event counts the
@@ -196,7 +196,7 @@ Source art is organised by category under `assets/pixel-art/`:
   `minesweeper`, `solitaire`, `breakout`, `snake`, `mahjong`, `blackjack`, `pong`, each
   `<id>.png`/`<id>2.png`/`<id>3.png`) are generated, not hand-drawn. Their textures and palette live in
   `scripts/shelf-art.mjs`, shared with the desk close-up's shelf (`draw-desk-shelf-items.mjs`, which draws the
-  same objects straight on, back-wall ones lifted a few px). `scripts/draw-shelf-games.mjs` places the
+  same objects straight on). `scripts/draw-shelf-games.mjs` places the
   textured faces in the shelf's own 3D space (u along the shelf, v up, w depth 0 front lip..1 back wall) and
   projects them with the oblique projection measured off the background (front lip y 242 at x 300 rising
   0.135 px/px, depth vector (-54,-16)), so boxes show their top and left side, boards and floppies lean on the

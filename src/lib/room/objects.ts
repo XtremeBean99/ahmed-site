@@ -223,10 +223,10 @@ export const ROOM_OBJECTS: RoomObjectDef[] = [
 
 /**
  * The VHS sleeves and the desk games on the shelf, right of the books. Drawn in
- * the shelf's perspective by scripts/draw-shelf-games.mjs (VHS sleeves, a chess
- * set, floppy disks, a card box, two cartridges, a phone, mahjong tiles, cards
- * and chips), the tall ones leaning on the back wall and the small ones in
- * front, so they overlap; cropped by scripts/extract-shelf.mjs (rest + the
+ * the shelf's perspective by scripts/draw-shelf-games.mjs, every set packed away:
+ * VHS sleeves, a folded chess box with a mine (Minesweeper) on it, a mahjong
+ * case under a blackjack box and an apple (Snake), a card box and two
+ * cartridges; cropped by scripts/extract-shelf.mjs (rest + the
  * two-step highlight, play-once-hold), which also writes their boxes and pixel
  * hit masks to shelf-games.ts. Clicking a game zooms to the desk and opens that
  * app; the VHS plays the film.

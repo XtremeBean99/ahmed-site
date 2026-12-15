@@ -34,6 +34,8 @@ export const PALETTE = {
   O: 'e0903f', Y: 'e8c95c', J: '66aa58',
   // VHS sleeves
   9: '1e1b1c', 0: '3a3536', '@': '5b9c3c', '#': '3c7428', '%': '9ccf5a',
+  // mahjong case leather and brass
+  '!': '7c3630', '?': '552322', '<': '9c5044', ')': 'a87a30',
   '&': '7fb6e0', '*': 'b9d9f0', '+': 'f0d050', '=': 'e4ddcb', '-': 'b5ad99',
 }
 
@@ -116,209 +118,7 @@ export const VHS_COVER = (() => {
 })()
 export const VHS_TOP = ['@@@@@@@@@999999999=========']
 
-// ---- chess -----------------------------------------------------------------------
-export const BOARD_N = 52
-export const BOARD = (() => {
-  const g = grid(BOARD_N, BOARD_N, 'F')
-  // Wood grain on the rim.
-  for (let r = 0; r < BOARD_N; r++) for (let c = 0; c < BOARD_N; c++) {
-    if ((r * 7 + c * 3) % 11 === 0) g[r][c] = 'M'
-    else if ((r * 5 + c * 13) % 17 === 0) g[r][c] = 'I'
-  }
-  rect(g, 0, 0, BOARD_N, 1, '4')
-  rect(g, 0, 0, 1, BOARD_N, '4')
-  rect(g, 0, BOARD_N - 1, BOARD_N, 1, 'I')
-  rect(g, BOARD_N - 1, 0, 1, BOARD_N, 'I')
-  rect(g, 4, 4, 44, 44, 'I') // inlay
-  rect(g, 4, 47, 44, 1, 'M')
-  rect(g, 47, 4, 1, 44, 'M')
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-    const light = (r + c) % 2 === 0
-    const x = 6 + c * 5
-    const y = 6 + r * 5
-    rect(g, x, y, 5, 5, light ? 'Q' : 'U')
-    rect(g, x, y + 4, 5, 1, light ? '2' : '3')
-    rect(g, x + 4, y, 1, 4, light ? '2' : '3')
-  }
-  // A few gloss streaks across the varnish.
-  for (const [x, y] of [[9, 8], [10, 9], [11, 10], [27, 7], [28, 8], [12, 30], [13, 31]]) g[y][x] = light(g[y][x])
-  return done(g)
-})()
-function light(ch) {
-  return { Q: 'X', 2: 'Q', U: '4', 3: 'U' }[ch] ?? ch
-}
-
-// Chessmen, about 1.4x the old set: white lit from the left, black in ebony.
-// Collars are a darker band, not ink, so the pieces read at this size.
-export const KING = [
-  '......X......',
-  '.....XWw.....',
-  '...XXXWwww...',
-  '.....XWw.....',
-  '.....XWw.....',
-  '....XWWWw....',
-  '...XWWWWWw...',
-  '...XWWWWWw...',
-  '....XWWWw....',
-  '...vvvvvvv...',
-  '....XWWww....',
-  '....XWWww....',
-  '....XWWww....',
-  '....XWWww....',
-  '....XWWww....',
-  '...XWWWWww...',
-  '...vvvvvvv...',
-  '..XWWWWWWww..',
-  '.XWWWWWWWwww.',
-  '.vvvvvvvvvvv.',
-  'XWWWWWWWWWwwv',
-  'XWWWWWWWWwwwv',
-  '.wwwwwwwwwvv.',
-]
-export const QUEEN = [
-  '.e...e...e.',
-  '.eE..E..Ef.',
-  '.eEE.E.EEf.',
-  '..eEEEEEf..',
-  '...eEEEf...',
-  '...11111...',
-  '....eEf....',
-  '....eEf....',
-  '....eEEf...',
-  '....eEEf...',
-  '...eEEEff..',
-  '...11111...',
-  '..eEEEEEff.',
-  '.eEEEEEEEff',
-  '.111111111.',
-  'eEEEEEEEEff',
-  'eEEEEEEEfff',
-  '.fffffffff.',
-]
-export const BISHOP = [
-  '....X....',
-  '...XWw...',
-  '..XWWvw..',
-  '..XWvWw..',
-  '..XvWWw..',
-  '...XWw...',
-  '..vvvvv..',
-  '...XWw...',
-  '...XWw...',
-  '...XWww..',
-  '..XWWww..',
-  '..vvvvv..',
-  '.XWWWWww.',
-  'XWWWWWwwv',
-  '.wwwwwvv.',
-]
-export const KNIGHT = [
-  '...ee.......',
-  '..eEEf......',
-  '.eEEEEf.....',
-  'eE1EEEEf....',
-  'EEEEEEEEf...',
-  'eEEEEEEEEf..',
-  '.ff.eEEEEf..',
-  '...eEEEEEf..',
-  '...eEEEEf...',
-  '..eEEEEEf...',
-  '..eEEEEEff..',
-  '.1111111111.',
-  '.eEEEEEEEff.',
-  'eEEEEEEEEEff',
-  '.ffffffffff.',
-]
-export const ROOK = [
-  'XW.XWWw.Ww',
-  'XWWWWWWWww',
-  '.XWWWWWww.',
-  '..vvvvvv..',
-  '..XWWWww..',
-  '..XWWWww..',
-  '..XWWWww..',
-  '..XWWWww..',
-  '.vvvvvvvv.',
-  '.XWWWWWww.',
-  'XWWWWWWwwv',
-  '.wwwwwwvv.',
-]
-export const PAWN_W = ['...XWw...', '..XWWww..', '..XWWww..', '...XWw...', '..vvvvv..', '...XWw...', '..XWWww..', '.XWWWWww.', 'XWWWWWwwv', '.wwwwwvv.']
-export const PAWN_B = ['...eEf...', '..eEEff..', '..eEEff..', '...eEf...', '..11111..', '...eEf...', '..eEEff..', '.eEEEEff.', 'eEEEEEfff', '.fffffff.']
-
-// ---- mahjong ---------------------------------------------------------------------
-export const TILE_W = 14
-export const TILE_H = 19
-const tileFace = (glyph) => {
-  const g = grid(TILE_W, TILE_H, 'W')
-  rect(g, 0, 0, TILE_W, 1, 'X')
-  rect(g, 0, 0, 1, TILE_H, 'X')
-  rect(g, TILE_W - 1, 0, 1, TILE_H, 'w')
-  rect(g, 0, TILE_H - 1, TILE_W, 1, 'w')
-  rect(g, 0, TILE_H - 3, TILE_W, 2, 'G') // the green back shows under the face
-  rect(g, 0, TILE_H - 3, TILE_W, 1, 'h')
-  rect(g, 0, TILE_H - 1, TILE_W, 1, 'g')
-  stamp(g, 1, 2, glyph)
-  return done(g)
-}
-export const ZHONG = tileFace([
-  '.....RR.....',
-  '.....RR.....',
-  '.RRRRRRRRRR.',
-  '.R...RR...r.',
-  '.R...RR...r.',
-  '.R...RR...r.',
-  '.RRRRRRRRRr.',
-  '.....RR.....',
-  '.....RR.....',
-  '.....RR.....',
-  '.....rr.....',
-])
-export const BAMBOO = tileFace([
-  '.JJ..JJ..JJ.',
-  '.hJ..hJ..hJ.',
-  '.gg..gg..gg.',
-  '.JJ..JJ..JJ.',
-  '.hJ..hJ..hJ.',
-  '.gg..gg..gg.',
-  '.JJ..JJ..JJ.',
-  '.hJ..hJ..hJ.',
-  '.gg..gg..gg.',
-  '.JJ..JJ..JJ.',
-  '.gg..gg..gg.',
-])
-export const DOTS = tileFace([
-  '..BBB...BBB.',
-  '.BbRbB.BbRbB',
-  '.BRrRB.BRrRB',
-  '.BbRbB.BbRbB',
-  '..BBB...BBB.',
-  '............',
-  '....RRRR....',
-  '...RrJJrR...',
-  '...RJ55JR...',
-  '...RrJJrR...',
-  '....RRRR....',
-])
-export const TILE_SIDE = ['GGGWWW']
-export const TILE_TOP = ['GGGXXX']
-/** A two-high stack of tiles lying face down, `n` across, short ends out. */
-export const stackFront = (n) => {
-  const g = grid(n * 10, 14, 'W')
-  for (let layer = 0; layer < 2; layer++) {
-    const y = layer * 7
-    rect(g, 0, y, n * 10, 3, 'G')
-    rect(g, 0, y, n * 10, 1, 'h')
-    rect(g, 0, y + 3, n * 10, 4, 'W')
-    rect(g, 0, y + 3, n * 10, 1, 'X')
-    rect(g, 0, y + 6, n * 10, 1, 'w')
-    for (let c = 9; c < n * 10; c += 10) rect(g, c, y, 1, 7, layer ? 'v' : 'v')
-  }
-  return done(g)
-}
-export const STACK_TOP = (n) => [[...Array(n * 10)].map((_, c) => (c % 10 === 9 ? 'g' : 'G')).join('')]
-
-// ---- solitaire: an open tuck box, a card peeking out -------------------------------
+// ---- solitaire: a closed tuck box ----------------------------------------------------
 export const CARDBOX_W = 24
 export const CARDBOX_H = 34
 export const CARD_BOX = (() => {
@@ -347,130 +147,6 @@ export const CARD_BOX = (() => {
   rect(g, 7, 22, 10, 1, 'R')
   return done(g)
 })()
-export const CARD_PEEK = (() => {
-  const g = grid(18, 8, 'X')
-  rect(g, 17, 0, 1, 8, 'w')
-  stamp(g, 2, 1, ['R.R', 'RRR', '.R.'])
-  stamp(g, 12, 1, ['KK.', 'K.K', 'KK.'])
-  return done(g)
-})()
-
-// ---- blackjack: two cards leaning on chip stacks ------------------------------------
-export const CARD_W = 17
-export const CARD_H = 23
-const card = (rank, pip, ink) => {
-  const g = grid(CARD_W, CARD_H, 'X')
-  rect(g, CARD_W - 1, 0, 1, CARD_H, 'w')
-  rect(g, 0, CARD_H - 1, CARD_W, 1, 'w')
-  rect(g, 0, 0, CARD_W, 1, 'X')
-  stamp(g, 2, 2, rank.map((r) => r.replace(/#/g, ink)))
-  stamp(g, 5, 10, pip.map((r) => r.replace(/#/g, ink)))
-  stamp(g, CARD_W - 6, CARD_H - 7, rank.map((r) => [...r].reverse().join('').replace(/#/g, ink)).reverse())
-  return done(g)
-}
-export const ACE_SPADES = card(
-  ['.#.', '#.#', '###', '#.#', '#.#'],
-  ['...#...', '..###..', '.#####.', '#######', '#######', '.#.#.#.', '...#...', '..###..'],
-  'K',
-)
-export const KING_HEARTS = card(
-  ['#.#', '##.', '#..', '##.', '#.#'],
-  ['.##.##.', '#######', '#######', '#######', '.#####.', '..###..', '...#...', '.......'],
-  'R',
-)
-/** A stack of `n` chips seen from the front: an elliptical top, spotted edges. */
-export function chipStack(n, face, side, shade, spot) {
-  const rows = [
-    `....${face.repeat(7)}....`,
-    `..${face}${face}${spot}${face.repeat(5)}${spot}${face}${shade}..`,
-    `.${face.repeat(12)}${shade}.`,
-    `${face.repeat(13)}${shade}${shade}`,
-  ]
-  for (let i = 0; i < n; i++) {
-    rows.push(`${side}${spot}${spot}${side.repeat(3)}${spot}${spot}${side.repeat(3)}${spot}${spot}${side}${shade}`)
-    rows.push(`${shade}${side.repeat(12)}${shade}${shade}`)
-  }
-  return rows
-}
-export const RED_CHIPS = chipStack(6, '5', 'R', 'r', 'X')
-export const BLACK_CHIPS = chipStack(4, 'k', 'C', 'c', 'y')
-
-// ---- minesweeper: 3.5" floppies ------------------------------------------------------
-export const FLOPPY_N = 36
-export const floppy = (labelArt, body, shade, lit) => {
-  const n = FLOPPY_N
-  const g = grid(n, n, body)
-  panel(g, 0, 0, n, n, body, lit, shade)
-  rect(g, 1, 1, 3, 3, shade) // cut corner and arrow
-  stamp(g, 2, 6, [lit + '..', lit + lit + '.', lit + lit + lit, lit + lit + '.', lit + '..'])
-  // Metal shutter with its window.
-  rect(g, 9, 0, 19, 13, 'S')
-  rect(g, 9, 0, 1, 13, 'X')
-  rect(g, 27, 0, 1, 13, 's')
-  rect(g, 9, 12, 19, 1, 's')
-  rect(g, 17, 2, 6, 8, 't')
-  rect(g, 17, 2, 6, 1, 'd')
-  rect(g, 11, 4, 3, 1, 's')
-  // Label.
-  rect(g, 4, 16, 28, 18, 'L')
-  rect(g, 4, 16, 28, 3, 'l')
-  rect(g, 4, 19, 28, 1, 'X')
-  rect(g, 31, 16, 1, 18, 'l')
-  rect(g, 1, 32, 3, 3, shade) // write-protect notch
-  rect(g, 33, 32, 2, 3, shade)
-  stamp(g, 6, 20, labelArt)
-  return done(g)
-}
-export const MINE_LABEL = [
-  '....K...............',
-  '..K.K.K........R....',
-  '...KKK........RRR...',
-  '.KKKSKKK.....RRRR...',
-  '...KKKK.........K...',
-  '..K.K.K.........K...',
-  '....K..........KKK..',
-  '....................',
-  '.xxxxxxxxxxxxxxxxx..',
-  '....................',
-  '.xxxxxxxxxxx........',
-]
-export const PLAIN_LABEL = ['', '', '.zzzzzzzzzzzzzzzz', '', '.ZZZZZZZZZZZ', '', '.ZZZZZZZZZZZZZZ', '', '.ZZZZZZZ'].map((r) => r.padEnd(20, '.'))
-
-// ---- snake: a candybar phone -------------------------------------------------------
-export const PHONE_W = 18
-export const PHONE_H = 40
-export const PHONE = (() => {
-  const g = grid(PHONE_W, PHONE_H, 'N')
-  panel(g, 0, 0, PHONE_W, PHONE_H, 'N', 'o', 'm')
-  rect(g, 1, 1, PHONE_W - 2, 1, 'o')
-  rect(g, 6, 2, 6, 1, 'm') // earpiece
-  rect(g, 2, 4, 14, 13, 'm') // bezel
-  rect(g, 3, 5, 12, 11, 'P')
-  rect(g, 3, 5, 12, 1, '7')
-  stamp(g, 3, 6, [
-    '............',
-    '.pppppp.....',
-    '......p..p..',
-    '......p.....',
-    '...ppppp....',
-    '............',
-    '............',
-    '............',
-    'pppppppppppp',
-    '.p..........',
-  ])
-  rect(g, 6, 18, 6, 3, 'o') // nav key
-  rect(g, 7, 19, 4, 1, 'm')
-  rect(g, 2, 18, 3, 2, 'G') // call / hang-up
-  rect(g, 13, 18, 3, 2, 'R')
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
-    rect(g, 2 + c * 5, 23 + r * 4, 4, 2, 'o')
-    rect(g, 2 + c * 5, 25 + r * 4, 4, 1, 'm')
-  }
-  rect(g, 7, PHONE_H - 2, 4, 1, 'm') // mic
-  return done(g)
-})()
-
 // ---- breakout / pong: Atari-style cartridges ------------------------------------------
 export const CART_W = 28
 export const CART_H = 34
@@ -516,6 +192,137 @@ export const PONG_LABEL = [
   '.........T..........S.',
   'OOOOOOOOOOOOOOOOOOOOOO',
   '......................',
+]
+
+// ---- the packed sets -----------------------------------------------------
+const FONT = {
+  B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  C: ['.####', '#....', '#....', '#....', '#....', '#....', '.####'],
+  K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+  J: ['..###', '...#.', '...#.', '...#.', '...#.', '#..#.', '.##..'],
+}
+const write = (g, x, y, str, ch) =>
+  [...str].forEach((c, i) => stamp(g, x + i * 6, y, FONT[c].map((r) => r.replaceAll('#', ch))))
+/** A brass catch, 5x5. */
+const CATCH = ['YYYY)', 'Y)))1', 'Y)1)1', 'Y)))1', ')1111']
+
+// chess: the folding board, shut with the men inside and stood on its long edge
+export const CHESSBOX_W = 72
+export const CHESSBOX_H = 40
+export const CHESSBOX = (() => {
+  const g = grid(CHESSBOX_W, CHESSBOX_H, 'F')
+  panel(g, 0, 0, CHESSBOX_W, CHESSBOX_H, 'F', 'M', 'I')
+  rect(g, 3, 3, 66, 34, 'I')
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) {
+    const lightSq = (r + c) % 2 === 0
+    rect(g, 4 + c * 8, 4 + r * 8, 8, 8, lightSq ? 'Q' : 'U')
+    rect(g, 4 + c * 8, 11 + r * 8, 8, 1, lightSq ? '2' : '3')
+    rect(g, 11 + c * 8, 4 + r * 8, 1, 8, lightSq ? '2' : '3')
+  }
+  return done(g)
+})()
+export const CHESSBOX_SIDE = ['3FFFFFFI3FFFFFI']
+export const CHESSBOX_TOP = (() => {
+  const g = grid(CHESSBOX_W, 5, '4')
+  rect(g, 0, 2, CHESSBOX_W, 1, 'I')
+  for (const x of [14, 53]) { rect(g, x, 1, 5, 2, 'Y'); rect(g, x, 3, 5, 1, ')') }
+  return done(g)
+})()
+
+// mahjong: the tile case, shut, a red dragon, bamboo and circles on its label
+export const CASE_W = 76
+export const CASE_H = 26
+export const CASE = (() => {
+  const g = grid(CASE_W, CASE_H, '!')
+  panel(g, 0, 0, CASE_W, CASE_H, '!', '<', '?')
+  rect(g, 0, 8, CASE_W, 1, '?')
+  for (const x of [0, CASE_W - 4]) for (const y of [0, CASE_H - 4]) { rect(g, x, y, 4, 4, 'Y'); rect(g, x, y + 3, 4, 1, ')') }
+  stamp(g, 8, 6, CATCH)
+  stamp(g, 63, 6, CATCH)
+  rect(g, 17, 4, 42, 19, '?')
+  rect(g, 18, 5, 40, 17, 'W')
+  rect(g, 18, 21, 40, 1, 'w')
+  stamp(g, 22, 7, ['....R....', '....R....', 'RRRRRRRRR', 'R...R...R', 'R...R...R', 'R...R...R', 'RRRRRRRRR', '....R....', '....R....', '....R....', '....R....', '....R....'])
+  const stick = (ch, dk) => [ch + ch, ch + dk, ch + ch, ch + dk, dk + dk, ch + ch, ch + dk, ch + ch, ch + dk, ch + ch, dk + dk]
+  stamp(g, 35, 8, stick('G', 'g')); stamp(g, 38, 8, stick('R', 'r')); stamp(g, 41, 8, stick('G', 'g'))
+  const dot = (ch) => ['.' + ch + ch + ch + '.', ch + ch + ch + ch + ch, ch + ch + 'W' + ch + ch, ch + ch + ch + ch + ch, '.' + ch + ch + ch + '.']
+  stamp(g, 46, 7, dot('B')); stamp(g, 52, 7, dot('G')); stamp(g, 46, 14, dot('G')); stamp(g, 52, 14, dot('B'))
+  return done(g)
+})()
+export const CASE_SIDE = (() => {
+  const g = grid(19, CASE_H, '?')
+  rect(g, 0, 0, 19, 1, '!')
+  rect(g, 0, 8, 19, 1, '1')
+  rect(g, 4, 11, 10, 2, '1') // handle
+  rect(g, 4, 11, 2, 5, '1')
+  rect(g, 12, 11, 2, 5, '1')
+  rect(g, 16, 0, 3, 4, ')')
+  rect(g, 16, CASE_H - 4, 3, 4, ')')
+  return done(g)
+})()
+
+// blackjack: the boxed set, lying flat
+export const BJ_W = 74
+export const BJ_H = 19
+export const BJ_BOX = (() => {
+  const g = grid(BJ_W, BJ_H, 'G')
+  panel(g, 0, 0, BJ_W, BJ_H, 'G', 'h', 'g')
+  rect(g, 0, 1, BJ_W, 1, 'Y')
+  rect(g, 0, BJ_H - 2, BJ_W, 1, ')')
+  stamp(g, 4, 4, ['...RXXXR...', '.RRRRRRRRR.', '.RRRRXRRRR.', 'XRRRXXXRRRX', 'XRRXXXXXRRX', 'XRRXXXXXRRX', 'XRRRRXRRRRX', '.RRRXXXRRR.', '.rRRRRRRRr.', '...rXXXr...'])
+  write(g, 18, 7, 'BLACKJACK', 'g')
+  write(g, 18, 6, 'BLACKJACK', 'Y')
+  return done(g)
+})()
+export const BJ_SIDE = ['g', 'Y', ...Array(15).fill('g'), ')', 'g']
+export const BJ_TOP = ['h']
+
+// minesweeper: the mine, a round steel body with studs
+export const MINE = (() => {
+  const n = 27, c = 13, g = grid(n, n, '.')
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4
+    for (let r = 8; r <= 12; r += 0.25) {
+      const x = Math.round(c + Math.cos(a) * r), y = Math.round(c + Math.sin(a) * r)
+      const ch = r > 11 ? 'S' : 's'
+      g[y][x] = ch
+      if (k % 2 === 0) g[y + (k % 4 === 0 ? 1 : 0)][x + (k % 4 === 0 ? 0 : 1)] = r > 11 ? 's' : 't'
+      else if (r < 11.5) g[y][x + 1] = 't'
+    }
+  }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (Math.hypot(x - c, y - c) > 8.6) continue
+    const l = Math.hypot(x - c + 3, y - c + 3)
+    g[y][x] = l < 3.5 ? 'i' : l < 7 ? 'D' : l < 10 ? 'd' : 'c'
+  }
+  stamp(g, 8, 8, ['.XX', 'XX.', 'X..'])
+  for (const [x, y] of [[14, 12], [18, 15], [12, 18]]) stamp(g, x, y, ['Ss', 'st'])
+  return done(g)
+})()
+
+// snake: the apple
+export const APPLE = [
+  '.........F..JJJ...',
+  '.........FFJJJJG..',
+  '........3F.JJGG...',
+  '........3F.GG.....',
+  '...RRRR.3F.RRRR...',
+  '..R5555RrrRRRRRR..',
+  '.R55555RRRRRRRRRR.',
+  '.R5XX55RRRRRRRRRr.',
+  'R55X555RRRRRRRRRRr',
+  'R55555RRRRRRRRRRRr',
+  'R5555RRRRRRRRRRRRr',
+  'RR55RRRRRRRRRRRRrr',
+  'RRRRRRRRRRRRRRRRrr',
+  '.RRRRRRRRRRRRRRrr.',
+  '.RRRRRRRRRRRRRRrr.',
+  '..RRRRRRRRRRRrrr..',
+  '..rRRRRRRRRRrrrr..',
+  '...rRRRrrRRrrrr...',
+  '....rrr..rrrr.....',
 ]
 
 const hex = (h) => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]

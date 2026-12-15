@@ -36,7 +36,7 @@ async function getNonTransparentBounds(imagePath) {
 // The generated shelf objects, in paint order (OBJECTS in draw-shelf-games.mjs):
 // on an overlap the later one is in front. 'vhs' plays the film; the rest are
 // desk apps.
-const SHELF_IDS = ['vhs', 'chess', 'minesweeper', 'solitaire', 'breakout', 'snake', 'mahjong', 'blackjack', 'pong']
+const SHELF_IDS = ['vhs', 'chess', 'minesweeper', 'mahjong', 'blackjack', 'snake', 'breakout', 'solitaire', 'pong']
 
 // Each group is a rest frame plus hover-highlight frames, all drawn on the
 // full 1408x768 stage canvas. Output is `<out>-1.png`, `-2.png`, ... cropped to

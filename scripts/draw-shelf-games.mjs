@@ -20,10 +20,9 @@
 // where it overlaps the one behind. The #f6da9c highlight outline is then grown
 // by 1 px (frame 2) and 2 px (frame 3), like catan and books.
 //
-// Layout: the tall things (chessboard, floppies, a cartridge) lean on the back
-// wall and the small ones stand in front, packed from the books (x ~255) to
-// about x 465 on the front lip, which leaves the last quarter of the shelf
-// (to the right wall at x ~594) bare.
+// Layout: every set is packed away. Right of the books: the VHS sleeves, the
+// folded chess box with the mine on top, the mahjong case with the blackjack box
+// and the apple on it, then the card box and the two cartridges.
 import sharp from 'sharp'
 import { mkdir } from 'node:fs/promises'
 import { join, dirname } from 'node:path'
@@ -65,8 +64,6 @@ const face = (o, a, b, tex) => ({ o, a, b, tex })
 // depth, so neighbours at different depths are easy to line up.
 const at = (x, v, w) => proj(x - DEPTH[0] * w, v, w)
 
-/** A face standing upright at (x, w), leaning back by `lean` depth over its height. */
-const upright = (x, w, du, dv, tex, lean = 0) => face(at(x, 0, w), mul(AX_U, du), add(mul(AX_V, dv), mul(AX_W, lean)), tex)
 
 /** A box standing on the floor: left side, top, then front (front-left-bottom at x, w). */
 function box(x, w, du, dv, dd, { front, side, top }, up = 0) {
@@ -81,10 +78,10 @@ function box(x, w, du, dv, dd, { front, side, top }, up = 0) {
   }
 }
 
-/** Upright art with no shear (round things: chessmen, chips), left edge at x. */
-function billboard(x, w, map) {
+/** Upright art with no shear (round things: the mine, the apple), left edge at x, `up` px off the floor. */
+function billboard(x, w, map, up = 0) {
   const [, y] = at(x + map[0].length / 2, 0, w)
-  return { faces: [face([x, Math.round(y)], [map[0].length, 0], [0, -map.length], map)] }
+  return { faces: [face([x, Math.round(y) - up], [map[0].length, 0], [0, -map.length], map)] }
 }
 
 /** Stage pixels of one part: Map(index -> palette char), last face wins. */
@@ -142,16 +139,8 @@ function paintObject(obj) {
 // depth w. Objects are listed (and rendered) in paint order: where two
 // overlap, the later one is in front, so the DOM order is also the paint order.
 const twoTone = art.twoTone
-const tile = (x, w, glyph) => box(x, w, art.TILE_W, art.TILE_H, 0.1, { front: glyph, side: art.TILE_SIDE, top: art.TILE_TOP })
 const cart = (x, w, label, trim) =>
   box(x, w, art.CART_W, art.CART_H, 0.14, { front: art.cartridge(label, trim), side: twoTone(8, 'H', 'a', 2), top: twoTone(8, 'T', 'H', 2) })
-/** A board or disk leaning on the wall: its face plus a strip of edge on its left. */
-const leaning = (x, w, n, tex, lean, edge) => ({
-  faces: [
-    face(at(x, 0, w + 0.04), mul(AX_W, -0.04), add(mul(AX_V, n), mul(AX_W, lean)), edge),
-    upright(x, w, n, n, tex, lean),
-  ],
-})
 
 const OBJECTS = [
   {
@@ -160,53 +149,26 @@ const OBJECTS = [
   },
   {
     id: 'chess',
-    parts: [
-      leaning(304, 0.92, art.BOARD_N, art.BOARD, 0.05, 'I'),
-      billboard(311, 0.52, art.KING),
-      billboard(323, 0.44, art.BISHOP),
-      billboard(303, 0.26, art.ROOK),
-      billboard(328, 0.3, art.QUEEN),
-      billboard(315, 0.1, art.PAWN_W),
-      billboard(336, 0.12, art.KNIGHT),
-    ],
+    parts: [box(319, 0.28, art.CHESSBOX_W, art.CHESSBOX_H, 0.28, { front: art.CHESSBOX, side: art.CHESSBOX_SIDE, top: art.CHESSBOX_TOP })],
   },
-  {
-    id: 'minesweeper',
-    parts: [
-      leaning(346, 0.86, art.FLOPPY_N, art.floppy(art.PLAIN_LABEL, 'z', 'Z', '6'), 0.05, 'Z'),
-      leaning(357, 0.72, art.FLOPPY_N, art.floppy(art.MINE_LABEL, 'D', 'd', 'i'), 0.08, 'd'),
-    ],
-  },
-  {
-    id: 'solitaire',
-    parts: [
-      { faces: [upright(409, 0.9, 18, 8, art.CARD_PEEK, 0.02)].map((f) => ({ ...f, o: [f.o[0] + 3, f.o[1] - art.CARDBOX_H + 2] })) },
-      box(406, 0.86, art.CARDBOX_W, art.CARDBOX_H, 0.14, { front: art.CARD_BOX, side: twoTone(6, 'B', 'j'), top: twoTone(6, 'b', 'n') }),
-    ],
-  },
-  { id: 'breakout', parts: [cart(424, 0.86, art.BREAKOUT_LABEL, 'O')] },
-  {
-    id: 'snake',
-    parts: [box(389, 0.5, art.PHONE_W, art.PHONE_H, 0.1, { front: art.PHONE, side: twoTone(4, 'o', 'm'), top: 'o' })],
-  },
+  // The mine sits on the chess box.
+  { id: 'minesweeper', parts: [billboard(338, 0.4, art.MINE, art.CHESSBOX_H)] },
   {
     id: 'mahjong',
-    parts: [
-      tile(352, 0.22, art.ZHONG),
-      tile(365, 0.15, art.BAMBOO),
-      tile(378, 0.08, art.DOTS),
-    ],
+    parts: [box(413, 0.16, art.CASE_W, art.CASE_H, 0.35, { front: art.CASE, side: art.CASE_SIDE, top: '<' })],
   },
+  // The blackjack box lies on the mahjong case, the apple on the blackjack box.
   {
     id: 'blackjack',
-    parts: [
-      { faces: [upright(392, 0.3, art.CARD_W, art.CARD_H, art.ACE_SPADES, 0.1)] },
-      { faces: [upright(403, 0.24, art.CARD_W, art.CARD_H, art.KING_HEARTS, 0.07)] },
-      billboard(393, 0.06, art.BLACK_CHIPS),
-      billboard(410, 0.04, art.RED_CHIPS),
-    ],
+    parts: [box(412, 0.2, art.BJ_W, art.BJ_H, 0.28, { front: art.BJ_BOX, side: art.BJ_SIDE, top: art.BJ_TOP }, art.CASE_H)],
   },
-  { id: 'pong', parts: [cart(448, 0.3, art.PONG_LABEL, 'R')] },
+  { id: 'snake', parts: [billboard(450, 0.32, art.APPLE, art.CASE_H + art.BJ_H)] },
+  { id: 'breakout', parts: [cart(523, 0.78, art.BREAKOUT_LABEL, 'O')] },
+  {
+    id: 'solitaire',
+    parts: [box(498, 0.26, art.CARDBOX_W, art.CARDBOX_H, 0.14, { front: art.CARD_BOX, side: twoTone(6, 'B', 'j'), top: twoTone(6, 'b', 'n') })],
+  },
+  { id: 'pong', parts: [cart(555, 0.28, art.PONG_LABEL, 'R')] },
 ]
 
 // Every textured face must be a rectangle of known palette chars.

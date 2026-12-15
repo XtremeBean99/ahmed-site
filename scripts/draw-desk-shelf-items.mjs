@@ -184,12 +184,11 @@ for (const b of BOOKS) {
 
 // ---- the VHS and the desk games -------------------------------------------------
 // The same objects and art as the room's shelf (scripts/shelf-art.mjs, one
-// texel per art px), seen straight on: fronts only, with a sliver of right side
-// since they all stand left of the eye. Back-wall things sit a few px higher
-// (`w`, depth 0 front to 1 back, lifts by up to 8 px) so they still show over
-// the small things standing in front of them, and each object is painted back
-// to front, like the room's layout, packed from the books to x ~374 (stage
-// ~748), which leaves the last quarter of the shelf bare.
+// texel per art px), seen straight on: fronts only, with a sliver of the side
+// that faces the eye. The layout is the room's: the VHS sleeves, the chess box
+// with the mine on it, the mahjong case under the blackjack box and the apple,
+// then the card box and the cartridges. `w` is depth (0 front to 1 back) and
+// lifts a thing by up to 8 px; `up` stands it on top of something else.
 const ART = art.PALETTE
 /** One textured part standing on the floor at x, lifted by its depth. */
 function piece(it, x, w, tex, sideColour = null, d = 0, up = 0) {
@@ -203,37 +202,17 @@ const object = (id, kind, parts) => item(id, kind, (it) => {
 })
 
 object('vhs', 'vhs', [[180, 0.3, art.VHS_FRONT, ART['-'], 3]])
-object('chess', 'game', [
-  [210, 0.92, art.BOARD, ART.I, 2],
-  [217, 0.52, art.KING],
-  [229, 0.44, art.BISHOP],
-  [234, 0.3, art.QUEEN],
-  [209, 0.26, art.ROOK],
-  [242, 0.12, art.KNIGHT],
-  [221, 0.1, art.PAWN_W],
-])
-object('minesweeper', 'game', [
-  [252, 0.86, art.floppy(art.PLAIN_LABEL, 'z', 'Z', '6'), ART.Z, 1, 2],
-  [263, 0.72, art.floppy(art.MINE_LABEL, 'D', 'd', 'i'), ART.d, 1, 8],
-])
-object('solitaire', 'game', [
-  [297, 0.9, art.CARD_PEEK, null, 0, art.CARDBOX_H - 2],
-  [294, 0.86, art.CARD_BOX, ART.j, 2],
-])
-object('snake', 'game', [[311, 0.5, art.PHONE, ART.m, 2]])
-object('breakout', 'game', [[329, 0.86, art.cartridge(art.BREAKOUT_LABEL, 'O'), ART.a, 2]])
-object('mahjong', 'game', [
-  [258, 0.22, art.ZHONG, ART.G, 2],
-  [271, 0.15, art.BAMBOO, ART.G, 2],
-  [284, 0.08, art.DOTS, ART.G, 2],
-])
-object('blackjack', 'game', [
-  [298, 0.3, art.ACE_SPADES, ART.w, 1],
-  [308, 0.24, art.KING_HEARTS, ART.w, 1],
-  [298, 0.06, art.BLACK_CHIPS],
-  [314, 0.04, art.RED_CHIPS],
-])
-object('pong', 'game', [[345, 0.3, art.cartridge(art.PONG_LABEL, 'R'), ART.a, 2]])
+const ON_CHESS = art.CHESSBOX_H + 1
+const ON_CASE = art.CASE_H + 1
+const ON_BLACKJACK = ON_CASE + art.BJ_H + 1
+object('chess', 'game', [[213, 0.2, art.CHESSBOX, ART.I, 3]])
+object('minesweeper', 'game', [[240, 0.2, art.MINE, null, 0, ON_CHESS]])
+object('mahjong', 'game', [[288, 0.2, art.CASE, ART['?'], 3]])
+object('blackjack', 'game', [[287, 0.2, art.BJ_BOX, ART.g, 3, ON_CASE]])
+object('snake', 'game', [[330, 0.2, art.APPLE, null, 0, ON_BLACKJACK]])
+object('breakout', 'game', [[396, 0.7, art.cartridge(art.BREAKOUT_LABEL, 'O'), ART.a, 2]])
+object('solitaire', 'game', [[370, 0.2, art.CARD_BOX, ART.j, 2]])
+object('pong', 'game', [[422, 0.3, art.cartridge(art.PONG_LABEL, 'R'), ART.a, 2]])
 
 // ---- export --------------------------------------------------------------------
 /** Grows the silhouette of `px` by one ring of `colour` (the hover highlight). */

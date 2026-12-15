@@ -183,3 +183,18 @@ test('no recipe title contains a comma and a space', () => {
   // is guarded here instead. Rename the title, or change the label format, if this ever fails.
   for (const r of RECIPES) assert.ok(!r.title.includes(', '), `"${r.title}" has a comma`)
 })
+
+test('ingredients say which kind: butter, milk, sugar and the rest', () => {
+  const lines = RECIPES.flatMap((r) => [
+    ...r.sections.flatMap((s) => s.groups.flatMap((g) => g.items)),
+    ...Object.values(r.swap?.replace ?? {}),
+  ])
+  for (const line of lines) {
+    if (/butter/i.test(line)) assert.match(line, /unsalted butter|peanut butter/i, line)
+    if (/\bmilk\b/i.test(line)) assert.match(line, /full cream milk|milk chocolate/i, line)
+    if (/\bsugar\b/i.test(line)) assert.match(line, /(caster|brown|icing) sugar/i, line)
+    if (/\bflour\b/i.test(line)) assert.match(line, /(plain|bread|wholemeal|00) flour/i, line)
+    if (/\boil\b/i.test(line)) assert.match(line, /(olive|neutral|peanut|sesame) oil|in oil/i, line)
+    if (/\bonions?\b/i.test(line)) assert.match(line, /(brown|red|spring) onion|onion powder/i, line)
+  }
+})

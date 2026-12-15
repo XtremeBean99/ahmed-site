@@ -99,7 +99,7 @@ export default async function RecipesPage({ searchParams }: Props) {
           </section>
         </Book>
       </main>
-      <Forum labels={t.forum} units={units} />
+      <Forum labels={t.forum} commentLabels={t.comments} units={units} />
       </div>
     </Tabletop>
   )

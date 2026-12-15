@@ -14,9 +14,9 @@ const row = (slugs: string[], key: string, scale = 1) => {
 }
 
 test('the same thing from two dishes is one row, added together', () => {
-  assert.equal(row(['brownies', 'hot-cross-buns'], 'butter'), '240 g butter')
+  assert.equal(row(['brownies', 'hot-cross-buns'], 'unsalted butter'), '240 g unsalted butter')
   assert.equal(row(['brownies', 'hot-cross-buns'], 'egg'), '5 eggs')
-  assert.equal(row(['chai-cinnamon-rolls'], 'butter'), '330 g butter')
+  assert.equal(row(['chai-cinnamon-rolls'], 'unsalted butter'), '330 g unsalted butter')
 })
 
 test('an egg and an egg yolk are bought separately', () => {
@@ -27,25 +27,25 @@ test('an egg and an egg yolk are bought separately', () => {
 })
 
 test('units that cannot be added are joined', () => {
-  assert.equal(row(['brownies', 'marry-me-gnocchi'], 'butter'), '170 g + 2 tbsp butter')
+  assert.equal(row(['brownies', 'marry-me-gnocchi'], 'unsalted butter'), '170 g + 2 tbsp unsalted butter')
 })
 
 test('a range takes its top, and the scale in force is used', () => {
   assert.match(row(['focaccia'], 'rosemary')!, /^3 tbsp rosemary/)
   assert.equal(row(['afghan-chicken-curry'], 'mozzarella'), '4 tbsp mozzarella')
-  assert.equal(row(['brownies'], 'butter', 2), '340 g butter')
+  assert.equal(row(['brownies'], 'unsalted butter', 2), '340 g unsalted butter')
 })
 
 test('amounts that pass a kilo or a litre are written in kilos and litres', () => {
   assert.equal(row(['chicken-chukani', 'chicken-pot-pie'], 'chicken breast'), '1.5 kg chicken breast')
-  assert.equal(row(['lasagna'], 'milk'), '1 litre milk')
+  assert.equal(row(['lasagna'], 'full cream milk'), '1 litre full cream milk')
 })
 
 test('water is left out, but stock or water is stock', () => {
   const everything = shoppingList(ALL, 'metric')
   for (const r of [...everything.buy, ...everything.check]) assert.ok(r.key !== 'water' && !/ water$/.test(r.key) || /stock/.test(r.key), r.key)
   assert.equal(row(['sticky-date-pudding'], 'water'), undefined)
-  assert.equal(row(['shakshuka'], 'stock'), '125 ml stock')
+  assert.equal(row(['shakshuka'], 'vegetable stock'), '125 ml vegetable stock')
 })
 
 test('things with no amount go under check, and so does a pinch', () => {
@@ -76,13 +76,13 @@ test('things that are bought separately stay separate', () => {
   const list = shoppingList(ALL, 'metric')
   const keys = new Set([...list.buy, ...list.check].map((r) => r.key))
   const apart = [
-    ['sugar', 'caster sugar', 'brown sugar', 'icing sugar'],
+    ['caster sugar', 'brown sugar', 'icing sugar'],
     ['plain flour', 'bread flour', 'wholemeal flour'],
     ['egg', 'egg yolk', 'egg white'],
     ['black pepper', 'cayenne pepper'],
     ['tinned crushed tomato', 'tomato', 'cherry tomato'],
-    ['butter', 'peanut butter', 'cream cheese', 'sour cream', 'cream', 'thickened cream'],
-    ['chicken stock', 'beef stock', 'stock', 'beef stock cube'],
+    ['unsalted butter', 'peanut butter', 'block cream cheese', 'sour cream', 'thickened cream', 'full cream milk'],
+    ['chicken stock', 'beef stock', 'vegetable stock', 'beef stock cube'],
     ['salt', 'flaky sea salt', 'sea salt'],
   ]
   for (const group of apart) for (const k of group) assert.ok(keys.has(k), `missing ${k}`)
@@ -123,7 +123,7 @@ test('spoons from a converted weight join the spoons already counted', () => {
 
 test('US butter is a cup measure', () => {
   const list = shoppingList(add('brownies', 'marry-me-gnocchi'), 'us')
-  assert.equal(list.buy.find((r) => r.key === 'butter')?.text, '3/4 cup + 2 tbsp butter')
+  assert.equal(list.buy.find((r) => r.key === 'unsalted butter')?.text, '3/4 cup + 2 tbsp unsalted butter')
 })
 
 const keysOf = (slug: string, scale: number, version?: string) => {
@@ -221,16 +221,16 @@ const tickOf = (save: Pick<CookbookSave, 'shopping'>, key: string, group: 'buy' 
 
 test('a tick is for one amount: it lapses when the total changes and survives a change of units', () => {
   const one = withShopping(EMPTY, 'brownies', 1)
-  const tick = tickOf(one, 'butter')
-  assert.equal(tickOf(one, 'butter', 'buy', 'us'), tick)
-  assert.equal(tickOf(one, 'butter', 'buy', 'imperial'), tick)
+  const tick = tickOf(one, 'unsalted butter')
+  assert.equal(tickOf(one, 'unsalted butter', 'buy', 'us'), tick)
+  assert.equal(tickOf(one, 'unsalted butter', 'buy', 'imperial'), tick)
   const more = withShopping(one, 'lasagna', 3)
-  assert.notEqual(tickOf(more, 'butter'), tick)
-  assert.notEqual(tickOf(withShopping(one, 'brownies', 2), 'butter'), tick)
+  assert.notEqual(tickOf(more, 'unsalted butter'), tick)
+  assert.notEqual(tickOf(withShopping(one, 'brownies', 2), 'unsalted butter'), tick)
   // Units that cannot be added count too: the gnocchi only adds spoons of butter.
-  assert.notEqual(tickOf(withShopping(one, 'marry-me-gnocchi', 1), 'butter'), tick)
+  assert.notEqual(tickOf(withShopping(one, 'marry-me-gnocchi', 1), 'unsalted butter'), tick)
   // The order the dishes were added in does not matter.
-  assert.equal(tickOf(withShopping(withShopping(EMPTY, 'lasagna', 3), 'brownies', 1), 'butter'), tickOf(more, 'butter'))
+  assert.equal(tickOf(withShopping(withShopping(EMPTY, 'lasagna', 3), 'brownies', 1), 'unsalted butter'), tickOf(more, 'unsalted butter'))
 })
 
 test('a thing to buy and the same thing to check have their own ticks', () => {
@@ -244,7 +244,7 @@ test('a thing to buy and the same thing to check have their own ticks', () => {
 
 test('ticking toggles one row and drops ticks that match no row', () => {
   const save: CookbookSave = { ...withShopping(EMPTY, 'brownies', 1), ticked: ['butter', 'buy:gone:5g'] }
-  const tick = tickOf(save, 'butter')
+  const tick = tickOf(save, 'unsalted butter')
   const on = withTick(save, tick)
   assert.deepEqual(on.ticked, [tick])
   assert.deepEqual(withTick(on, tick).ticked, [])

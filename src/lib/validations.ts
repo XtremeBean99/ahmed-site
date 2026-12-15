@@ -14,6 +14,9 @@ export const recipeCommentSchema = z.object({
   recipe: z.string().max(60), // the route checks it is a real recipe
   name: z.string().trim().min(1).max(32),
   message: z.string().trim().min(1).max(500),
+  rating: z.number().int().min(1).max(5).optional(),
+  // A data URL. The browser shrinks photos to well under this; the server decodes and redraws whatever arrives.
+  photo: z.string().max(3_000_000).regex(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/).optional(),
   website: z.string().max(0).optional(), // honeypot: must be empty
 })
 

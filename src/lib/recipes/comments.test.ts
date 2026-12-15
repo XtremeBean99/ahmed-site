@@ -6,9 +6,12 @@ import assert from 'node:assert/strict'
 import { createServer, type Server } from 'node:http'
 import { after, before, test } from 'node:test'
 import { NextRequest } from 'next/server'
+import sharp from 'sharp'
+import { ratingSummary } from './ratings'
 
 const sets = new Map<string, { score: number; member: string }[]>()
 const counts = new Map<string, number>()
+const strings = new Map<string, string>()
 const sorted = (key: string) => (sets.get(key) ?? []).sort((a, b) => a.score - b.score)
 
 function run([name, key, ...args]: string[]): unknown {
@@ -24,8 +27,16 @@ function run([name, key, ...args]: string[]): unknown {
       const end = Number(args[1])
       return all.slice(Number(args[0]), end < 0 ? undefined : end + 1)
     }
+    case 'set':
+      strings.set(key, args[0])
+      return 'OK'
+    case 'get':
+      return strings.get(key) ?? null
+    case 'del':
+      for (const k of [key, ...args]) strings.delete(k)
+      return 1
     case 'zrem':
-      sets.set(key, sorted(key).filter((e) => e.member !== args[0]))
+      sets.set(key, sorted(key).filter((e) => !args.includes(e.member)))
       return 1
     case 'zremrangebyrank':
       sets.set(key, sorted(key).filter((_, i) => i < Number(args[0]) || i > Number(args[1])))
@@ -45,6 +56,7 @@ let emailDown = false
 
 let server: Server
 let route: typeof import('../../app/api/recipe-comments/route')
+let photoRoute: typeof import('../../app/api/recipe-comments/photo/route')
 let guestbook: typeof import('../../app/api/guestbook/route')
 let service: typeof import('../../services/recipe-comments')
 
@@ -77,6 +89,7 @@ before(async () => {
   process.env.RESEND_API_KEY = 'test'
   process.env.FEATURE_REQUEST_TO_EMAIL = 'owner@example.com'
   route = await import('../../app/api/recipe-comments/route')
+  photoRoute = await import('../../app/api/recipe-comments/photo/route')
   guestbook = await import('../../app/api/guestbook/route')
   service = await import('../../services/recipe-comments')
 })
@@ -197,4 +210,76 @@ test('a comment is still saved when the email fails', async () => {
   emailDown = false
   assert.equal(res.status, 200)
   assert.equal((await list('apple-pie'))[0].message, 'Still here')
+})
+
+test('stars are one to five, whole, and optional', async () => {
+  for (const rating of [0, 6, 2.5, '5', null]) assert.equal((await post({ recipe: 'lasagna', name: 'A', message: 'Hi', rating })).status, 400, String(rating))
+  await post({ recipe: 'lasagna', name: 'A', message: 'No stars' })
+  await post({ recipe: 'lasagna', name: 'A', message: 'Four', rating: 4 })
+  const res = await route.GET(new NextRequest(`${URL_BASE}?recipe=lasagna`))
+  const { comments } = (await res.json()) as { comments: { message: string; rating?: number }[] }
+  assert.deepEqual(Object.fromEntries(comments.map((c) => [c.message, c.rating])), { 'No stars': undefined, Four: 4 })
+})
+
+test('the average counts only comments with stars', () => {
+  assert.equal(ratingSummary([]), null)
+  assert.equal(ratingSummary([{}, {}]), null)
+  assert.deepEqual(ratingSummary([{ rating: 5 }, {}, { rating: 4 }, { rating: 4 }]), { average: 4.3, count: 3 })
+})
+
+const dataUrl = (bytes: Buffer, type = 'jpeg') => `data:image/${type};base64,${bytes.toString('base64')}`
+const picture = (width = 1600, height = 1200) => sharp({ create: { width, height, channels: 3, background: '#a2382b' } })
+const getPhoto = (id: string) => photoRoute.GET(new NextRequest(`${URL_BASE}/photo?id=${id}`))
+
+test('a photo is redrawn small as webp, without its location, and goes when its comment does', async () => {
+  const taken = await picture().withExif({ IFD0: { Copyright: 'secret-place' }, IFD3: { GPSLatitudeRef: 'S', GPSLatitude: '35/1 16/1 0/1' } }).jpeg().toBuffer()
+  assert.ok((await sharp(taken).metadata()).exif, 'the test photo has EXIF to lose')
+  const res = await post({ recipe: 'shakshuka', name: 'Sam', message: 'Mine', rating: 5, photo: dataUrl(taken) })
+  assert.equal(res.status, 200)
+  const { comment } = (await res.json()) as { comment: { id: string; photo: { id: string; width: number; height: number } } }
+  assert.deepEqual([comment.photo.width, comment.photo.height], [1200, 900])
+
+  const served = await getPhoto(comment.photo.id)
+  assert.equal(served.headers.get('content-type'), 'image/webp')
+  const bytes = Buffer.from(await served.arrayBuffer())
+  const meta = await sharp(bytes).metadata()
+  assert.deepEqual([meta.format, meta.width, meta.exif, meta.xmp], ['webp', 1200, undefined, undefined])
+  assert.ok(!bytes.includes('secret-place'))
+  assert.match(emails.at(-1)!.text, new RegExp(`Rating: 5 out of 5[^]*photo\\?id=${comment.photo.id}`))
+
+  assert.equal(await service.deleteComment('shakshuka', comment.id), true)
+  assert.equal((await getPhoto(comment.photo.id)).status, 404)
+})
+
+test('a file that is not a photo is refused and nothing is saved', async () => {
+  const before = strings.size
+  const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><script>alert(1)</script></svg>')
+  const gif = await picture(9, 9).gif().toBuffer()
+  for (const photo of [dataUrl(svg), dataUrl(gif), dataUrl(Buffer.from('hello')), dataUrl(svg, 'svg+xml'), 'https://example.com/a.jpg', 7])
+    assert.equal((await post({ recipe: 'tiramisu', name: 'A', message: 'Hi', photo })).status, 400)
+  assert.equal(strings.size, before)
+  assert.deepEqual(await list('tiramisu'), [])
+  assert.equal((await getPhoto('../../etc')).status, 400)
+})
+
+test('twenty photos an hour, whatever the name, and comments without one still post', async () => {
+  const ip = '10.9.9.6'
+  const photo = dataUrl(await picture(20, 20).jpeg().toBuffer())
+  for (let i = 0; i < 20; i++) assert.equal((await post({ recipe: 'pecan-pie', name: 'Xtreme', message: 'Hi', photo }, ip)).status, 200)
+  assert.equal((await post({ recipe: 'pecan-pie', name: 'Xtreme', message: 'Hi', photo }, ip)).status, 429)
+  assert.equal((await post({ recipe: 'pecan-pie', name: 'Xtreme', message: 'Hi' }, ip)).status, 200)
+})
+
+test('only the newest 300 photos, and the photos of the newest 200 comments, are kept', async () => {
+  const photo = dataUrl(await picture(20, 20).jpeg().toBuffer())
+  const { comment } = (await (await post({ recipe: 'naan', name: 'A', message: 'Old', photo })).json()) as { comment: { photo: { id: string } } }
+  for (let i = 0; i < 200; i++) await service.addComment('naan', { name: 'A', message: `n${i}` })
+  assert.equal((await getPhoto(comment.photo.id)).status, 404, 'its comment was trimmed')
+
+  const { savePhoto } = await import('../../services/recipe-photos')
+  const first = await savePhoto({ data: Buffer.from('x'), width: 1, height: 1 })
+  await new Promise((done) => setTimeout(done, 5))
+  for (let i = 0; i < 300; i++) await savePhoto({ data: Buffer.from('x'), width: 1, height: 1 })
+  assert.equal((await getPhoto(first.id)).status, 404)
+  assert.equal(strings.size, 300)
 })

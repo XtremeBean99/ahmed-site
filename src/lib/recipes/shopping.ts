@@ -26,7 +26,7 @@ export interface Part {
 
 /** How a thing is prepared or how it looks, not what it is: never part of the name. */
 const DESCRIPTORS = new Set(
-  ('softened cold warm lukewarm melted fresh very small large whole ripe unsalted instant dry ' +
+  ('softened cold warm lukewarm melted fresh very small large whole ripe steamed instant dry ' +
     'grated chopped diced minced sliced cubed mashed thick separated peeled crumbled finely coarsely roughly thickly').split(' '),
 )
 // "tinned" and "canned" are kept on purpose: tinned crushed tomato is not a tomato.
@@ -39,11 +39,11 @@ const SHARED_HEAD = /(flour|chocolate)$/
 const ALIASES: Record<string, string> = {
   flour: 'plain flour',
   vanilla: 'vanilla extract',
-  'cooking salt': 'salt',
+  'fine salt': 'salt',
   'sea salt flake': 'flaky sea salt',
   'flaky salt': 'flaky sea salt',
   'light brown sugar': 'brown sugar',
-  'plain yoghurt': 'yoghurt',
+  'strong coffee': 'strong black coffee',
   pepper: 'black pepper',
   oregano: 'dried oregano',
   'crushed ginger and garlic': 'ginger garlic paste',

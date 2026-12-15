@@ -6,6 +6,10 @@ import { recipeBySlug } from '@/lib/recipes/recipes'
 import { recipeCommentSchema } from '@/lib/validations'
 import { notifyOwner } from '@/services/owner-email'
 import { addComment, deleteComment, listComments } from '@/services/recipe-comments'
+import { cleanPhoto, deletePhotos, savePhoto } from '@/services/recipe-photos'
+
+/** Photos an hour for one visitor. No name skips it: names are not verified, and photos take real space. */
+const MAX_PHOTO_POSTS = 20
 
 export async function GET(request: NextRequest) {
   const recipe = request.nextUrl.searchParams.get('recipe') ?? ''
@@ -35,10 +39,23 @@ export async function POST(request: NextRequest) {
   const name = clean(parsed.data.name), message = clean(parsed.data.message)
   if (!name || !message)
     return NextResponse.json({ error: 'Comment rejected.' }, { status: 400 })
+  const { recipe, rating, photo: upload } = parsed.data
+  let picture: Awaited<ReturnType<typeof cleanPhoto>> = null
+  if (upload) {
+    if (!(await checkRateLimit(`recipe-photo:${getClientIp(request.headers)}`, MAX_PHOTO_POSTS)).allowed)
+      return NextResponse.json({ error: 'Too many photos. Try again later, or post without one.' }, { status: 429 })
+    picture = await cleanPhoto(Buffer.from(upload.slice(upload.indexOf(',') + 1), 'base64'))
+    if (!picture) return NextResponse.json({ error: 'That photo could not be read. Try a JPEG or PNG.' }, { status: 400 })
+  }
   try {
-    const { recipe } = parsed.data
-    const comment = await addComment(recipe, { name, message })
-    await notifyOwner({ kind: `Comment on ${recipeBySlug(recipe)!.title}`, name, message, at: comment.at, url: `https://ahmedyhussain.com/recipes/${recipe}#comments` })
+    const photo = picture ? await savePhoto(picture) : undefined
+    const comment = await addComment(recipe, { name, message, ...(rating ? { rating } : {}), ...(photo ? { photo } : {}) }).catch(async (e) => {
+      if (photo) await deletePhotos([photo.id]).catch(() => {})
+      throw e
+    })
+    const site = 'https://ahmedyhussain.com'
+    const details = [rating && `Rating: ${rating} out of 5`, photo && `Photo: ${site}/api/recipe-comments/photo?id=${photo.id}`].filter(Boolean)
+    await notifyOwner({ kind: `Comment on ${recipeBySlug(recipe)!.title}`, name, message: [message, ...details].join('\n\n'), at: comment.at, url: `${site}/recipes/${recipe}#comments` })
     return NextResponse.json({ success: true, comment })
   } catch (e) { console.error('[recipe-comments] POST failed', e); return NextResponse.json({ error: 'Could not save right now.' }, { status: 500 }) }
 }

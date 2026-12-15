@@ -4,6 +4,9 @@ Moved out of CLAUDE.md on 13 October 2026, verbatim. The session log, the full r
 
 ## v32 onwards
 
+- **v41** `15 December 2026`: **Reviews, cooking photos and a smooth font.** Recipe comments take optional 1 to 5 stars and a
+  photo, published straight away, with the average by each title. Ingredient lines say which kind (unsalted butter, full
+  cream milk, caster sugar and so on). The room, desk and Catan moved from the Minecraft pixel font to Chakra Petch.
 - **v40** `13 December 2026`: **Forum, dark recipes and emails.** The cookbook has light and dark pages and a forum of the
   latest comments beside the contents. Every recipe comment and guestbook entry is emailed to the owner. The room tour
   shows the pie and ends at the guestbook. One new storage key, `room-recipes-theme-v1`; Privacy Policy updated.

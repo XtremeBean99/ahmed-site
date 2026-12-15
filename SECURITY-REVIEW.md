@@ -36,5 +36,8 @@ July and September 2026 review it replaces covered pages and routes that no long
 - Scores are reported by the browser; range checks keep out junk, not a determined cheat.
 - Guestbook entries and recipe comments publish without review or a word filter (removed at the owner's request). Remove bad ones
   with the admin key.
+- Photos on recipe comments publish straight away too, at the owner's choice (15 December 2026). They are decoded and redrawn
+  as webp, capped in size and number, and limited to 20 an hour per visitor with no exempt names. A deleted photo can
+  stay in caches for a few minutes.
 
 How the input routes are protected is in [CLAUDE.md](CLAUDE.md) (Critical constraints and Security).

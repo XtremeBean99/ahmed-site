@@ -58,6 +58,8 @@ v37 added the comments and v38 the cooking tools (see "Cooking tools"), both as 
   30 were written up in December 2026 from a published source and adjusted to match the owner's photo, so they are not
   a record of exactly what was cooked. The same goes for the v37 additions: kabuli palao, profiteroles, apple pie,
   kung pao chicken, naan, and the optional banana and brownie pizza extras.
+- **Say which kind:** unsalted butter, full cream milk, caster or brown sugar, plain or bread flour, neutral or olive oil,
+  brown or red onion, large eggs, fine salt. A test fails on a bare "butter", "milk", "sugar", "flour", "oil" or "onion".
 - **Amounts** are written metric. A cup or ounce figure in brackets after a metric one, `220 g (1 cup, packed)`, is what the
   US view shows (metric hides it); everything else is calculated from the densities in `units.ts`. Write any cup measure
   as `grams (cups)` so the metric view has something to show.
@@ -67,6 +69,11 @@ v37 added the comments and v38 the cooking tools (see "Cooking tools"), both as 
 - **Versions:** a recipe's `swap` replaces whole ingredient or step lines (chilli's chipotle), picked with `?version=`.
 - Ingredient ticks and turned prints are plain checkboxes, and units, version, scale and tin live in the address, so
   reading a dish stores nothing. What the cooking tools keep is in "Saved data" below, and the Privacy Policy lists it.
+- **Stars and photos** are optional on a comment. The average (`ratings.ts`) counts the stored comments that gave stars, and
+  shows by the title and above the comments. A photo is shrunk in the browser (`shrink-photo.ts`), sent as a data URL,
+  then decoded and redrawn as webp on the server (`src/services/recipe-photos.ts`, `sharp`), so location data never gets
+  stored and the visitor's own bytes are never served. At most 200 KB each, newest 300 kept, 20 an hour per visitor with
+  no exempt names. Served by `/api/recipe-comments/photo?id=`, cached for 5 minutes. Deleting a comment deletes its photo.
 - **Comments** show as soon as they are posted, and each is emailed to the owner (`src/services/owner-email.ts`). A name (32) and a message (500), newest 200
   kept per recipe. To remove one, list them for the ids, then delete with the guestbook admin key (PowerShell):
 
@@ -77,7 +84,7 @@ v37 added the comments and v38 the cooking tools (see "Cooking tools"), both as 
   ```powershell
   Invoke-RestMethod -Method Delete -Headers @{ 'X-Admin-Key' = $env:GUESTBOOK_ADMIN_KEY } "https://ahmedyhussain.com/api/recipe-comments?recipe=pizza&id=PASTE-ID"
   ```
-- The cookbook is set in Georgia, not the room's pixel font, which was hard to read at these sizes.
+- The cookbook is set in Georgia, not the room's Chakra Petch.
 
 ## Cooking tools (v38)
 

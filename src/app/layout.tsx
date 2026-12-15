@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import localFont from 'next/font/local'
+import { Chakra_Petch } from 'next/font/google'
 import { VercelMetrics } from '@/components/providers/VercelMetrics'
 import { I18nProvider } from '@/lib/i18n/client'
 import { MotionProvider } from '@/components/providers/MotionProvider'
@@ -7,8 +7,11 @@ import { getDictionary } from '@/lib/i18n/server'
 import { connection } from 'next/server'
 import './globals.css'
 
-const minecraft = localFont({
-  src: '../fonts/Minecraft.ttf',
+// The room's, desk's and Catan's lettering. Squared off like an old computer's, but smooth. Next downloads it at build
+// time and serves it from this site. The variable keeps its old name from when this was a pixel font.
+const chakra = Chakra_Petch({
+  subsets: ['latin'],
+  weight: ['400', '700'],
   variable: '--font-pixel',
   display: 'swap',
   preload: false,
@@ -74,7 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     // The cookbook's script puts the visitor's light or dark choice on <html> before hydration.
-    <html lang="en" className={minecraft.variable} suppressHydrationWarning>
+    <html lang="en" className={chakra.variable} suppressHydrationWarning>
       <body>
         <I18nProvider locale="en" dict={dict}>
           <MotionProvider>{children}</MotionProvider>

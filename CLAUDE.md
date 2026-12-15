@@ -12,7 +12,7 @@ Read this before touching code. It holds the rules and the map; the detail lives
 | `docs/archive/todo-2026.md` | Design logs and build plans (Catan CAT*, mobile MOB*, terminal TRM, snake SNK) |
 | `SECURITY-REVIEW.md` | Security status: what is open, fixed and accepted |
 
-Last consolidated: 13 December 2026 (forum, dark recipes and emails; see v40 in `docs/history.md`).
+Last consolidated: 15 December 2026 (recipe reviews and photos, smooth font; see v41 in `docs/history.md`).
 
 ## What this project is
 
@@ -26,7 +26,7 @@ and the Inter/Playfair fonts were deleted in `4a6f3cb` (recover from `4a6f3cb^`)
 
 ## Current state
 
-v40 (13 December 2026). What each version added: `docs/history.md`.
+v41 (15 December 2026). What each version added: `docs/history.md`.
 
 ## Critical constraints
 
@@ -42,7 +42,8 @@ v40 (13 December 2026). What each version added: `docs/history.md`.
    guestbook (`guestbook:entries`, newest 500), highscores (`hiscores:<game>`, 100 kept per game, Gurtle streaks
    included), daily boards (`hiscores:daily:<game>:<YYYY-MM-DD>`, expire after 8 days), feature requests
    (`feature-requests`, newest 500, with the optional contact) and recipe comments (`recipes:comments:<slug>`,
-   newest 200 per recipe). Names, scores, messages, contacts and times only:
+   newest 200 per recipe, each with optional stars and photo) and their photos (`recipes:photo:<id>`, base64 webp, newest
+   300, indexed by `recipes:photos`). Names, scores, ratings, photos, messages, contacts and times only:
    no IPs (rate-limit keys hold them for one hour, then expire). Everything else is `localStorage`: `room-save-v1`
    prefs (`audio, lampOn, visitCount, volume, clock24h, sideTableOpen, sfx, sfxVolume, splashAt`),
    `room-discoveries-v1`, `room-paint-v1`, `room-reader-v1`, `room-terminal-fs-v1`, `room-terminal-history-v1`,
@@ -57,8 +58,8 @@ v40 (13 December 2026). What each version added: `docs/history.md`.
 5. **Books and the film are static assets** (`public/books/<id>.json` from `scripts/extract-books.mjs`,
    `public/video/shrek.mp4`), never services.
 6. **Room palette:** warm brown/mauve pixel art; UI bubbles `#3d2e1e` fill, `#5a4430` border, `#e8d5b0` text;
-   app screens `#faf8f5` / `#fffef5` / `#e8e0d8` (`ARCADE` in `pixel-ui.tsx`). Pixel font `--font-pixel`
-   (`src/fonts/Minecraft.ttf`). Pixel art is plain `<img>` with `image-rendering: pixelated`, never `next/image`;
+   app screens `#faf8f5` / `#fffef5` / `#e8e0d8` (`ARCADE` in `pixel-ui.tsx`). Lettering is Chakra Petch (`next/font/google`,
+   self-hosted at build), smooth since v41; its variable is still called `--font-pixel`. Pixel art is plain `<img>` with `image-rendering: pixelated`, never `next/image`;
    the image optimiser is off (`images.unoptimized`), so keep it off unless something truly needs it.
 7. **Audio paths are case-sensitive on Vercel.** Keep `public/audio/` kebab-case lowercase. Tracks ship as
    `public/audio/<id>.m4a` encoded by `bash scripts/encode-audio.sh` from the MP3 masters in `assets/audio/`

@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
-import { Suspense, type ComponentProps } from 'react'
+import { Suspense, cache, type ComponentProps } from 'react'
 import { Book, BOOK, Choice, Heading, Ingredient, LINK, Note, Print, SideNav, Spread, Tabletop, TopLink } from '@/components/recipes/Book'
 import { Comments } from '@/components/recipes/Comments'
 import { CookMode } from '@/components/recipes/CookMode'
 import { FavouriteButton } from '@/components/recipes/FavouriteButton'
 import { PrintButton } from '@/components/recipes/PrintButton'
+import { RatingSummary } from '@/components/recipes/RatingSummary'
 import { RecipeNote } from '@/components/recipes/RecipeNote'
 import { ShoppingButton } from '@/components/recipes/ShoppingButton'
 import { ThemeToggle } from '@/components/recipes/ThemeToggle'
@@ -40,12 +41,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-/** Fails soft: with no database the recipe still shows, and the comments say they are offline. */
-async function CommentsSection({ recipe, labels }: Omit<ComponentProps<typeof Comments>, 'initial'>) {
-  const initial = await listComments(recipe).catch((e) => {
-    console.error('[recipe-comments] could not load', e)
-    return null
-  })
+/** Fails soft: with no database the recipe still shows, and the comments say they are offline. Read once a request. */
+const commentsOf = cache((recipe: string) => listComments(recipe).catch((e) => {
+  console.error('[recipe-comments] could not load', e)
+  return null
+}))
+
+type CommentsProps = Omit<ComponentProps<typeof Comments>, 'initial'>
+
+async function RatingLink({ recipe, labels }: CommentsProps) {
+  const comments = await commentsOf(recipe)
+  if (!comments?.some((c) => c.rating)) return null
+  return <a href="#comments" className={`no-print mt-4 inline-flex min-h-[38px] items-center ${LINK}`}><RatingSummary comments={comments} labels={labels} /></a>
+}
+
+async function CommentsSection({ recipe, labels }: CommentsProps) {
+  const initial = await commentsOf(recipe)
   return <Comments key={recipe} recipe={recipe} initial={initial} labels={labels} />
 }
 
@@ -95,6 +106,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
       <p className="text-[14px] font-bold uppercase tracking-wide text-[color:var(--cb-rust)]">{t.chapters[r.chapter]}</p>
       <Heading as="h1" className="mt-2 pr-10 text-[30px] sm:text-[38px]">{r.title}</Heading>
       <p className="mt-4 text-[18px] leading-relaxed">{r.summary}</p>
+      <Suspense><RatingLink recipe={r.slug} labels={t.comments} /></Suspense>
       {facts.length > 0 && (
         <ul className="mt-5 space-y-2 py-3 text-[15px]" style={{ borderTop: `2px dotted ${BOOK.rule}`, borderBottom: `2px dotted ${BOOK.rule}` }}>
           {facts.map((f) => <li key={f as string}>{f}</li>)}

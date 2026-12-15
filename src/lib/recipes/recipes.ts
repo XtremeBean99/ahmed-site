@@ -71,10 +71,10 @@ const ALL: Recipe[] = [
     sections: [
       {
         groups: [
-          { title: 'Dough', items: ['500 g plain flour', '7 g instant dry yeast', '250 ml lukewarm milk', '60 g sugar', '100 g butter, to brown', '1 egg and 1 egg yolk', '1 tsp vanilla', '1/2 tsp salt', '2 black tea bags', '1 star anise'] },
+          { title: 'Dough', items: ['500 g plain flour', '7 g instant dry yeast', '250 ml lukewarm full cream milk', '60 g caster sugar', '100 g unsalted butter, to brown', '1 large egg and 1 egg yolk', '1 tsp vanilla extract', '1/2 tsp fine salt', '2 black tea bags', '1 star anise'] },
           { title: 'Dough spices', items: ['1/2 tsp ground cinnamon', '1/4 tsp ground cardamom', '1/8 tsp ground ginger', '1/8 tsp ground cloves'] },
-          { title: 'Filling', items: ['150 g softened butter', '130 g brown sugar', '1 tbsp ground cinnamon', '1 tsp vanilla', 'A pinch of salt', '150 g sour cream, to pour over before baking'] },
-          { title: 'Icing', items: ['300 g cream cheese', '80 g softened butter', '70 g icing sugar', 'A small pinch of salt'] },
+          { title: 'Filling', items: ['150 g softened unsalted butter', '130 g brown sugar', '1 tbsp ground cinnamon', '1 tsp vanilla extract', 'A pinch of salt', '150 g sour cream, to pour over before baking'] },
+          { title: 'Icing', items: ['300 g block cream cheese', '80 g softened unsalted butter', '70 g icing sugar', 'A small pinch of salt'] },
           { title: 'Icing spices', items: ['1 tsp ground cinnamon', '1/2 tsp ground cardamom', '1/4 tsp ground ginger', '1/8 tsp ground cloves'] },
         ],
         steps: [
@@ -134,7 +134,7 @@ const ALL: Recipe[] = [
       },
       {
         title: 'Mango curd',
-        groups: [{ items: ['200 g canned mango purée', '60 g caster sugar (40 g if your purée is sweetened)', '2 whole eggs', '2 egg yolks', '20 g lemon juice', '70 g cold butter, cubed'] }],
+        groups: [{ items: ['200 g canned mango purée', '60 g caster sugar (40 g if your purée is sweetened)', '2 large eggs', '2 egg yolks', '20 g lemon juice', '70 g cold unsalted butter, cubed'] }],
         steps: [
           'Whisk the purée, sugar, eggs, yolks and lemon juice in a saucepan.',
           { text: 'Cook on low heat, whisking all the time, until it thickens and reaches 82°C, about 6 to 8 minutes. Do not boil.', photo: 'mango-on-the-stove' },
@@ -219,9 +219,9 @@ const ALL: Recipe[] = [
     sections: [
       {
         groups: [
-          { title: 'Chilli', items: ['1 tbsp olive oil', '3 garlic cloves, minced', '1 onion, diced', '1 red capsicum, diced', '500 g beef mince', '3 tbsp tomato paste', '800 g tinned crushed tomato', '420 g tinned kidney beans, drained', '2 beef stock cubes, crumbled', '1 1/2 tsp sugar', '125 to 375 ml (1/2 to 1 1/2 cups) water'] },
-          { title: 'Spice mix', items: ['1 to 2 tsp cayenne pepper, to taste', '4 tsp paprika', '5 tsp ground cumin', '2 tsp garlic powder', '2 tsp onion powder', '2 tsp oregano', '1 1/2 tsp cooking salt'] },
-          { title: 'To serve', items: ['Rice, corn chips or tortillas', 'Sour cream, cheese and coriander'] },
+          { title: 'Chilli', items: ['1 tbsp olive oil', '3 garlic cloves, minced', '1 brown onion, diced', '1 red capsicum, diced', '500 g beef mince', '3 tbsp tomato paste', '800 g tinned crushed tomato', '420 g tinned kidney beans, drained', '2 beef stock cubes, crumbled', '1 1/2 tsp caster sugar', '125 to 375 ml (1/2 to 1 1/2 cups) water'] },
+          { title: 'Spice mix', items: ['1 to 2 tsp cayenne pepper, to taste', '4 tsp sweet paprika', '5 tsp ground cumin', '2 tsp garlic powder', '2 tsp onion powder', '2 tsp dried oregano', '1 1/2 tsp fine salt'] },
+          { title: 'To serve', items: ['Steamed basmati rice, corn chips or tortillas', 'Sour cream, grated cheddar and fresh coriander'] },
         ],
         steps: [
           { text: 'Heat the oil in a large pan over medium high. Soften the garlic and onion for a minute, then add the capsicum for 2 more.', photo: 'ingredients' },
@@ -244,8 +244,8 @@ const ALL: Recipe[] = [
     sections: [
       {
         groups: [
-          { title: 'Marinade', items: ['300 g boneless chicken thighs', '125 g (1/2 cup) yoghurt', '1 tbsp crushed ginger and garlic', '1/2 tsp salt', '1/4 tsp black pepper', '1/2 tsp chilli flakes', '1/4 tsp ground cumin', '1/4 tsp ground coriander', '1 tbsp lemon juice', 'Chopped coriander'] },
-          { title: 'Gravy', items: ['1/2 tbsp butter, for the chicken', '1 tbsp oil', '1 small onion, finely chopped', '1 tbsp chopped garlic', '1 tsp flour', '125 ml (1/2 cup) milk', '1/4 tsp black pepper', '1/4 tsp chilli flakes', 'Salt to taste', '3 to 4 tbsp mozzarella'] },
+          { title: 'Marinade', items: ['300 g boneless chicken thighs', '125 g (1/2 cup) plain full-fat yoghurt', '1 tbsp crushed ginger and garlic', '1/2 tsp fine salt', '1/4 tsp black pepper', '1/2 tsp chilli flakes', '1/4 tsp ground cumin', '1/4 tsp ground coriander', '1 tbsp lemon juice', 'Chopped fresh coriander'] },
+          { title: 'Gravy', items: ['1/2 tbsp unsalted butter, for the chicken', '1 tbsp neutral oil, such as canola', '1 small brown onion, finely chopped', '1 tbsp chopped garlic', '1 tsp plain flour', '125 ml (1/2 cup) full cream milk', '1/4 tsp black pepper', '1/4 tsp chilli flakes', 'Salt to taste', '3 to 4 tbsp grated mozzarella'] },
         ],
         steps: [
           'Mix the marinade through the chicken and leave for 20 to 30 minutes.',
@@ -267,7 +267,7 @@ const ALL: Recipe[] = [
     photos: [],
     sections: [
       {
-        groups: [{ items: ['1 kg chicken breast', '500 g yoghurt', '5 tbsp ghee', 'Onion', 'A handful of coriander', '5 chillies', '370 g (2 cups) rice', 'Salt and pepper', '1 tsp ground turmeric', '1 tsp ground coriander', '1 tsp chilli powder', '1 tsp ground cumin', '1 tsp ginger garlic paste'] }],
+        groups: [{ items: ['1 kg chicken breast, boneless and skinless', '500 g plain full-fat yoghurt', '5 tbsp ghee', 'Red onion, finely sliced', 'A handful of fresh coriander', '5 fresh chillies, chopped', '370 g (2 cups) basmati rice', 'Salt and black pepper', '1 tsp ground turmeric', '1 tsp ground coriander', '1 tsp chilli powder', '1 tsp ground cumin', '1 tsp ginger garlic paste'] }],
         steps: [
           'Cut the chicken into bite-sized pieces. Mix with the ginger garlic paste, ground coriander, cumin, salt, pepper and half the turmeric and chilli powder. Leave for 15 minutes.',
           'Cook the rice and keep it warm.',
@@ -295,7 +295,7 @@ const ALL: Recipe[] = [
     sections: [
       {
         title: 'Dough',
-        groups: [{ items: ['450 g flour', '350 g water, warm', '10 g yeast', '10 g salt'] }],
+        groups: [{ items: ['450 g bread flour or tipo 00 flour', '350 g water, warm', '10 g instant dry yeast', '10 g fine salt'] }],
         steps: [
           'Stir the yeast into the water and leave for 5 minutes.',
           'Mix in the flour, then the salt, to make a wet, sticky dough.',
@@ -306,7 +306,7 @@ const ALL: Recipe[] = [
       {
         title: 'Easy tomato sauce',
         optional: true,
-        groups: [{ items: ['400 g tinned diced tomatoes', '1 tsp dried oregano', '1/2 tsp salt', '1/2 tsp onion powder', '1/2 tsp garlic powder', '1 tbsp olive oil (optional)'] }],
+        groups: [{ items: ['400 g tinned diced tomatoes', '1 tsp dried oregano', '1/2 tsp fine salt', '1/2 tsp onion powder', '1/2 tsp garlic powder', '1 tbsp olive oil (optional)'] }],
         steps: [
           'Blend everything until smooth.',
           'Use it as it is: it cooks on the pizza.',
@@ -315,7 +315,7 @@ const ALL: Recipe[] = [
       {
         title: 'Slow-cooked tomato sauce',
         optional: true,
-        groups: [{ items: ['2 tbsp olive oil', '1 onion, finely diced', '2 garlic cloves, minced', '1 tbsp tomato paste', '800 g tinned diced tomatoes', '1 tsp dried oregano', '1 tsp dried basil', '1 tsp sugar', '1 tsp salt', 'Black pepper', 'A few basil leaves (optional)'] }],
+        groups: [{ items: ['2 tbsp olive oil', '1 brown onion, finely diced', '2 garlic cloves, minced', '1 tbsp tomato paste', '800 g tinned diced tomatoes', '1 tsp dried oregano', '1 tsp dried basil', '1 tsp caster sugar', '1 tsp fine salt', 'Black pepper', 'A few fresh basil leaves (optional)'] }],
         steps: [
           'Cook the onion in the oil over low heat for 10 to 15 minutes, stirring now and then, until soft, golden and sweet.',
           'Add the garlic and tomato paste and cook for 2 minutes.',
@@ -327,7 +327,7 @@ const ALL: Recipe[] = [
       },
       {
         title: 'Topping and baking',
-        groups: [{ items: ['200 g pizza sauce (either one above) or passata','250 g mozzarella, plus bocconcini if you like', 'Salami, sliced', '1/2 green capsicum, sliced', '1/2 onion, in rings', 'Basil leaves', 'Olive oil'] }],
+        groups: [{ items: ['200 g pizza sauce (either one above) or passata','250 g mozzarella, plus bocconcini if you like', 'Salami, sliced', '1/2 green capsicum, sliced', '1/2 brown onion, in rings', 'Fresh basil leaves', 'Olive oil'] }],
         steps: [
           'Heat the oven as hot as it goes, about 240 to 250°C, for at least 20 minutes.',
           'Oil two round pans or one large tray. Stretch the dough to fit with oiled fingers, leaving the edge thicker. If it springs back, rest it for 10 minutes.',
@@ -356,7 +356,7 @@ const ALL: Recipe[] = [
     ],
     sections: [
       {
-        groups: [{ items: ['450 g (16 oz) cottage cheese', '4 eggs', '1 tsp vanilla', '2 tsp honey', '155 g (1 1/4 cups) flour', '1 tbsp baking powder', 'Butter, for the pan'] }],
+        groups: [{ items: ['450 g (16 oz) cottage cheese', '4 large eggs', '1 tsp vanilla extract', '2 tsp honey', '155 g (1 1/4 cups) plain flour', '1 tbsp baking powder', 'Unsalted butter, for the pan'] }],
         steps: ['Blend the cottage cheese until smooth.', 'Add the eggs, vanilla and honey.', 'Mix the flour and baking powder, then combine with the wet mixture.', 'Fry in a buttered pan.'],
       },
       {
@@ -391,7 +391,7 @@ const ALL: Recipe[] = [
     summary: 'A simple set dessert of milk, coffee and cornflour, with cocoa on top if you like.',
     credit: { text: 'The ingredients are from @elchefkent on Instagram. The method is my own.' },
     photos: [],
-    sections: [{ groups: [{ items: ['800 ml milk', '100 g sugar', '100 g cornflour', '200 ml coffee', 'Cocoa powder (optional)'] }], steps: [
+    sections: [{ groups: [{ items: ['800 ml full cream milk', '100 g caster sugar', '100 g cornflour', '200 ml strong black coffee', 'Unsweetened cocoa powder (optional)'] }], steps: [
           'Whisk the cornflour and sugar into about {200 ml} of the cold milk until there are no lumps.',
           'Pour into a saucepan with the rest of the milk and the coffee.',
           'Cook over medium heat, whisking all the time, until it thickens and bubbles. Keep going for 1 to 2 minutes to cook out the cornflour.',
@@ -412,7 +412,7 @@ const ALL: Recipe[] = [
       {
         groups: [
           { title: 'Base', items: ['200 g Biscoff biscuits'] },
-          { title: 'Filling', items: ['250 g cream cheese, softened', '400 g Greek yoghurt', '100 g protein powder (vanilla works well)', '30 to 50 g sugar, to taste', '7 g (1 1/2 tsp) vanilla extract','1 tbsp lemon juice', 'A pinch of salt'] },
+          { title: 'Filling', items: ['250 g block cream cheese, softened', '400 g plain Greek yoghurt', '100 g protein powder (vanilla works well)', '30 to 50 g caster sugar, to taste', '7 g (1 1/2 tsp) vanilla extract','1 tbsp lemon juice', 'A pinch of salt'] },
         ],
         steps: [
           'Line the base of an 18 to 20 cm springform tin with baking paper.',
@@ -443,7 +443,7 @@ const ALL: Recipe[] = [
     ],
     sections: [
       {
-        groups: [{ items: ['125 g butter, to brown', '220 g (1 cup, packed) brown sugar', '1 tsp vanilla extract', '2 eggs', '400 g (1 1/2 cups) mashed ripe banana', '60 ml maple syrup', '250 g (1 2/3 cups) plain flour', '1 tsp baking powder', '1 tsp bicarbonate of soda', '1 tsp ground cinnamon', '1/4 tsp sea salt flakes', '60 g (1/2 cup) roasted walnuts, coarsely chopped (optional)'] }],
+        groups: [{ items: ['125 g unsalted butter, to brown', '220 g (1 cup, packed) brown sugar', '1 tsp vanilla extract', '2 large eggs', '400 g (1 1/2 cups) mashed ripe banana', '60 ml maple syrup', '250 g (1 2/3 cups) plain flour', '1 tsp baking powder', '1 tsp bicarbonate of soda', '1 tsp ground cinnamon', '1/4 tsp sea salt flakes', '60 g (1/2 cup) roasted walnuts, coarsely chopped (optional)'] }],
         steps: [
           'Melt the butter in a pan over low heat and keep cooking until it turns golden brown and smells nutty. Pour into a large bowl and leave until no longer hot.',
           'Heat the oven to 160°C. Grease a 13 x 26 cm loaf tin and line it with baking paper.',
@@ -471,7 +471,7 @@ const ALL: Recipe[] = [
     ],
     sections: [
       {
-        groups: [{ items: ['240 ml warm water, plus a splash if the dough is dry', '60 ml warm milk', '7 g instant yeast', '25 g sugar', '56 g butter, softened', '1 1/2 tsp salt', '220 g bread flour', '200 g wholemeal flour'] }],
+        groups: [{ items: ['240 ml warm water, plus a splash if the dough is dry', '60 ml warm full cream milk', '7 g instant dry yeast', '25 g caster sugar', '56 g unsalted butter, softened', '1 1/2 tsp fine salt', '220 g bread flour', '200 g wholemeal flour'] }],
         steps: [
           'Whisk the water, milk, yeast and sugar, and leave for 5 minutes.',
           'Add the butter, salt and flours and mix until a dough forms.',
@@ -500,8 +500,8 @@ const ALL: Recipe[] = [
     sections: [
       {
         groups: [
-          { title: 'Dough', items: ['500 g bread flour', '7 g instant yeast', '2 tsp salt', '480 ml warm water', '2 tbsp olive oil, plus plenty for the tray and top'] },
-          { title: 'Topping', items: ['250 g cherry tomatoes, halved', '2 to 3 tbsp rosemary leaves', 'A small handful of basil', 'Flaky salt and black pepper'] },
+          { title: 'Dough', items: ['500 g bread flour', '7 g instant dry yeast', '2 tsp fine salt', '480 ml warm water', '2 tbsp olive oil, plus plenty for the tray and top'] },
+          { title: 'Topping', items: ['250 g cherry tomatoes, halved', '2 to 3 tbsp fresh rosemary leaves', 'A small handful of fresh basil', 'Flaky salt and black pepper'] },
         ],
         steps: [
           'Mix the flour, yeast and salt. Stir in the water and {2 tbsp} of oil to make a wet, sticky dough.',
@@ -527,7 +527,7 @@ const ALL: Recipe[] = [
     sections: [
       {
         groups: [
-          { title: 'Buns', items: ['180 ml warm milk', '7 g instant yeast', '1 tsp caster sugar', '100 g brown sugar', '70 g butter, softened', '1/2 tsp vanilla extract', '2 eggs', '1 tsp salt', '1 1/4 tsp ground cinnamon', '1/2 tsp ground nutmeg', '1/2 tsp ground allspice', '440 g bread or plain flour', '140 g raisins or currants'] },
+          { title: 'Buns', items: ['180 ml warm full cream milk', '7 g instant dry yeast', '1 tsp caster sugar', '100 g brown sugar', '70 g unsalted butter, softened', '1/2 tsp vanilla extract', '2 large eggs', '1 tsp fine salt', '1 1/4 tsp ground cinnamon', '1/2 tsp ground nutmeg', '1/2 tsp ground allspice', '440 g bread or plain flour', '140 g raisins or currants'] },
           { title: 'Crosses', items: ['60 g plain flour', '90 to 120 ml water'] },
           { title: 'Glaze', items: ['3 tbsp apricot jam', '1 tbsp water'] },
         ],
@@ -561,7 +561,7 @@ const ALL: Recipe[] = [
     ],
     sections: [
       {
-        groups: [{ items: ['220 g plain flour', '1 tsp baking powder', '1 tsp bicarbonate of soda', '1/2 tsp salt', '115 g butter, softened', '100 g caster sugar', '50 g brown sugar', '120 g plain yoghurt', '2 eggs', '1 1/2 tsp vanilla extract', '60 ml milk', '95 g (3/4 cup) raspberries, fresh or frozen', '110 g (3/4 cup) blueberries, fresh or frozen'] }],
+        groups: [{ items: ['220 g plain flour', '1 tsp baking powder', '1 tsp bicarbonate of soda', '1/2 tsp fine salt', '115 g unsalted butter, softened', '100 g caster sugar', '50 g brown sugar', '120 g plain full-fat yoghurt', '2 large eggs', '1 1/2 tsp vanilla extract', '60 ml full cream milk', '95 g (3/4 cup) raspberries, fresh or frozen', '110 g (3/4 cup) blueberries, fresh or frozen'] }],
         steps: [
           'Heat the oven to 220°C and line a 12-hole muffin tin.',
           'Whisk the flour, baking powder, bicarb and salt.',
@@ -594,7 +594,7 @@ const ALL: Recipe[] = [
     notes: ['When buying chocolate, look for one that is mostly cocoa solids and sugar, rather than one with a lot of palm or vegetable oil.'],
     sections: [
       {
-        groups: [{ items: ['280 g plain flour', '1 tsp bicarbonate of soda', '1 1/2 tsp cornflour', '1/2 tsp salt', '170 g butter, melted and cooled for 5 minutes', '150 g brown sugar', '100 g caster sugar', '1 egg and 1 egg yolk', '2 tsp vanilla extract', '225 g dark chocolate, in chunks'] }],
+        groups: [{ items: ['280 g plain flour', '1 tsp bicarbonate of soda', '1 1/2 tsp cornflour', '1/2 tsp fine salt', '170 g unsalted butter, melted and cooled for 5 minutes', '150 g brown sugar', '100 g caster sugar', '1 large egg and 1 egg yolk', '2 tsp vanilla extract', '225 g dark chocolate, in chunks'] }],
         steps: [
           'Whisk the flour, bicarb, cornflour and salt.',
           'In a second bowl, whisk the butter with both sugars until smooth, then the egg, yolk and vanilla.',
@@ -634,7 +634,7 @@ const ALL: Recipe[] = [
     ],
     sections: [
       {
-        groups: [{ items: ['170 g butter, sliced', '115 g dark chocolate, chopped', '330 g caster sugar', '3 eggs, at room temperature', '2 tsp vanilla extract', '85 g cocoa powder', '125 g plain flour', '3/4 tsp salt', '180 g chocolate chips'] }],
+        groups: [{ items: ['170 g unsalted butter, sliced', '115 g dark chocolate, chopped', '330 g caster sugar', '3 large eggs, at room temperature', '2 tsp vanilla extract', '85 g unsweetened cocoa powder', '125 g plain flour', '3/4 tsp fine salt', '180 g chocolate chips'] }],
         steps: [
           'Heat the oven to 175°C. Line a 23 cm square metal tin, leaving some paper over the sides.',
           'Melt the butter with half the chopped chocolate. Set aside to cool slightly.',
@@ -665,7 +665,7 @@ const ALL: Recipe[] = [
     sections: [
       {
         title: 'Ragu',
-        groups: [{ items: ['1 tbsp olive oil', '1 onion, finely chopped', '1 carrot, finely chopped', '1 celery stick, finely chopped', '2 garlic cloves, minced', '1 kg beef mince', '800 g tinned crushed tomato', '60 g (1/4 cup) tomato paste', '250 ml beef stock', '2 beef stock cubes', '2 bay leaves', '1/2 tsp dried thyme', '1/2 tsp dried oregano', '2 tsp Worcestershire sauce', '1 to 2 tsp sugar, if it needs it'] }],
+        groups: [{ items: ['1 tbsp olive oil', '1 brown onion, finely chopped', '1 carrot, finely chopped', '1 celery stick, finely chopped', '2 garlic cloves, minced', '1 kg beef mince', '800 g tinned crushed tomato', '60 g (1/4 cup) tomato paste', '250 ml beef stock', '2 beef stock cubes', '2 bay leaves', '1/2 tsp dried thyme', '1/2 tsp dried oregano', '2 tsp Worcestershire sauce', '1 to 2 tsp caster sugar, if it needs it'] }],
         steps: [
           'Cook the onion, carrot, celery and garlic gently in the oil for about 10 minutes, until soft.',
           'Turn up the heat, add the mince and brown it, breaking it up as you go.',
@@ -675,7 +675,7 @@ const ALL: Recipe[] = [
       },
       {
         title: 'Cheese sauce',
-        groups: [{ items: ['60 g butter', '75 g (1/2 cup) plain flour', '1 litre milk', '200 g (2 cups) grated gruyere or cheddar', 'A pinch of nutmeg', 'Salt and pepper'] }],
+        groups: [{ items: ['60 g unsalted butter', '75 g (1/2 cup) plain flour', '1 litre full cream milk', '200 g (2 cups) grated gruyere or cheddar', 'A pinch of ground nutmeg', 'Salt and black pepper'] }],
         steps: [
           'Melt the butter, stir in the flour and cook for 1 minute.',
           'Whisk in the milk a little at a time, so it stays smooth.',
@@ -710,7 +710,7 @@ const ALL: Recipe[] = [
     sections: [
       {
         title: 'Pumpkin gnocchi',
-        groups: [{ items: ['300 g pumpkin, peeled and cubed', '1 egg', '1/2 tsp salt', '190 g (1 1/4 cups) plain flour, plus more for dusting'] }],
+        groups: [{ items: ['300 g pumpkin, peeled and cubed', '1 large egg', '1/2 tsp fine salt', '190 g (1 1/4 cups) plain flour, plus more for dusting'] }],
         steps: [
           'Steam or roast the pumpkin until soft. Mash it smooth and let it cool and dry out.',
           'Mix in the egg and salt, then the flour, until you have a soft dough. Add a little more flour only if it is too sticky to roll.',
@@ -720,7 +720,7 @@ const ALL: Recipe[] = [
       },
       {
         title: 'Sauce',
-        groups: [{ items: ['2 tbsp butter', '1/2 onion, finely diced', '4 garlic cloves, minced', '2 tbsp tomato paste', '250 ml chicken stock', '200 ml cream', '110 g sun-dried tomatoes in oil, chopped', '1/2 tsp salt', '1/2 tsp black pepper', '1/4 to 1/2 tsp chilli flakes', '60 g grated parmesan', 'A handful of chopped parsley or basil'] }],
+        groups: [{ items: ['2 tbsp unsalted butter', '1/2 brown onion, finely diced', '4 garlic cloves, minced', '2 tbsp tomato paste', '250 ml chicken stock', '200 ml thickened cream', '110 g sun-dried tomatoes in oil, chopped', '1/2 tsp fine salt', '1/2 tsp black pepper', '1/4 to 1/2 tsp chilli flakes', '60 g grated parmesan', 'A handful of chopped fresh parsley or basil'] }],
         steps: [
           'Cook the onion in the butter for 6 to 7 minutes, until soft. Add the garlic and tomato paste for 1 more.',
           'Add the stock, cream, sun-dried tomatoes, salt, pepper and chilli. Simmer for about 5 minutes, until it thickens.',
@@ -747,7 +747,7 @@ const ALL: Recipe[] = [
     ],
     sections: [
       {
-        groups: [{ items: ['400 g 00 or plain flour, plus more for dusting', '4 eggs', 'A pinch of salt'] }],
+        groups: [{ items: ['400 g 00 or plain flour, plus more for dusting', '4 large eggs', 'A pinch of salt'] }],
         steps: [
           { text: 'Pile the flour on the bench and make a well in the middle. Crack in the eggs and add the salt.', photo: 'eggs-in-flour' },
           'Beat the eggs with a fork, slowly pulling in flour from the sides, until it turns into a rough dough.',
@@ -780,7 +780,7 @@ const ALL: Recipe[] = [
     ],
     sections: [
       {
-        groups: [{ items: ['2 tbsp olive oil', '1 small red onion, sliced', '1 garlic clove, minced', '1 small red capsicum, sliced', '1 tomato, diced', '400 g tinned crushed tomato', '1 tbsp tomato paste', '125 ml stock or water', '1 tsp paprika', '1 tsp ground cumin', 'A pinch of cayenne pepper', '1/2 tsp salt', 'Black pepper', '4 eggs', '100 g feta', 'Parsley or coriander, and bread to serve'] }],
+        groups: [{ items: ['2 tbsp olive oil', '1 small red onion, sliced', '1 garlic clove, minced', '1 small red capsicum, sliced', '1 tomato, diced', '400 g tinned crushed tomato', '1 tbsp tomato paste', '125 ml vegetable stock or water', '1 tsp sweet paprika', '1 tsp ground cumin', 'A pinch of cayenne pepper', '1/2 tsp fine salt', 'Black pepper', '4 large eggs', '100 g feta', 'Fresh parsley or coriander, and crusty bread to serve'] }],
         steps: [
           'Heat the oven to 180°C. Soften the onion and garlic in the oil in an ovenproof pan for 2 minutes.',
           'Add the capsicum for 1 minute, then the fresh tomato for 2, until it breaks down.',
@@ -804,7 +804,7 @@ const ALL: Recipe[] = [
     sections: [
       {
         title: 'Filling',
-        groups: [{ items: ['500 g chicken breast or thigh', '130 g carrots, diced', '1 celery stick, sliced', '70 g butter', '1/2 onion, chopped', '1 garlic clove, minced', '45 g (1/3 cup) plain flour', '3/4 tsp salt', '1/2 tsp black pepper', '1 tsp dried thyme', '420 ml chicken stock', '160 ml cream or full cream milk', '125 g frozen peas'] }],
+        groups: [{ items: ['500 g chicken breast or thigh, boneless and skinless', '130 g carrots, diced', '1 celery stick, sliced', '70 g unsalted butter', '1/2 brown onion, chopped', '1 garlic clove, minced', '45 g (1/3 cup) plain flour', '3/4 tsp fine salt', '1/2 tsp black pepper', '1 tsp dried thyme', '420 ml chicken stock', '160 ml thickened cream or full cream milk', '125 g frozen peas'] }],
         steps: [
           'Cover the chicken, carrots and celery with water and simmer for 12 to 15 minutes, until the chicken is cooked through. Drain, then shred the chicken.',
           'Cook the onion and garlic in the butter until soft. Stir in the flour, salt, pepper and thyme for 1 minute.',
@@ -814,7 +814,7 @@ const ALL: Recipe[] = [
       },
       {
         title: 'Mash top',
-        groups: [{ items: ['1 kg floury potatoes, peeled and chopped', '60 g butter', '80 ml milk', 'Salt'] }],
+        groups: [{ items: ['1 kg floury potatoes, peeled and chopped', '60 g unsalted butter', '80 ml full cream milk', 'Salt'] }],
         steps: [
           'Boil the potatoes in salted water until soft. Drain and let them steam dry for a minute.',
           'Mash with the butter and milk, and season.',
@@ -835,7 +835,7 @@ const ALL: Recipe[] = [
     photos: [{ name: 'in-the-pan', alt: 'Beef in a cast iron pan surrounded by caramelised onions', about: 'The beef sitting in a bed of dark, sweet onions.' }],
     sections: [
       {
-        groups: [{ items: ['1.4 kg beef chuck roast', 'Salt and pepper', '4 tbsp olive oil', '3 large onions, thickly sliced', '3 garlic cloves, minced', '1 tsp dried oregano', '1 tsp dried thyme', '2 tbsp plain flour', '2 tbsp tomato paste', '1 litre beef stock', '3 tbsp Worcestershire sauce', '1 tbsp Dijon mustard'] }],
+        groups: [{ items: ['1.4 kg beef chuck roast', 'Salt and black pepper', '4 tbsp olive oil', '3 large brown onions, thickly sliced', '3 garlic cloves, minced', '1 tsp dried oregano', '1 tsp dried thyme', '2 tbsp plain flour', '2 tbsp tomato paste', '1 litre beef stock', '3 tbsp Worcestershire sauce', '1 tbsp Dijon mustard'] }],
         steps: [
           'Optional: microwave the sliced onions for a few minutes first. It helps break down their cell walls, so they caramelise faster in the pan later.',
           'Season the beef well. Heat half the oil in a heavy ovenproof pan and brown the beef for about 3 minutes on each side. Set aside.',
@@ -869,7 +869,7 @@ const ALL: Recipe[] = [
     sections: [
       {
         photo: 'ingredients',
-        groups: [{ items: ['240 ml very strong coffee, cooled','40 to 45 sponge finger biscuits', '450 g mascarpone', '4 very fresh eggs, separated', '100 g caster sugar', '480 ml thickened cream', '1/2 tsp vanilla extract', 'A pinch of salt', 'Cocoa powder, to dust'] }],
+        groups: [{ items: ['240 ml very strong coffee, cooled','40 to 45 sponge finger biscuits', '450 g mascarpone', '4 very fresh large eggs, separated', '100 g caster sugar', '480 ml thickened cream', '1/2 tsp vanilla extract', 'A pinch of salt', 'Unsweetened cocoa powder, to dust'] }],
         steps: [
           'Whisk the yolks with half the sugar in a bowl over simmering water for about 5 minutes, until pale and foamy. Whisk into the mascarpone until smooth.',
           'Whip the cream and vanilla to medium peaks and fold into the mascarpone.',
@@ -897,7 +897,7 @@ const ALL: Recipe[] = [
     sections: [
       {
         title: 'Pastry',
-        groups: [{ items: ['160 g plain flour', '1 tsp caster sugar', '1/2 tsp salt', '115 g cold butter, cubed', 'About 60 ml ice water'] }],
+        groups: [{ items: ['160 g plain flour', '1 tsp caster sugar', '1/2 tsp fine salt', '115 g cold unsalted butter, cubed', 'About 60 ml ice water'] }],
         steps: [
           'Mix the flour, sugar and salt. Cut in the butter until the biggest bits are the size of peas.',
           'Add the water a tablespoon at a time, stopping as soon as the dough clumps together.',
@@ -906,7 +906,7 @@ const ALL: Recipe[] = [
       },
       {
         title: 'Filling',
-        groups: [{ items: ['250 g pecan halves', '3 eggs', '240 ml golden syrup', '100 g brown sugar', '55 g butter, melted and cooled', '1 1/2 tsp vanilla extract', '1/2 tsp salt', '1/2 tsp ground cinnamon'] }],
+        groups: [{ items: ['250 g pecan halves', '3 large eggs', '240 ml golden syrup', '100 g brown sugar', '55 g unsalted butter, melted and cooled', '1 1/2 tsp vanilla extract', '1/2 tsp fine salt', '1/2 tsp ground cinnamon'] }],
         steps: [
           'Roll the pastry to a 30 cm circle, line a 23 cm pie dish and crimp the edge. Chill for 20 minutes and heat the oven to 175°C.',
           'Line the pastry with baking paper and weights. Bake for 15 minutes, then remove the weights and bake for 5 more.',
@@ -934,7 +934,7 @@ const ALL: Recipe[] = [
     sections: [
       {
         title: 'Pastry',
-        groups: [{ items: ['315 g plain flour', '2 tsp caster sugar', '1 tsp salt', '225 g cold butter, cubed', 'About 120 ml ice water'] }],
+        groups: [{ items: ['315 g plain flour', '2 tsp caster sugar', '1 tsp fine salt', '225 g cold unsalted butter, cubed', 'About 120 ml ice water'] }],
         steps: [
           'Mix the flour, sugar and salt. Cut in the butter until the biggest bits are the size of peas.',
           'Add the water a tablespoon at a time, stopping as soon as the dough clumps together.',
@@ -943,7 +943,7 @@ const ALL: Recipe[] = [
       },
       {
         title: 'Filling and lattice',
-        groups: [{ items: ['About 800 g mixed berries, any mix and any amount of each: mulberries, cherries and frozen berries all work', '200 g caster sugar', '1/4 tsp ground cinnamon', '40 g cornflour', '1 tbsp lemon juice', '1 tsp lemon zest', '1 tsp vanilla extract', '1 egg beaten with 1 tbsp milk'] }],
+        groups: [{ items: ['About 800 g mixed berries, any mix and any amount of each: mulberries, cherries and frozen berries all work', '200 g caster sugar', '1/4 tsp ground cinnamon', '40 g cornflour', '1 tbsp lemon juice', '1 tsp lemon zest', '1 tsp vanilla extract', '1 large egg beaten with 1 tbsp full cream milk'] }],
         steps: [
           { text: 'Pit any cherries and pinch the stalks off any mulberries. Frozen berries can go in without thawing.', photo: 'mulberries' },
           'Set aside about a quarter of the berries. Cook the rest with the sugar and cinnamon over medium heat until the juices run.',
@@ -969,7 +969,7 @@ const ALL: Recipe[] = [
     sections: [
       {
         title: 'Puddings',
-        groups: [{ items: ['280 g pitted dates, chopped', '1 tsp bicarbonate of soda', '250 ml boiling water', '80 g butter, softened', '55 g (1/4 cup) brown sugar', '2 eggs', '190 g (1 1/4 cups) plain flour', '1 1/2 tsp baking powder'] }],
+        groups: [{ items: ['280 g pitted dates, chopped', '1 tsp bicarbonate of soda', '250 ml boiling water', '80 g unsalted butter, softened', '55 g (1/4 cup) brown sugar', '2 large eggs', '190 g (1 1/4 cups) plain flour', '1 1/2 tsp baking powder'] }],
         steps: [
           'Stir the dates, bicarb and boiling water together. Leave for 10 minutes, then mash well.',
           'Heat the oven to 180°C and grease individual moulds or a large muffin tin.',
@@ -980,7 +980,7 @@ const ALL: Recipe[] = [
       },
       {
         title: 'Butterscotch sauce',
-        groups: [{ items: ['220 g (1 cup) brown sugar', '375 ml thickened cream', '70 g butter', '1/2 tsp vanilla extract'] }],
+        groups: [{ items: ['220 g (1 cup) brown sugar', '375 ml thickened cream', '70 g unsalted butter', '1/2 tsp vanilla extract'] }],
         steps: [
           'Put everything in a saucepan and stir over medium heat until the butter melts. Simmer for 2 minutes.',
           'Poke holes in the hot puddings, spoon a little sauce over each and leave for 10 minutes to soak in.',
@@ -1004,7 +1004,7 @@ const ALL: Recipe[] = [
     sections: [
       {
         title: 'Peanut base',
-        groups: [{ items: ['150 g rolled oats', '130 g peanut butter', '80 g honey', '1 egg', '1/2 tsp salt', '80 g roasted peanuts, roughly chopped'] }],
+        groups: [{ items: ['150 g rolled oats', '130 g peanut butter', '80 g honey', '1 large egg', '1/2 tsp fine salt', '80 g roasted peanuts, roughly chopped'] }],
         steps: [
           'Heat the oven to 175°C and line a 20 cm square tin, leaving paper over the sides.',
           'Blitz the oats to a coarse flour. Mix in the peanut butter, honey, egg and salt, then the peanuts.',
@@ -1013,7 +1013,7 @@ const ALL: Recipe[] = [
       },
       {
         title: 'Dates and chocolate',
-        groups: [{ items: ['300 g pitted dates', '125 ml boiling water', '2 tbsp cocoa powder', 'A pinch of salt', '150 g dark or milk chocolate'] }],
+        groups: [{ items: ['300 g pitted dates', '125 ml boiling water', '2 tbsp unsweetened cocoa powder', 'A pinch of salt', '150 g dark or milk chocolate'] }],
         steps: [
           'Soak the dates in the boiling water for 10 minutes. Blend with their water, the cocoa and the salt to a thick paste.',
           'Spread over the base and bake for another 15 minutes, until the top looks dry. Cool completely.',
@@ -1034,7 +1034,7 @@ const ALL: Recipe[] = [
     photos: [{ name: 'finished', alt: 'Toast topped with caramelised banana halves and chocolate buttons', about: 'Chocolate buttons going soft on the hot banana.' }],
     sections: [
       {
-        groups: [{ items: ['1 thick slice of sourdough', '1 banana, ripe but firm', '10 g butter', '2 tsp brown sugar', 'A pinch of ground cinnamon', 'A small handful of chocolate buttons', 'A pinch of flaky salt'] }],
+        groups: [{ items: ['1 thick slice of sourdough', '1 banana, ripe but firm', '10 g unsalted butter', '2 tsp brown sugar', 'A pinch of ground cinnamon', 'A small handful of chocolate buttons', 'A pinch of flaky salt'] }],
         steps: [
           'Toast the bread. Cut the banana in half across, then lengthways.',
           'Melt the butter in a frying pan over medium heat and sprinkle in the sugar and cinnamon.',
@@ -1056,7 +1056,7 @@ const ALL: Recipe[] = [
     photos: [{ name: 'in-the-blender', alt: 'Thick mango lassi in a blender jug', about: 'Blended until completely smooth.' }],
     sections: [
       {
-        groups: [{ items: ['300 g ripe mango flesh, fresh or tinned pulp', '250 g plain full-fat yoghurt', '125 ml cold milk', '1 to 2 tbsp sugar or honey, to taste', 'A pinch of ground cardamom', 'A small pinch of salt', 'A handful of ice'] }],
+        groups: [{ items: ['300 g ripe mango flesh, fresh or tinned pulp', '250 g plain full-fat yoghurt', '125 ml cold full cream milk', '1 to 2 tbsp caster sugar or honey, to taste', 'A pinch of ground cardamom', 'A small pinch of salt', 'A handful of ice'] }],
         steps: [
           { text: 'Blend everything until completely smooth.', photo: 'in-the-blender' },
           'Taste and adjust the sugar. Add more milk if it is too thick.',
@@ -1077,7 +1077,7 @@ const ALL: Recipe[] = [
       {
         title: 'Lamb and broth',
         groups: [
-          { items: ['1 kg lamb shoulder or chicken pieces, on the bone', '2 onions, thinly sliced', '4 tbsp oil', '3 garlic cloves, minced', '2 tsp salt', '1 litre water'] },
+          { items: ['1 kg lamb shoulder or chicken pieces, on the bone', '2 brown onions, thinly sliced', '4 tbsp neutral oil, such as canola', '3 garlic cloves, minced', '2 tsp fine salt', '1 litre water'] },
           { title: 'Palao spice', items: ['1 tbsp ground cumin', '1 tsp ground cardamom', '1/2 tsp ground cinnamon', '1/4 tsp ground cloves', '1/2 tsp black pepper'] },
         ],
         steps: [
@@ -1089,7 +1089,7 @@ const ALL: Recipe[] = [
       },
       {
         title: 'Carrots and raisins',
-        groups: [{ items: ['3 large carrots, cut into thin matchsticks', '2 tbsp butter or oil', '2 tbsp sugar', '100 g raisins', 'Slivered almonds and pistachios (optional)'] }],
+        groups: [{ items: ['3 large carrots, cut into thin matchsticks', '2 tbsp unsalted butter or neutral oil', '2 tbsp caster sugar', '100 g raisins', 'Slivered almonds and pistachios (optional)'] }],
         steps: [
           'Cook the carrots in the butter with half the sugar until soft and a little caramelised.',
           'Add the raisins and cook until they plump up. Set aside with the nuts.',
@@ -1122,9 +1122,9 @@ const ALL: Recipe[] = [
     sections: [
       {
         groups: [
-          { title: 'Chicken', items: ['1 kg chicken thigh or breast, in bite-sized pieces', '2 tbsp soy sauce', '2 tbsp cornflour (corn starch)'] },
-          { title: 'Sauce', items: ['3 tbsp soy sauce', '2 tbsp Chinese black vinegar or rice vinegar', '1 1/2 tbsp sugar', '3 tbsp peanut butter', '2 tsp sesame oil', '1 tsp cornflour', '150 ml water'] },
-          { title: 'Stir fry', items: ['3 tbsp peanut oil', '2 tsp Sichuan peppercorns', 'Dried chillies or chilli flakes, to taste', '4 garlic cloves, sliced', '1 tbsp grated ginger', '6 spring onions, whites and greens separated', '1 capsicum, diced (optional)'] },
+          { title: 'Chicken', items: ['1 kg chicken thigh or breast, boneless and skinless, in bite-sized pieces', '2 tbsp light soy sauce', '2 tbsp cornflour (corn starch)'] },
+          { title: 'Sauce', items: ['3 tbsp light soy sauce', '2 tbsp Chinese black vinegar or rice vinegar', '1 1/2 tbsp caster sugar', '3 tbsp peanut butter, smooth', '2 tsp toasted sesame oil', '1 tsp cornflour', '150 ml water'] },
+          { title: 'Stir fry', items: ['3 tbsp peanut oil', '2 tsp Sichuan peppercorns', 'Dried chillies or chilli flakes, to taste', '4 garlic cloves, sliced', '1 tbsp grated ginger', '6 spring onions, whites and greens separated', '1 red capsicum, diced (optional)'] },
         ],
         steps: [
           'Mix the chicken with the soy sauce and cornflour. Leave for 15 to 30 minutes.',
@@ -1147,7 +1147,7 @@ const ALL: Recipe[] = [
     photos: [{ name: 'on-the-tawa', alt: 'A browned naan cooking on a flat tawa on the stove', about: 'Flipped on the tawa once the brown spots show.' }],
     sections: [
       {
-        groups: [{ items: ['300 g plain flour', '220 g plain yoghurt', '1 tsp salt'] }],
+        groups: [{ items: ['300 g plain flour', '220 g plain full-fat yoghurt', '1 tsp fine salt'] }],
         steps: [
           'Mix the flour and salt, then add the yoghurt and bring it together into a soft dough.',
           'Knead for 3 to 4 minutes, until smooth. Add a spoon of water if it is dry, or flour if it sticks.',
@@ -1158,7 +1158,7 @@ const ALL: Recipe[] = [
         ],
       },
     ],
-    notes: ['Brush with butter or garlic butter while hot, if you like.'],
+    notes: ['Brush with melted unsalted butter or garlic butter while hot, if you like.'],
   },
   {
     slug: 'apple-pie',
@@ -1172,7 +1172,7 @@ const ALL: Recipe[] = [
     sections: [
       {
         title: 'Pastry',
-        groups: [{ items: ['315 g plain flour', '2 tsp caster sugar', '1 tsp salt', '225 g cold butter, cubed', 'About 120 ml ice water'] }],
+        groups: [{ items: ['315 g plain flour', '2 tsp caster sugar', '1 tsp fine salt', '225 g cold unsalted butter, cubed', 'About 120 ml ice water'] }],
         steps: [
           'Mix the flour, sugar and salt. Rub in the butter until the biggest bits are the size of peas.',
           'Add the water a tablespoon at a time, stopping as soon as the dough clumps together.',
@@ -1181,7 +1181,7 @@ const ALL: Recipe[] = [
       },
       {
         title: 'Apples and baking',
-        groups: [{ items: ['1.2 kg Granny Smith apples, peeled, cored and sliced', '2 tbsp lemon juice', '100 g sugar', '1 cinnamon stick', '1/4 tsp ground nutmeg', '2 tbsp cornflour', '1 tbsp butter', '1 egg beaten with 1 tbsp milk'] }],
+        groups: [{ items: ['1.2 kg Granny Smith apples, peeled, cored and sliced', '2 tbsp lemon juice', '100 g caster sugar', '1 cinnamon stick', '1/4 tsp ground nutmeg', '2 tbsp cornflour', '1 tbsp unsalted butter', '1 large egg beaten with 1 tbsp full cream milk'] }],
         steps: [
           'Start by simmering the apples with the lemon juice, sugar, cinnamon stick and nutmeg, covered, over medium-low heat for 8 to 10 minutes, until just tender but holding their shape.',
           'Mix the cornflour with {2 tbsp} cold water, stir it in and cook for 1 minute, until the juices thicken. Stir in the butter.',
@@ -1205,7 +1205,7 @@ const ALL: Recipe[] = [
     sections: [
       {
         title: 'Choux puffs',
-        groups: [{ items: ['125 ml water', '125 ml milk', '100 g butter, cubed', '1 tsp caster sugar', '1/4 tsp salt', '150 g plain flour', '4 eggs'] }],
+        groups: [{ items: ['125 ml water', '125 ml full cream milk', '100 g unsalted butter, cubed', '1 tsp caster sugar', '1/4 tsp fine salt', '150 g plain flour', '4 large eggs'] }],
         steps: [
           'Heat the oven to 200°C and line two trays.',
           'Bring the water, milk, butter, sugar and salt to the boil.',

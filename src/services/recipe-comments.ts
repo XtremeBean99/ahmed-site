@@ -1,7 +1,9 @@
 import { getRedis } from '@/lib/redis'
 import { RECIPES } from '@/lib/recipes/recipes'
+import { deletePhotos, type CommentPhoto } from './recipe-photos'
 
-export interface RecipeComment { id: string; name: string; message: string; at: number }
+/** `rating` is 1 to 5 stars. A photo may be gone already: only the newest are kept (recipe-photos.ts). */
+export interface RecipeComment { id: string; name: string; message: string; at: number; rating?: number; photo?: CommentPhoto }
 export interface LatestComment extends RecipeComment { recipe: string }
 
 /** One sorted set per recipe, scored by time, holding the newest 200. */
@@ -15,12 +17,17 @@ const LATEST_FOR_MS = 30_000
 // and posting would not clear the one the forum reads.
 const cache = globalThis as { recipeCommentsLatest?: { at: number; comments: LatestComment[] } }
 
-export async function addComment(recipe: string, input: { name: string; message: string }): Promise<RecipeComment> {
+export async function addComment(recipe: string, input: { name: string; message: string; rating?: number; photo?: CommentPhoto }): Promise<RecipeComment> {
   const redis = getRedis()
-  const comment: RecipeComment = { id: crypto.randomUUID(), name: input.name, message: input.message, at: Date.now() }
+  const comment: RecipeComment = { id: crypto.randomUUID(), ...input, at: Date.now() }
   await redis.zadd(key(recipe), { score: comment.at, member: JSON.stringify(comment) })
   const count = await redis.zcard(key(recipe))
-  if (count > MAX_STORED) await redis.zremrangebyrank(key(recipe), 0, count - MAX_STORED - 1)
+  if (count > MAX_STORED) {
+    const last = count - MAX_STORED - 1
+    const dropped = await redis.zrange<RecipeComment[]>(key(recipe), 0, last)
+    await redis.zremrangebyrank(key(recipe), 0, last)
+    await deletePhotos(dropped.flatMap((c) => c.photo?.id ?? []))
+  }
   delete cache.recipeCommentsLatest
   return comment
 }
@@ -34,6 +41,7 @@ export async function deleteComment(recipe: string, id: string): Promise<boolean
   const comment = (await listComments(recipe)).find((c) => c.id === id)
   if (!comment) return false
   await getRedis().zrem(key(recipe), JSON.stringify(comment))
+  if (comment.photo) await deletePhotos([comment.photo.id])
   delete cache.recipeCommentsLatest
   return true
 }

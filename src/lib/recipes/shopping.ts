@@ -50,6 +50,9 @@ const ALIASES: Record<string, string> = {
   'mango flesh': 'mango',
 }
 
+/** "200 g sour cherry purée, made above" */
+const FROM_ABOVE = /, (?:made|saved) above$/
+
 const AMOUNT = new RegExp(`^(${NUMBER})(?: to (${NUMBER}))?(?: ?(kg|g|ml|litres?|tsp|tbsp)(?![A-Za-z]))? ?(.*)$`)
 
 function singularKey(word: string): string {
@@ -133,6 +136,8 @@ function amountPart(segment: string): Part[] {
 
 /** What one ingredient line asks you to buy, check you have, or ignore (water). */
 export function ingredientParts(line: string): Part[] {
+  // Made or kept from an earlier part of the same dish, whose own ingredients are already on the list.
+  if (FROM_ABOVE.test(line)) return [{ kind: 'water', key: 'from above', name: 'from above' }]
   // "47 g whisked egg (about 1 egg)": the bracket says how many to count, in whatever fraction scaling wrote.
   const counted = new RegExp(`^\\S+ g (.+?) \\(about (${NUMBER}) ([a-z]+)\\)`).exec(line)
   const lastWord = counted?.[1].split(' ').pop() ?? ''

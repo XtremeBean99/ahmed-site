@@ -40,6 +40,8 @@ export interface Recipe {
   photos: Photo[]
   sections: Section[]
   notes?: string[]
+  /** Dishes that share most of this one, each with a line saying how. Link both ways. */
+  related?: { slug: string; note: string }[]
   swap?: Swap
   /** The tin the recipe was written for, so a visitor can scale to their own. */
   tin?: Tin
@@ -85,12 +87,12 @@ const ALL: Recipe[] = [
           'Add the infused milk, egg, egg yolk, vanilla and brown butter.',
           'Knead for about 10 minutes, until the dough is soft and elastic.',
           'Cover and leave to prove for 60 to 90 minutes, until the dough doubles in size.',
-          'Roll the dough into a rectangle.',
+          'Roll the dough out on a lightly floured bench into a rectangle of about 40 x 30 cm.',
           { text: 'Mix the filling ingredients, except the sour cream, and spread over the dough.', photo: 'cinnamon-filling' },
-          'Roll the dough up tightly and cut into {10 to 12 rolls}.',
-          'Place the rolls in a baking tin and leave to prove for another 30 to 40 minutes.',
+          'Roll the dough up tightly from a long side and cut across into {10 to 12 rolls}.',
+          'Place the rolls cut side up in a lined baking tin, with a little space between them, and leave to prove for another 30 to 40 minutes, until puffy. Heat the oven to 180°C.',
           'Just before baking, pour the sour cream over the rolls.',
-          { text: 'Bake at 180°C for 25 minutes. Do not overbake.', photo: 'baked-no-icing' },
+          { text: 'Bake at 180°C for 25 minutes, until lightly golden on top and no longer doughy in the middle. Do not overbake.', photo: 'baked-no-icing' },
           'For the icing, beat the butter with the icing sugar. Add the cream cheese, icing spices and salt, and mix until smooth. Taste and adjust the spices.',
           { text: 'Spread the icing over the hot rolls and dust a little cinnamon on top.', photo: 'iced' },
         ],
@@ -118,6 +120,7 @@ const ALL: Recipe[] = [
       { name: 'assembly-2', alt: 'Tart shells filled to the rim with smooth mango curd', about: 'Curd filled to the rim and smoothed flat.' },
       { name: 'assembly-3', alt: 'Tarts topped with fanned slices of fresh mango', about: 'Gel swirled through the top, then slices of fresh mango.' },
     ],
+    related: [{ slug: 'cherry-almond-tarts', note: 'The cherry version of these tarts: the same shells and the same order of work, with sour cherry curd, almond crunch and vanilla meringue.' }],
     sections: [
       {
         title: 'Sablée shells',
@@ -127,7 +130,7 @@ const ALL: Recipe[] = [
           'Rub in the butter until it looks like fine sand.',
           'Add the egg. Mix only until a dough forms.',
           'Roll to 3 mm between 2 sheets of baking paper. Chill flat for at least 1 hour; overnight is better.',
-          'Cut rounds and line {12} tart rings or a mini tart tin. Trim the edges, prick the bases and freeze for 20 minutes.',
+          'Cut rounds about 4 cm wider than your rings, so they cover the base and the sides, and line {12} tart rings or a mini tart tin. Trim the edges, prick the bases with a fork and freeze for 20 minutes.',
           'Bake at 160°C fan (175°C conventional) for 15 to 18 minutes, until evenly golden. Cool fully.',
         ],
         notes: ['No almond meal? Use {40 g} extra plain flour and {10 g} cornflour.', 'Unfilled shells keep 2 days in an airtight container. Leftover dough freezes for 3 months.'],
@@ -148,7 +151,7 @@ const ALL: Recipe[] = [
         groups: [{ items: ['150 g canned mango purée', '20 g caster sugar', '1.5 g agar-agar powder'] }],
         steps: [
           'Mix the sugar with the agar.',
-          'Whisk into the purée in a small saucepan and boil for 1 minute.',
+          'Whisk into the cold purée in a small saucepan. Bring to the boil, whisking, and boil for 1 minute.',
           'Pour into a shallow dish and chill for 30 minutes, until firm.',
           'Cut into pieces. Pulse a few times only with a stick blender, so it stays slightly broken and shiny. Put into a piping bag.',
         ],
@@ -165,7 +168,7 @@ const ALL: Recipe[] = [
       {
         title: 'Lemon caramel crunch',
         groups: [{ items: ['60 g caster sugar', '1 tsp lemon zest', '1 pinch flaky sea salt'] }],
-        steps: ['Melt the sugar in a dry pan to an amber caramel.', 'Pour onto baking paper and sprinkle with the zest and salt.', 'When cold and hard, crush into small pieces. Store airtight.'],
+        steps: ['Melt the sugar in a dry pan over medium heat. Swirl the pan rather than stirring, until it is an even amber caramel.', 'Pour onto baking paper and sprinkle with the zest and salt.', 'When cold and hard, crush into small pieces. Store airtight.'],
       },
       {
         title: 'Lemon meringue',
@@ -173,7 +176,7 @@ const ALL: Recipe[] = [
         steps: [
           'Whisk the whites and sugar in a heatproof bowl over simmering water until the sugar dissolves and it reaches 70°C.',
           'Whip on high until thick, glossy and cool, about 6 minutes.',
-          'Fold in the lemon zest.',
+          'Fold in the lemon zest and put into a piping bag.',
         ],
       },
       {
@@ -182,7 +185,7 @@ const ALL: Recipe[] = [
         steps: [
           { text: 'Put 1 teaspoon of compote in each shell.', photo: 'assembly-1' },
           { text: 'Pipe curd to the rim and smooth the top.', photo: 'assembly-2' },
-          'Pipe small dots of mango gel.',
+          'Pipe small dots of mango gel over the curd.',
           { text: 'Add the fresh mango.', photo: 'assembly-3' },
           'Pipe or spoon meringue on one side and torch it lightly.',
           'Add the caramel crunch just before serving.',
@@ -191,6 +194,126 @@ const ALL: Recipe[] = [
     ],
     notes: [
       'Day 1: dough, curd, gel and caramel crunch. Day 2: bake the shells, then make the compote and meringue and assemble.',
+      'Eat them the day you assemble. The shells soften after a few hours.',
+    ],
+  },
+  {
+    slug: 'cherry-almond-tarts',
+    title: 'Cherry and almond mini tarts',
+    chapter: 'sweets',
+    summary: 'Crisp almond shells with sour cherry curd, gel and fresh cherry compote, toasted almond crunch and vanilla meringue. Uses 1 jar of Morello cherries and about 400 g of fresh ones.',
+    makes: '12 mini tarts, about 7 cm',
+    credit: {
+      text: "Adapted from my mango and lemon mini tarts, which are based on the components of Louise Lindberg's Mango Mini Tarts.",
+      href: 'https://louiselindbergpastry.com',
+    },
+    related: [{ slug: 'mango-lemon-tarts', note: 'The mango version of these tarts, and the one they are adapted from: the same shells and the same order of work, with mango curd, lemon caramel crunch and lemon meringue.' }],
+    photos: [
+      { name: 'finished', alt: 'A deep cherry tart with a piped white lattice, a whole cherry and a shard of almond caramel', about: 'A finished tart: piped lattice, a whole cherry and a shard of almond crunch.' },
+      { name: 'on-a-plate', alt: 'Four cherry tarts with piped lattices, whole cherries and almond caramel on a white plate', about: 'Four of them, ready to serve.' },
+      { name: 'morello-cherries', alt: 'A hand holding a 680 g jar of pitted Morello cherries', about: 'The jar of sour cherries. Keep the juice: it makes the gel.' },
+      { name: 'lined-tin', alt: 'Raw almond pastry lining a small round tin, pricked all over with a fork', about: 'Pastry pressed into a small round tin and pricked all over.' },
+      { name: 'cherries-in-the-pan', alt: 'Pitted and quartered fresh cherries in a steel saucepan', about: 'Fresh cherries, pitted and cut up, before the heat goes on.' },
+      { name: 'almonds', alt: 'Whole almonds in a green stone mortar', about: 'Whole almonds in the mortar, about to be crushed.' },
+      { name: 'almond-crunch', alt: 'Crushed almonds set in amber caramel on baking paper', about: 'Almonds in amber caramel, left to set on baking paper.' },
+      { name: 'ready-to-assemble', alt: 'Six baked tart shells on a bright tray beside cherry compote, curd, gel and almond crunch', about: 'Every part ready: shells, compote, curd, gel and crunch.' },
+    ],
+    sections: [
+      {
+        title: 'Sour cherry purée',
+        photo: 'morello-cherries',
+        groups: [{ items: ['1 jar pitted sour (Morello) cherries in syrup or juice, about 680 g (350 g drained)'] }],
+        steps: [
+          'Make this first. Drain the cherries over a bowl and keep the juice: you need {180 g} of it, {30 g} for this purée and {150 g} for the gel.',
+          'Blend the drained cherries with {30 g} of the juice until smooth.',
+          'Push through a fine sieve with the back of a spoon and throw away the skins. Weigh out {200 g} of purée for the curd.',
+        ],
+        notes: ['No sour cherries? Thaw {500 g} of frozen pitted dark cherries and use them with their juice. Add {10 g} extra lemon juice to the curd. If they give less than {150 g} of juice for the gel, top it up with water.'],
+      },
+      {
+        title: 'Sablée shells',
+        groups: [{ items: ['240 g plain flour', '50 g almond meal', '90 g icing sugar', '145 g cold unsalted butter, grated', '47 g whisked egg (about 1 egg)', '1 g sea salt (a large pinch)', '1/4 tsp almond extract (optional)'] }],
+        steps: [
+          'Mix the icing sugar, flour, almond meal and salt.',
+          'Rub in the butter with your fingertips until it looks like fine sand.',
+          'Add the egg and almond extract. Mix only until a dough forms.',
+          'Roll to 3 mm between 2 sheets of baking paper. Chill flat for at least 1 hour; overnight is better.',
+          { text: 'Cut rounds about 4 cm wider than your rings, so they cover the base and the sides, and line {12} tart rings or a mini tart tin. Trim the edges, prick the bases with a fork and freeze for 20 minutes.', photo: 'lined-tin' },
+          'Bake at 160°C fan (175°C conventional) for 15 to 18 minutes, until evenly golden. Cool fully before filling.',
+        ],
+        notes: ['No almond meal? Use {40 g} extra plain flour and {10 g} cornflour.', 'This is the same pastry as the mango tarts. Unfilled shells keep 2 days in an airtight container, and leftover dough freezes for 3 months.'],
+      },
+      {
+        title: 'Sour cherry curd',
+        groups: [{ items: ['200 g sour cherry purée, made above', '70 g caster sugar', '2 large eggs', '2 egg yolks', '10 g lemon juice', '70 g cold unsalted butter, cubed'] }],
+        steps: [
+          'Whisk the purée, sugar, eggs, yolks and lemon juice in a saucepan.',
+          'Cook on low heat, whisking all the time, until it coats the back of a spoon and reaches 82°C, about 6 to 8 minutes. Do not boil, or the eggs will scramble.',
+          'Strain into a tall jug, then cool to 40°C, just warm to the touch.',
+          'Blend in the butter with a stick blender until glossy.',
+          'Cover with cling film touching the surface and chill for 2 hours.',
+        ],
+        notes: ['The curd comes out a deep pink, not red. For a stronger colour, add a drop of red gel food colouring.'],
+      },
+      {
+        title: 'Broken cherry gel',
+        groups: [{ items: ['150 g sour cherry juice, saved above', '15 g caster sugar', '1.5 g agar-agar powder'] }],
+        steps: [
+          'Mix the sugar with the agar, so the agar does not clump.',
+          'Whisk into the cold juice in a small saucepan. Bring to the boil, whisking, and boil for 1 minute.',
+          'Pour into a shallow dish and chill for 30 minutes, until firm.',
+          'Cut into pieces. Pulse a few times only with a stick blender, so it stays slightly broken and shiny. Put into a piping bag.',
+        ],
+        notes: [
+          'With gelatine: sprinkle {3 g (1 tsp)} powdered gelatine over {15 g} cold water and leave 5 minutes. Warm the juice and sugar until steaming, not boiling. Stir in the gelatine off the heat, chill 2 to 3 hours, and pulse very briefly.',
+          'With neither: whisk {8 g} cornflour into the cold juice and sugar, boil 1 minute while stirring, then chill. Skip the blending.',
+        ],
+      },
+      {
+        title: 'Fresh cherry compote',
+        groups: [{ items: ['200 g fresh sweet cherries, pitted and quartered', '15 g caster sugar', '10 g lemon juice'] }],
+        steps: [
+          { text: 'Cook everything in a small saucepan on medium heat for 5 to 8 minutes, stirring now and then, until jammy but with some texture.', photo: 'cherries-in-the-pan' },
+          'Cool fully, so it does not soften the shells.',
+        ],
+        notes: ['Choose firm, glossy, dark red cherries with green stems. The weights here and in the assembly are without stones, so buy about {400 g} in all.'],
+      },
+      {
+        title: 'Toasted almond crunch',
+        groups: [{ items: ['60 g caster sugar', '25 g flaked almonds', '1 pinch flaky sea salt'] }],
+        steps: [
+          { text: 'Toast the almonds in a dry pan over medium heat for 2 to 3 minutes, shaking often, until golden. Tip them onto a plate.', photo: 'almonds' },
+          'Melt the sugar in the same dry pan over medium heat. Swirl the pan rather than stirring, until it is an even amber caramel.',
+          { text: 'Take it off the heat and stir in the almonds straight away. Pour onto baking paper and sprinkle with the salt. Careful, it is very hot.', photo: 'almond-crunch' },
+          'When cold and hard, crush into small pieces. Store airtight.',
+        ],
+        notes: ['The ones in the photos use whole almonds, roughly crushed in a mortar, with the caramel broken into big shards instead of small pieces.'],
+      },
+      {
+        title: 'Vanilla meringue',
+        groups: [{ items: ['60 g egg whites', '100 g caster sugar', '1/2 tsp vanilla extract'] }],
+        steps: [
+          'Whisk the whites and sugar in a heatproof bowl over simmering water, without the bowl touching the water, until the sugar dissolves and it reaches 70°C.',
+          'Take off the heat and whip on high until thick, glossy and cool, about 6 minutes.',
+          'Fold in the vanilla and put into a piping bag.',
+        ],
+      },
+      {
+        title: 'Assembly',
+        groups: [{ items: ['150 g fresh sweet cherries, halved and pitted (keep 12 whole with stems for the top, if you like)'] }],
+        steps: [
+          { text: 'Put 1 teaspoon of compote in each cooled shell.', photo: 'ready-to-assemble' },
+          'Pipe curd to the rim and smooth the top.',
+          'Pipe small dots of cherry gel over the curd.',
+          'Add the halved cherries.',
+          { text: 'Pipe meringue on one side and torch it lightly, then top with a whole cherry.', photo: 'finished' },
+          'Add the almond crunch just before serving, because it softens as it sits.',
+        ],
+        notes: ['For the look in the photos, spread compote and gel over the top and pipe the white lines across it as a lattice.'],
+      },
+    ],
+    notes: [
+      'Day 1: dough, purée, curd, gel and almond crunch. Day 2: bake the shells, then make the compote and meringue and assemble.',
       'Eat them the day you assemble. The shells soften after a few hours.',
     ],
   },
@@ -227,7 +350,7 @@ const ALL: Recipe[] = [
           { text: 'Heat the oil in a large pan over medium high. Soften the garlic and onion for a minute, then add the capsicum for 2 more.', photo: 'ingredients' },
           'Turn the heat up, add the mince and break it up until it is mostly browned.',
           'Stir in the spice mix and keep going until no pink is left.',
-          'Add everything else, with {125 ml (1/2 cup)} of water for a quick cook or {375 ml (1 1/2 cups)} for a slow one. Bring to a simmer.',
+          'Add the tomato paste, crushed tomato, beans, stock cubes and sugar, with {125 ml (1/2 cup)} of water for a quick cook or {375 ml (1 1/2 cups)} for a slow one. Bring to a simmer.',
           'Quick: bubble gently with the lid off for 20 to 40 minutes. Slow: cover and cook on low for 1 1/2 to 2 hours.',
           { text: 'Taste for salt and serve.', photo: 'with-mash' },
         ],
@@ -250,10 +373,10 @@ const ALL: Recipe[] = [
         steps: [
           'Mix the marinade through the chicken and leave for 20 to 30 minutes.',
           'Melt the butter over medium heat and cook the chicken for 7 to 8 minutes, until the marinade dries out a little. Set the chicken aside.',
-          'In the same pan, fry the onion and garlic in the oil until golden.',
+          'In the same pan, fry the onion in the oil over medium heat for 5 to 6 minutes, until golden. Add the garlic for 1 more.',
           'Stir in the flour for a minute, then pour in the milk and let it thicken slightly.',
-          { text: 'Add the gravy spices and the cheese, and return the chicken to the pan.', photo: 'in-the-pan' },
-          'Cook until the chicken is done and the sauce is creamy. Finish with chopped coriander.',
+          { text: 'Add the pepper, chilli flakes, salt and cheese, stir until the cheese melts, and return the chicken to the pan.', photo: 'in-the-pan' },
+          'Simmer gently for about 5 minutes, until the sauce is creamy and the chicken has no pink in the middle. Finish with chopped coriander.',
         ],
       },
     ],
@@ -330,7 +453,7 @@ const ALL: Recipe[] = [
         groups: [{ items: ['200 g pizza sauce (either one above) or passata','250 g mozzarella, plus bocconcini if you like', 'Salami, sliced', '1/2 green capsicum, sliced', '1/2 brown onion, in rings', 'Fresh basil leaves', 'Olive oil'] }],
         steps: [
           'Heat the oven as hot as it goes, about 240 to 250°C, for at least 20 minutes.',
-          'Oil two round pans or one large tray. Stretch the dough to fit with oiled fingers, leaving the edge thicker. If it springs back, rest it for 10 minutes.',
+          'Oil two round pans or one large tray, and cut the dough in half if you are using two. Stretch it to fit with oiled fingers, leaving the edge thicker. If it springs back, rest it for 10 minutes.',
           { text: 'Spread on the sauce, leaving a border, then add the cheese and toppings.', photo: 'tray-pizza' },
           'Bake for 13 to 15 minutes, until the crust is golden and the cheese is bubbling.',
           'Finish with fresh basil and a little oil.',
@@ -357,7 +480,13 @@ const ALL: Recipe[] = [
     sections: [
       {
         groups: [{ items: ['450 g (16 oz) cottage cheese', '4 large eggs', '1 tsp vanilla extract', '2 tsp honey', '155 g (1 1/4 cups) plain flour', '1 tbsp baking powder', 'Unsalted butter, for the pan'] }],
-        steps: ['Blend the cottage cheese until smooth.', 'Add the eggs, vanilla and honey.', 'Mix the flour and baking powder, then combine with the wet mixture.', 'Fry in a buttered pan.'],
+        steps: [
+          'Blend the cottage cheese until smooth.',
+          'Add the eggs, vanilla and honey and blend again.',
+          'Mix the flour and baking powder in a bowl, then stir in the wet mixture until there is no dry flour. It makes a thick batter.',
+          'Melt a little butter in a non-stick pan over medium-low heat. Spoon in about 3 tablespoons of batter for each pancake, with space between them.',
+          'Cook for 2 to 3 minutes, until bubbles come through and the edges look set. Flip and cook for 1 to 2 minutes more, until golden and cooked through.',
+        ],
       },
       {
         title: 'Optional: caramelised banana',
@@ -380,7 +509,12 @@ const ALL: Recipe[] = [
     sections: [
       {
         groups: [{ items: ['Frozen mango, warmed and mashed, to half fill the tub', 'Protein Greek yoghurt, to fill the other half', '1 tbsp sweetener', '1 tbsp lemon juice'] }],
-        steps: ['Combine everything in the Creami tub.', 'Freeze.', 'Spin in the Creami.'],
+        steps: [
+          'Combine everything in the Creami tub until evenly mixed. Stay under the max fill line and smooth the top flat.',
+          'Put the lid on and freeze level for 24 hours, until solid all the way through.',
+          'Take off the lid and spin in the Creami on the frozen yoghurt or lite ice cream setting.',
+          'If it comes out crumbly, add a spoonful of yoghurt and use the re-spin button.',
+        ],
       },
     ],
   },
@@ -395,7 +529,7 @@ const ALL: Recipe[] = [
           'Whisk the cornflour and sugar into about {200 ml} of the cold milk until there are no lumps.',
           'Pour into a saucepan with the rest of the milk and the coffee.',
           'Cook over medium heat, whisking all the time, until it thickens and bubbles. Keep going for 1 to 2 minutes to cook out the cornflour.',
-          'Pour into a lined or lightly oiled dish, or into glasses. Cover the surface so it does not form a skin.',
+          'Pour into a lined or lightly oiled dish, about 20 cm square, or into glasses. Press cling film onto the surface so it does not form a skin.',
           'Cool, then chill for at least 3 hours, until set.',
           'Turn out or cut into squares and dust with cocoa.',
         ], notes: ['Mix the cornflour into cold milk first, so it dissolves without lumps.'] }],
@@ -478,8 +612,8 @@ const ALL: Recipe[] = [
           'Knead for 8 to 10 minutes, until smooth and slightly tacky.',
           'Cover in an oiled bowl and leave until doubled, 1 to 2 hours.',
           'Knock back, divide in two and shape each half into a tight ball. Sit them side by side in a greased 23 x 13 cm loaf tin.',
-          'Cover and rise for about 1 hour, until the dough sits 2 to 3 cm above the rim.',
-          { text: 'Bake low in the oven at 175°C for 32 to 36 minutes. It should sound hollow when tapped, or read 90 to 93°C in the middle. Cover with foil if it browns early.', photo: 'in-tin' },
+          'Cover and rise for about 1 hour, until the dough sits 2 to 3 cm above the rim. Heat the oven to 175°C.',
+          { text: 'Bake on a lower shelf at 175°C for 32 to 36 minutes. It should sound hollow when tapped, or read 90 to 93°C in the middle. Cover with foil if it browns early.', photo: 'in-tin' },
           'Cool before slicing.',
         ],
       },
@@ -506,7 +640,7 @@ const ALL: Recipe[] = [
         steps: [
           'Mix the flour, yeast and salt. Stir in the water and {2 tbsp} of oil to make a wet, sticky dough.',
           'Cover and leave somewhere warm for about 1 hour, until puffy.',
-          'Oil a deep baking tray well. Tip in the dough and stretch it to the edges with oiled fingers. If it springs back, rest it for 10 minutes and try again.',
+          'Oil a deep baking tray well, about 33 x 23 cm. Tip in the dough and stretch it to the edges with oiled fingers. If it springs back, rest it for 10 minutes and try again.',
           'Cover and rest for 20 to 30 minutes while the oven heats to 220°C.',
           'Drizzle with oil and press dimples all over with your fingertips.',
           { text: 'Push in the tomatoes, cut side up. Coat the herbs in a little oil so they do not burn, scatter them over, and season.', photo: 'before-baking' },
@@ -533,10 +667,10 @@ const ALL: Recipe[] = [
         ],
         steps: [
           'Whisk the milk, yeast and caster sugar, and leave for 5 minutes until foamy.',
-          'Mix in everything else for the buns to make a soft dough.',
+          'Mix in the brown sugar, butter, vanilla, eggs, salt, spices, flour and raisins to make a soft dough.',
           'Knead for 5 to 8 minutes, until smooth and a little tacky.',
           'Cover and leave until doubled, 1 to 2 hours.',
-          'Divide into {14 to 16} pieces, roll into balls and set them close together in a lined tin.',
+          'Divide into {14 to 16} pieces, roll into balls and set them close together in a lined tin, about 33 x 23 cm.',
           'Cover and leave until puffy, about 1 hour. Heat the oven to 175°C.',
           'Mix the cross flour with enough water for a thick, pipeable paste. Pipe lines down the rows, then across.',
           'Bake for 20 to 25 minutes, until golden.',
@@ -637,7 +771,7 @@ const ALL: Recipe[] = [
         groups: [{ items: ['170 g unsalted butter, sliced', '115 g dark chocolate, chopped', '330 g caster sugar', '3 large eggs, at room temperature', '2 tsp vanilla extract', '85 g unsweetened cocoa powder', '125 g plain flour', '3/4 tsp fine salt', '180 g chocolate chips'] }],
         steps: [
           'Heat the oven to 175°C. Line a 23 cm square metal tin, leaving some paper over the sides.',
-          'Melt the butter with half the chopped chocolate. Set aside to cool slightly.',
+          'Melt the butter with half the chopped chocolate, over low heat or in short bursts in the microwave, stirring until smooth. Set aside to cool slightly.',
           'Beat the sugar and eggs for about 3 minutes, until pale and thick. This is what makes the crackled top.',
           'Beat in the melted chocolate and the vanilla.',
           'Sift in the cocoa and flour, add the salt and mix until just combined. Fold in the rest of the chocolate and the chips.',
@@ -669,8 +803,8 @@ const ALL: Recipe[] = [
         steps: [
           'Cook the onion, carrot, celery and garlic gently in the oil for about 10 minutes, until soft.',
           'Turn up the heat, add the mince and brown it, breaking it up as you go.',
-          'Add everything else and bring to a simmer.',
-          'Cover and cook on low for 1 1/2 to 2 hours, stirring now and then, until thick. Remove the bay leaves and season.',
+          'Add the crushed tomato, tomato paste, stock, stock cubes, bay leaves, herbs and Worcestershire sauce, and bring to a simmer.',
+          'Cover and cook on low for 1 1/2 to 2 hours, stirring now and then, until thick. Remove the bay leaves, season, and add the sugar if it tastes sharp.',
         ],
       },
       {
@@ -712,9 +846,9 @@ const ALL: Recipe[] = [
         title: 'Pumpkin gnocchi',
         groups: [{ items: ['300 g pumpkin, peeled and cubed', '1 large egg', '1/2 tsp fine salt', '190 g (1 1/4 cups) plain flour, plus more for dusting'] }],
         steps: [
-          'Steam or roast the pumpkin until soft. Mash it smooth and let it cool and dry out.',
+          'Steam the pumpkin for 15 to 20 minutes, or roast it at 200°C for about 30 minutes, until a knife goes through easily. Mash it smooth and leave it uncovered until cool, so it dries out.',
           'Mix in the egg and salt, then the flour, until you have a soft dough. Add a little more flour only if it is too sticky to roll.',
-          { text: 'On a floured board, roll into ropes about 2 cm thick and cut into pieces.', photo: 'making-gnocchi' },
+          { text: 'On a floured board, roll into ropes about 2 cm thick and cut into 2 cm pieces.', photo: 'making-gnocchi' },
           'Cook in batches in salted boiling water. Once they float, give them another minute, then lift out.',
         ],
       },
@@ -809,14 +943,14 @@ const ALL: Recipe[] = [
           'Cover the chicken, carrots and celery with water and simmer for 12 to 15 minutes, until the chicken is cooked through. Drain, then shred the chicken.',
           'Cook the onion and garlic in the butter until soft. Stir in the flour, salt, pepper and thyme for 1 minute.',
           'Whisk in the stock and cream until smooth, then simmer for about 10 minutes, until very thick.',
-          'Stir in the chicken, vegetables and peas, and spoon into a baking dish.',
+          'Stir in the chicken, vegetables and peas, and spoon into a baking dish that holds about 2 litres.',
         ],
       },
       {
         title: 'Mash top',
         groups: [{ items: ['1 kg floury potatoes, peeled and chopped', '60 g unsalted butter', '80 ml full cream milk', 'Salt'] }],
         steps: [
-          'Boil the potatoes in salted water until soft. Drain and let them steam dry for a minute.',
+          'Boil the potatoes in salted water for 15 to 20 minutes, until a knife slides through. Drain and let them steam dry for a minute.',
           'Mash with the butter and milk, and season.',
           'Heat the oven to 200°C. Spread the mash over the filling and rough up the top with a fork.',
           'Bake for 25 to 30 minutes, until bubbling and well browned. Rest for 10 minutes.',
@@ -946,8 +1080,8 @@ const ALL: Recipe[] = [
         groups: [{ items: ['About 800 g mixed berries, any mix and any amount of each: mulberries, cherries and frozen berries all work', '200 g caster sugar', '1/4 tsp ground cinnamon', '40 g cornflour', '1 tbsp lemon juice', '1 tsp lemon zest', '1 tsp vanilla extract', '1 large egg beaten with 1 tbsp full cream milk'] }],
         steps: [
           { text: 'Pit any cherries and pinch the stalks off any mulberries. Frozen berries can go in without thawing.', photo: 'mulberries' },
-          'Set aside about a quarter of the berries. Cook the rest with the sugar and cinnamon over medium heat until the juices run.',
-          'Mix the cornflour and lemon juice with a few spoonfuls of the warm juice until smooth. Stir it into the pan and cook until thick.',
+          'Set aside about a quarter of the berries. Cook the rest with the sugar and cinnamon over medium heat for about 5 minutes, until the juices run.',
+          'Mix the cornflour and lemon juice with a few spoonfuls of the warm juice until smooth. Stir it into the pan and simmer for 1 to 2 minutes, until thick.',
           'Off the heat, stir in the zest, vanilla and saved berries. Leave to cool.',
           'Heat the oven to 220°C. Roll one disc of pastry to 30 cm, line a 23 cm pie dish and add the filling. Put it in the fridge.',
           'Roll out the second disc, cut it into wide strips and weave them over the top. Trim, crimp and brush with the egg.',
@@ -1081,7 +1215,7 @@ const ALL: Recipe[] = [
           { title: 'Palao spice', items: ['1 tbsp ground cumin', '1 tsp ground cardamom', '1/2 tsp ground cinnamon', '1/4 tsp ground cloves', '1/2 tsp black pepper'] },
         ],
         steps: [
-          'Fry the onions in the oil over medium heat until deep brown. This gives the rice its colour and most of its flavour.',
+          'Mix the palao spices together and set aside. Fry the onions in the oil over medium heat for 15 to 20 minutes, until deep brown. This gives the rice its colour and most of its flavour.',
           'Add the meat and brown it all over, then add the garlic for a minute.',
           'Add the salt, half the spice mix and the water. Cover and simmer until tender: about 45 minutes for chicken, 1 1/2 hours for lamb.',
           'Lift the meat out and keep the broth.',
@@ -1091,8 +1225,8 @@ const ALL: Recipe[] = [
         title: 'Carrots and raisins',
         groups: [{ items: ['3 large carrots, cut into thin matchsticks', '2 tbsp unsalted butter or neutral oil', '2 tbsp caster sugar', '100 g raisins', 'Slivered almonds and pistachios (optional)'] }],
         steps: [
-          'Cook the carrots in the butter with half the sugar until soft and a little caramelised.',
-          'Add the raisins and cook until they plump up. Set aside with the nuts.',
+          'Cook the carrots in the butter with half the sugar over medium heat for 8 to 10 minutes, until soft and a little caramelised.',
+          'Add the raisins and cook for 1 to 2 minutes, until they plump up. Set aside with the nuts.',
           'Melt the rest of the sugar in a spoonful of oil until dark amber, then carefully stir it into the hot broth.',
         ],
       },
@@ -1110,6 +1244,47 @@ const ALL: Recipe[] = [
       },
     ],
     notes: ['Keep the carrots wrapped in foil on one side of the pot if you like them bright rather than soft.'],
+  },
+  {
+    slug: 'shami-kebab',
+    title: 'Shami kebab',
+    chapter: 'mains',
+    summary: 'Soft patties of slow-simmered beef and split chickpeas with warm spices, fresh herbs and red onion, fried until deep brown.',
+    makes: 'About 14 kebabs',
+    credit: { text: 'General method.' },
+    photos: [
+      { name: 'in-the-pan', alt: 'Five shami kebabs frying in oil in a cast iron pan', about: 'Frying in cast iron, with space between them so they brown.' },
+      { name: 'cooked', alt: 'A dish of deep brown shami kebabs resting on paper', about: 'A batch out of the pan, resting on paper.' },
+    ],
+    sections: [
+      {
+        title: 'Beef and dal',
+        groups: [
+          { items: ['500 g boneless beef chuck, in 3 cm cubes', '150 g chana dal (split chickpeas)', '1 brown onion, roughly chopped', '1 tbsp ginger garlic paste', '1 1/2 tsp fine salt', '750 ml water'] },
+          { title: 'Spices', items: ['1 tsp ground cumin', '1 tsp ground coriander', '1 tsp garam masala', '1 tsp chilli flakes', '1/2 tsp ground turmeric', '1/2 tsp black pepper', '1 cinnamon stick', '1 bay leaf'] },
+        ],
+        steps: [
+          'Rinse the dal until the water runs clear. Soak it in plenty of cold water for 1 hour, then drain.',
+          'Meanwhile, put the beef, onion, ginger garlic paste, salt, all the spices and the {750 ml} of water in a heavy pot. Bring to the boil, then cover and simmer on low for 45 minutes.',
+          'Add the drained dal. Cover and simmer for another 40 to 50 minutes, until the beef pulls apart with a fork and the dal squashes easily between your fingers. Add a splash of hot water if the pot dries out before then.',
+          'Take out the cinnamon stick and bay leaf. Turn the heat up to medium and cook with the lid off, stirring so it does not catch, until all the liquid has gone. The mixture has to be dry, or the kebabs will fall apart in the pan.',
+          'Leave until cool enough to handle, then pulse in a food processor, or pound and mash by hand, to a thick paste with a few shreds of beef still in it.',
+        ],
+      },
+      {
+        title: 'Shaping and frying',
+        groups: [{ items: ['1 large egg', '1/2 red onion, finely chopped', 'A handful of fresh coriander, chopped', '2 fresh green chillies, finely chopped', '1 tbsp lemon juice', '4 tbsp neutral oil, such as canola, for frying'] }],
+        steps: [
+          'Mix the egg, red onion, coriander, chillies and lemon juice into the cooled paste.',
+          'Squeeze a spoonful in your hand. It should hold together without sticking to you. If it is too wet, chill it for 30 minutes and try again.',
+          'With damp hands, shape into {14} patties about 6 cm across and 2 cm thick, pressing any cracks at the edges closed. Chill for 30 minutes to firm up.',
+          { text: 'Heat a thin layer of the oil in a heavy pan over medium heat. Fry the kebabs in batches, with space between them, for 3 to 4 minutes a side, until deep brown and hot in the middle. Turn them once only, gently, and add more oil for each batch.', photo: 'in-the-pan' },
+          { text: 'Rest on paper towel for a minute and serve hot, with naan, yoghurt and sliced onion.', photo: 'cooked' },
+        ],
+        notes: ['To freeze, stop after shaping. Freeze flat with baking paper between the layers for up to 3 months, then thaw in the fridge before frying.'],
+      },
+    ],
+    notes: ['Lamb shoulder works the same way in place of the beef.'],
   },
   {
     slug: 'kung-pao-chicken',
@@ -1130,7 +1305,7 @@ const ALL: Recipe[] = [
           'Mix the chicken with the soy sauce and cornflour. Leave for 15 to 30 minutes.',
           'Whisk all the sauce ingredients until the peanut butter is smooth.',
           'Warm the peanut oil over low heat and toast the peppercorns for a minute, until fragrant. Scoop them out if you would rather not bite one.',
-          'Turn the heat to high and brown the chicken in batches. Set it aside.',
+          'Turn the heat to high and brown the chicken in batches, 3 to 4 minutes each. Set it aside; it finishes cooking in the sauce.',
           'Fry the chillies, garlic, ginger, spring onion whites and capsicum for 1 to 2 minutes.',
           'Return the chicken, pour in the sauce and simmer for 3 to 5 minutes, until thick and glossy and the chicken is cooked through.',
           { text: 'Stir in the spring onion greens, taste, and adjust the vinegar, sugar and chilli. Serve with rice.', photo: 'finished' },

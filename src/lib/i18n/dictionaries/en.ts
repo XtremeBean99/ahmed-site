@@ -259,6 +259,7 @@ export const en = {
     openRecipe: 'Open recipe',
     amounts: 'Amounts',
     scales: { '0.5': '½x', '1': '1x', '2': '2x', '3': '3x' },
+    fanNote: 'Oven temperatures are for a fan oven. For a conventional oven, add 15 to 20°C (25 to 35°F).',
     ovenNote: 'Any oven times and temperatures are for the recipe as written, so check a scaled bake earlier or later than the times given. Tin and pastry sizes in the method are also for the recipe as written.',
     tinSummary: 'Use my own tin',
     tinOwn: 'Written for a {tin} tin.',

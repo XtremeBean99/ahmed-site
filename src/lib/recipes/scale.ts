@@ -85,6 +85,12 @@ export function scaleMarked(text: string, scale: number): string {
   return text.replace(/\{([^{}]*)\}/g, (_, inner: string) => scaleText(inner, scale))
 }
 
+/** Gives an oven temperature without saying it is for a fan oven, as every one in the book is, so the page says it. */
+export function needsFanNote(r: Recipe): boolean {
+  const steps = r.sections.flatMap((s) => s.steps.map((step) => (typeof step === 'string' ? step : step.text)))
+  return steps.some((s) => /\b(bake|oven|roast)\b/i.test(s) && s.includes('°C')) && !steps.some((s) => /°C fan\b/.test(s))
+}
+
 /** A bake or an oven step: scaled, such a recipe gets the note about times and tins. The tin form goes by `tin` instead. */
 export function usesOven(r: Recipe): boolean {
   return r.sections.some((s) => s.steps.some((step) => /\b(bake|oven)\b/i.test(typeof step === 'string' ? step : step.text)))

@@ -46,6 +46,12 @@ v37 added the comments and v38 the cooking tools (see "Cooking tools"), both as 
     `/recipes/shopping` with the dish added, and extend `ALIASES` (names that are one product) or `DESCRIPTORS`
     (words that describe a thing, not name it) if two rows should be one or a row has a stray word. `shopping.test.ts` runs
     every dish through the parser, so a line it cannot read at all fails there; a merge that is merely missed does not.
+  - **End a line with `, made above` or `, saved above`** when an ingredient comes from an earlier part of the same dish
+    (the cherry purée and juice in the cherry tarts), or the shopping list tells people to buy it.
+  - **Oven temperatures are for a fan oven.** The page says so by itself on any recipe that gives one (`needsFanNote`),
+    unless a step already says "°C fan".
+  - **`related`** names dishes that share most of this one, each with a line saying how (the mango and cherry tarts). The
+    page shows it as a note with a link. A test checks that the other dish links back.
   - **`rainy.ts` copies five titles** (slug and title) for the room's rainy-day line, because the room must not
     load `recipes.ts`. `rainy.test.ts` checks them against `RECIPES`; rename or remove one of those dishes and
     the test tells you to update the copy.
@@ -57,7 +63,7 @@ v37 added the comments and v38 the cooking tools (see "Cooking tools"), both as 
 - Other people's recipes: credit them, write the method in our own words, never ship their photos. Most of the first
   30 were written up in December 2026 from a published source and adjusted to match the owner's photo, so they are not
   a record of exactly what was cooked. The same goes for the v37 additions: kabuli palao, profiteroles, apple pie,
-  kung pao chicken, naan, and the optional banana and brownie pizza extras.
+  kung pao chicken, naan, the shami kebab (only photos were saved), and the optional banana and brownie pizza extras.
 - **Say which kind:** unsalted butter, full cream milk, caster or brown sugar, plain or bread flour, neutral or olive oil,
   brown or red onion, large eggs, fine salt. A test fails on a bare "butter", "milk", "sugar", "flour", "oil" or "onion".
 - **Amounts** are written metric. A cup or ounce figure in brackets after a metric one, `220 g (1 cup, packed)`, is what the

@@ -36,7 +36,7 @@ test('splitTimes keeps the words around a time', () => {
   assert.deepEqual(parts.map((p) => (typeof p === 'string' ? p : p.text)), ['Bake for ', '20 minutes', ', then rest.'])
 })
 
-test('across the recipes: 136 times in 125 steps, and joining restores every step', () => {
+test('across the recipes: 167 times in 153 steps, and joining restores every step', () => {
   let times = 0
   let steps = 0
   for (const r of RECIPES) {
@@ -51,6 +51,6 @@ test('across the recipes: 136 times in 125 steps, and joining restores every ste
       }
     }
   }
-  assert.equal(times, 136)
-  assert.equal(steps, 125)
+  assert.equal(times, 167)
+  assert.equal(steps, 153)
 })

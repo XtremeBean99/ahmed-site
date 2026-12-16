@@ -15,7 +15,7 @@ import { DARK } from '@/components/recipes/theme'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { getDictionary } from '@/lib/i18n/server'
 import { RECIPES, isComplete, isWritten, photoSrc, recipeBySlug, recipeHref, recipeJsonLd, shoppingHref, stepText, viewRecipe } from '@/lib/recipes/recipes'
-import { SCALES, asScale, usesOven } from '@/lib/recipes/scale'
+import { SCALES, asScale, needsFanNote, usesOven } from '@/lib/recipes/scale'
 import { parseTin, tinName, tinScale } from '@/lib/recipes/tins'
 import { UNIT_SYSTEMS, asUnits } from '@/lib/recipes/units'
 import { listComments } from '@/services/recipe-comments'
@@ -184,6 +184,16 @@ export default async function RecipePage({ params, searchParams }: Props) {
           {r.credit.href && <a href={r.credit.href} target="_blank" rel="noopener noreferrer" className={`no-print underline ${LINK}`}>{t.original}</a>}
         </p>
       )}
+      {r.related?.map(({ slug, note }) => {
+        const other = recipeBySlug(slug)
+        return other && (
+          <Note key={slug}>
+            {note}{' '}
+            <a href={recipeHref(slug, { units })} className={`underline ${LINK}`}>{other.title}</a>
+          </Note>
+        )
+      })}
+      {needsFanNote(recipe) && <Note>{t.fanNote}</Note>}
       {(scale !== 1 || keep.tin) && (recipe.tin || usesOven(recipe)) && <Note>{t.ovenNote}</Note>}
       {r.notes?.map((n) => <Note key={n}>{n}</Note>)}
       {!isWritten(r) && <Note>{t.notWritten}</Note>}

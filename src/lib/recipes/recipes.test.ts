@@ -50,6 +50,14 @@ test('structured data lists every ingredient and step', () => {
   assert.ok(!isComplete({ ...r, sections: [] }))
 })
 
+test('related dishes exist and link back', () => {
+  for (const r of RECIPES) for (const { slug, note } of r.related ?? []) {
+    assert.ok(note)
+    assert.ok(recipeBySlug(slug)?.related?.some((x) => x.slug === r.slug), `${r.slug} -> ${slug}`)
+  }
+  assert.equal(recipeBySlug('mango-lemon-tarts')!.related![0].slug, 'cherry-almond-tarts')
+})
+
 const steps = (slug: string, swapped = false) =>
   viewRecipe(recipeBySlug(slug)!, { units: 'metric', swapped }).sections.flatMap((s) => s.steps.map(stepText))
 const items = (slug: string, swapped = false) =>

@@ -198,6 +198,14 @@ test('the berry pie lists its berries as one thing to buy', () => {
   assert.deepEqual(list.check, [])
 })
 
+test('a part made from another part of the dish is not bought again', () => {
+  const list = shoppingList(add('cherry-almond-tarts'), 'metric')
+  const keys = [...list.buy, ...list.check].map((r) => r.key)
+  assert.ok(!keys.some((k) => /purée|cherry juice|from above/.test(k)), keys.join())
+  assert.equal(list.buy.find((r) => /sour cherry/.test(r.key))?.text, '1 jar pitted sour cherries')
+  assert.equal(list.buy.find((r) => r.key === 'sweet cherry')?.text, '350 g sweet cherries')
+})
+
 test('the text to copy lists what to buy, then what to check', () => {
   const text = shoppingText({ buy: [{ key: 'a', text: '1 a', tick: '' }, { key: 'b', text: '2 b', tick: '' }], check: [{ key: 'c', text: 'c', tick: 'check:c:' }] }, 'Check you have')
   assert.equal(text, '1 a\n2 b\n\nCheck you have\nc')

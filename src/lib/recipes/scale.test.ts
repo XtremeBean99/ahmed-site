@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { RECIPES, recipeBySlug, recipeJsonLd, stepText, viewRecipe } from './recipes'
-import { asScale, scaleMarked, scaleText, usesOven } from './scale'
+import { asScale, scaleMarked, scaleText, needsFanNote, usesOven } from './scale'
 import type { UnitSystem } from './units'
 
 const CASES: [string, number, string][] = [
@@ -102,7 +102,12 @@ test('every braced amount in the recipe data scales, and none is lost', () => {
       for (const n of s.notes ?? []) check(n, r.slug)
     }
   }
-  assert.equal(braced, 21)
+  assert.equal(braced, 38)
+})
+
+test('oven recipes get the fan note, unless they say fan themselves', () => {
+  for (const slug of ['banana-bread', 'chai-cinnamon-rolls', 'marry-me-gnocchi', 'pizza']) assert.equal(needsFanNote(recipeBySlug(slug)!), true, slug)
+  for (const slug of ['mango-lemon-tarts', 'cherry-almond-tarts', 'shami-kebab', 'tiramisu']) assert.equal(needsFanNote(recipeBySlug(slug)!), false, slug)
 })
 
 test('braced amounts reach the page at 2x', () => {
